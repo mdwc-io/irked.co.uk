@@ -52,7 +52,7 @@ const Header = () => {
           <nav className="hidden md:flex items-center gap-8">
             <button
               onClick={() => scrollToSection('#')}
-              className="text-gray-700 hover:text-gray-900 transition-colors duration-200"
+              className="text-gray-700 hover:text-gray-900 transition-colors duration-200 font-sans"
               aria-label="Home"
             >
               <Home className="w-5 h-5" />
@@ -61,7 +61,7 @@ const Header = () => {
               <button
                 key={link.label}
                 onClick={() => scrollToSection(link.href)}
-                className="text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200"
+                className="text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 font-sans"
               >
                 {link.label}
               </button>
@@ -72,7 +72,7 @@ const Header = () => {
           <div className="hidden md:block">
             <Button
               onClick={() => scrollToSection('#contact')}
-              className="bg-gray-900 hover:bg-gray-800 text-white transition-all duration-300"
+              className="bg-gray-900 hover:bg-gray-800 text-white transition-all duration-300 font-sans"
             >
               Get in Touch
             </Button>

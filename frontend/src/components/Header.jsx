@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from './ui/button';
-import { MessageSquare, Menu, X } from 'lucide-react';
+import { MessageSquare, Menu, X, Home } from 'lucide-react';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,7 +15,6 @@ const Header = () => {
   }, []);
 
   const navLinks = [
-    { label: 'Home', href: '#' },
     { label: 'Posts', href: '#posts' },
     { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' }

@@ -94,15 +94,39 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Navigation hover styles (Dark Gold + white text)
 - [x] Button hover styles (mid-grey → black)
 
+### Completed ✅
+- [x] Frontend structure cloning irked.co.uk
+- [x] Sticky Header with right-aligned navigation
+- [x] Comprehensive Footer
+- [x] Cookie Banner
+- [x] Rainbow "vent" animation
+- [x] Typography setup (Inter + Merriweather)
+- [x] Sentence case enforcement
+- [x] Language attribute (en-GB)
+- [x] Backend API development (FastAPI)
+- [x] Google OAuth2 backend logic
+- [x] Stripe integration backend
+- [x] Backend testing (100% pass rate)
+- [x] Navigation hover styles (Dark Gold + white text)
+- [x] Button hover styles (mid-grey → black)
+- [x] Logo hover effect (dark gold)
+- [x] Dark gold accents throughout site
+- [x] Frontend-Backend Integration:
+  - [x] AuthContext for state management
+  - [x] AuthCallback for OAuth flow
+  - [x] Sign in button in Header (with user dropdown)
+  - [x] Sign in link in Footer
+  - [x] Dashboard page for authenticated users
+  - [x] PostsSection with API connection (+ fallback data)
+  - [x] PostPage with comments/reactions
+  - [x] ProfilePage with membership tiers
+  - [x] AdminPage for post creation
+  - [x] PaymentSuccess/PaymentCancel pages
+  - [x] Contact form API integration
+  - [x] API service layer (/services/api.js)
+
 ### In Progress 🔄
-- [x] Frontend-Backend Integration - Login functionality
-  - [x] Added AuthContext for state management
-  - [x] Added AuthCallback for OAuth flow
-  - [x] Added Sign in button to Header (with user dropdown when logged in)
-  - [x] Added Sign in link to Footer
-  - [x] Created Dashboard page for authenticated users
-  - [ ] Replace mock.js with live API calls
-  - [ ] Wire up commenting, reactions, saving
+- All integration complete
 
 ### Upcoming 📋
 - [ ] Google Sign-in frontend implementation

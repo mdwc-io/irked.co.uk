@@ -45,7 +45,7 @@ const Header = () => {
             <div className="w-10 h-10 bg-gray-900 rounded-lg flex items-center justify-center">
               <MessageSquare className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-gray-900">Irked</span>
+            <span className="text-2xl font-bold text-gray-900 font-sans">Irked</span>
           </button>
 
           {/* Desktop Navigation */}

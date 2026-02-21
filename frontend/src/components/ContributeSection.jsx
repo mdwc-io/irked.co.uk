@@ -14,7 +14,7 @@ const ContributeSection = () => {
         </p>
         <Button
           size="lg"
-          className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg transition-all duration-300 hover:scale-105 group"
+          className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg transition-all duration-300 hover:scale-105 group font-sans"
           onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
         >
           Get in touch with us

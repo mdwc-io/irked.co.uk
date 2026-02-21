@@ -1,10 +1,23 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
-import { MessageSquare, Menu, X, Home } from 'lucide-react';
+import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
+import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard } from 'lucide-react';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, login, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,12 +34,29 @@ const Header = () => {
   ];
 
   const scrollToSection = (href) => {
-    if (href === '#') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (location.pathname !== '/') {
+      navigate('/');
+      // Wait for navigation then scroll
+      setTimeout(() => {
+        if (href === '#') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
     } else {
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      if (href === '#') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      }
     }
     setIsMobileMenuOpen(false);
+  };
+
+  const goToHome = () => {
+    navigate('/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -39,7 +69,7 @@ const Header = () => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <button
-            onClick={() => scrollToSection('#')}
+            onClick={goToHome}
             className="flex items-center gap-2 transition-all duration-200 group"
           >
             <div className="w-10 h-10 bg-gray-900 group-hover:bg-[#B8860B] rounded-lg flex items-center justify-center transition-colors duration-200">
@@ -49,8 +79,8 @@ const Header = () => {
           </button>
 
           {/* Desktop Navigation - Right aligned */}
-          <div className="hidden md:flex items-center gap-8 ml-auto">
-            <nav className="flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-6 ml-auto">
+            <nav className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <button
                   key={link.label}
@@ -62,12 +92,47 @@ const Header = () => {
               ))}
             </nav>
             
-            <Button
-              onClick={() => scrollToSection('#contact')}
-              className="bg-gray-600 hover:bg-gray-900 text-white transition-all duration-300 font-sans"
-            >
-              Get in touch
-            </Button>
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-gray-100 transition-colors" data-testid="user-menu-trigger">
+                    <Avatar className="w-8 h-8 border border-gray-200">
+                      <AvatarImage src={user?.picture} alt={user?.name} />
+                      <AvatarFallback className="text-sm font-sans">
+                        {user?.name?.charAt(0) || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm font-medium text-gray-700 font-sans hidden lg:block">
+                      {user?.name?.split(' ')[0]}
+                    </span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer font-sans">
+                    <LayoutDashboard className="w-4 h-4 mr-2" />
+                    Dashboard
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/profile')} className="cursor-pointer font-sans">
+                    <User className="w-4 h-4 mr-2" />
+                    Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout} className="cursor-pointer text-red-600 font-sans">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                onClick={login}
+                className="bg-gray-600 hover:bg-gray-900 text-white transition-all duration-300 font-sans"
+                data-testid="login-button"
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Sign in
+              </Button>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -103,12 +168,34 @@ const Header = () => {
                   {link.label}
                 </button>
               ))}
-              <Button
-                onClick={() => scrollToSection('#contact')}
-                className="bg-gray-600 hover:bg-gray-900 text-white w-full mt-2 font-sans transition-all duration-300"
-              >
-                Get in touch
-              </Button>
+              
+              {isAuthenticated ? (
+                <>
+                  <button
+                    onClick={() => { navigate('/dashboard'); setIsMobileMenuOpen(false); }}
+                    className="text-left text-gray-700 font-medium transition-all duration-200 py-2 px-3 rounded-lg flex items-center gap-2 font-sans hover:bg-[#B8860B] hover:text-white"
+                  >
+                    <LayoutDashboard className="w-5 h-5" />
+                    <span>Dashboard</span>
+                  </button>
+                  <Button
+                    onClick={logout}
+                    variant="outline"
+                    className="w-full mt-2 font-sans border-red-300 text-red-600 hover:bg-red-50"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign out
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  onClick={login}
+                  className="bg-gray-600 hover:bg-gray-900 text-white w-full mt-2 font-sans transition-all duration-300"
+                >
+                  <LogIn className="w-4 h-4 mr-2" />
+                  Sign in
+                </Button>
+              )}
             </nav>
           </div>
         )}

@@ -34,7 +34,7 @@ const CookieBanner = () => {
       <Card className="max-w-4xl mx-auto border-2 shadow-2xl bg-white">
         <div className="p-6 md:p-8">
           <div className="flex items-start justify-between mb-4">
-            <h3 className="text-2xl font-bold text-gray-900 font-sans">Cookie Settings</h3>
+            <h3 className="text-2xl font-bold text-gray-900 font-sans">Cookie settings</h3>
             <Button
               variant="ghost"
               size="icon"

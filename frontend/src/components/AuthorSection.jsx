@@ -3,7 +3,24 @@ import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
 import { Badge } from './ui/badge';
 import { Card } from './ui/card';
 
-const AuthorSection = ({ author }) => {
+// Static author data (can be replaced with API call later)
+const authorData = {
+  name: "Alex Thompson",
+  role: "Founder & Chief Ranter",
+  image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
+  bio: "Started this blog after getting tired of keeping thoughts bottled up. Believes in honest conversation and isn't afraid to say what everyone else is thinking.",
+  expertise: ["Social commentary", "Daily observations", "Contrarian takes", "Personal stories"],
+  stats: [
+    { label: "posts", value: 127 },
+    { label: "comments", value: "2.4k" },
+    { label: "coffees", value: 892 },
+    { label: "rants", value: 73 }
+  ]
+};
+
+const AuthorSection = () => {
+  const author = authorData;
+  
   return (
     <section id="about" className="py-20 px-6 bg-gray-50">
       <div className="max-w-5xl mx-auto">

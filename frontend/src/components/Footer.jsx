@@ -61,7 +61,7 @@ const Footer = () => {
               </div>
               <span className="text-2xl font-bold font-sans">Irked</span>
             </div>
-            <p className="text-gray-400 leading-relaxed mb-6">
+            <p className="text-gray-400 leading-relaxed mb-6 font-serif">
               A space for honest expression and authentic voices. Share your unfiltered thoughts, frustrations, and observations about the world around us.
             </p>
             <div className="flex gap-4">

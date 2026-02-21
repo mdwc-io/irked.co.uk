@@ -129,10 +129,10 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-400 text-sm font-sans">
               © {currentYear} Irked. All rights reserved.
             </p>
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-400 text-sm font-serif">
               Made with honesty and a bit of frustration.
             </p>
           </div>

@@ -71,7 +71,7 @@ const Footer = () => {
                   <button
                     key={social.label}
                     onClick={() => scrollToSection(social.href)}
-                    className="w-10 h-10 bg-gray-800 hover:bg-gray-700 rounded-lg flex items-center justify-center transition-colors duration-300"
+                    className="w-10 h-10 bg-gray-800 hover:bg-[#B8860B] rounded-lg flex items-center justify-center transition-colors duration-300"
                     aria-label={social.label}
                   >
                     <Icon className="w-5 h-5" />

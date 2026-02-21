@@ -103,9 +103,10 @@ const ContactSection = ({ contact }) => {
                 </div>
                 <Button
                   type="submit"
+                  disabled={submitting}
                   className="w-full bg-gray-600 hover:bg-gray-900 text-white py-6 text-lg transition-all duration-300 font-sans"
                 >
-                  Send message
+                  {submitting ? 'Sending...' : 'Send message'}
                 </Button>
               </form>
             </CardContent>

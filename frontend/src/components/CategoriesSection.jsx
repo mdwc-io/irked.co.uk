@@ -46,7 +46,7 @@ const CategoriesSection = ({ categories }) => {
                       <Badge
                         key={idx}
                         variant="secondary"
-                        className="bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-200"
+                        className="bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-200 font-sans"
                       >
                         {tag}
                       </Badge>

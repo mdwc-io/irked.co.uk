@@ -83,7 +83,7 @@ class IrkedAPITester:
 
     async def cleanup_database(self):
         """Clean up test data."""
-        if self.db and self.test_user_id:
+        if self.db is not None and self.test_user_id:
             print("\n🧹 Cleaning up test data...")
             try:
                 await self.db.users.delete_many({"user_id": self.test_user_id})

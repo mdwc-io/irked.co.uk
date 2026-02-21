@@ -6,10 +6,10 @@ const ContributeSection = () => {
   return (
     <section className="py-20 px-6 bg-white">
       <div className="max-w-4xl mx-auto text-center">
-        <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+        <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 font-sans">
           Want to Contribute?
         </h2>
-        <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+        <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto font-serif">
           Have something to vent about? We're always open to guest contributors who aren't afraid to speak their mind.
         </p>
         <Button

@@ -89,7 +89,7 @@ const ContactSection = ({ contact }) => {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-gray-900 hover:bg-gray-800 text-white py-6 text-lg transition-all duration-300 font-sans"
+                  className="w-full bg-gray-600 hover:bg-gray-900 text-white py-6 text-lg transition-all duration-300 font-sans"
                 >
                   Send message
                 </Button>

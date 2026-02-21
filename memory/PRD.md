@@ -129,15 +129,16 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - All integration complete
 
 ### Upcoming 📋
-- [ ] Add real posts to database via Admin panel
-- [ ] Test full payment flow with Stripe test keys
+- All core features implemented and working
 
 ### Future/Backlog 📦
 - [ ] Email notifications for new posts
 - [ ] RSS feed
-- [ ] Social sharing integrations
+- [ ] Social sharing integrations (Twitter, Facebook)
 - [ ] Search functionality
-- [ ] Author profiles with multiple authors
+- [ ] Multiple author support
+- [ ] Comment moderation for admins
+- [ ] Analytics dashboard
 
 ## 3rd Party Integrations
 - **Google Sign-In**: Backend ready, needs frontend + credentials

@@ -33,10 +33,10 @@ const CategoriesSection = ({ categories }) => {
                   <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4 group-hover:bg-gray-900 transition-colors duration-300">
                     <Icon className="w-6 h-6 text-gray-700 group-hover:text-white transition-colors duration-300" />
                   </div>
-                  <CardTitle className="text-2xl font-bold text-gray-900">
+                  <CardTitle className="text-2xl font-bold text-gray-900 font-sans">
                     {category.title}
                   </CardTitle>
-                  <CardDescription className="text-base text-gray-600 leading-relaxed mt-2">
+                  <CardDescription className="text-base text-gray-600 leading-relaxed mt-2 font-serif">
                     {category.description}
                   </CardDescription>
                 </CardHeader>

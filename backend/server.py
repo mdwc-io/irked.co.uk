@@ -1,15 +1,23 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Depends, Cookie, Query
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
 from datetime import datetime, timezone
+import uuid
+from typing import Optional, List
 
+from models import *
+from auth import exchange_session_id, get_current_user, require_admin, set_session_cookie
+from emergentintegrations.payments.stripe.checkout import (
+    StripeCheckout,
+    CheckoutSessionResponse,
+    CheckoutStatusResponse,
+    CheckoutSessionRequest
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,63 +27,14 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# Stripe initialization
+STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
+
 # Create the main app without a prefix
 app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
-
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
-app.include_router(api_router)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Configure logging
 logging.basicConfig(
@@ -84,6 +43,318 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-@app.on_event("shutdown")
+# Payment packages (server-side only)
+SUBSCRIPTION_PACKAGES = {
+    "supporter": {
+        "amount": 3.00,
+        "currency": "gbp",
+        "tier": "supporter",
+        "name": "Supporter Membership"
+    },
+    "premium": {
+        "amount": 8.00,
+        "currency": "gbp",
+        "tier": "premium",
+        "name": "Premium Membership"
+    }
+}
+
+TIP_PACKAGES = {
+    "small": {"amount": 2.00, "currency": "gbp", "name": "Small tip"},
+    "medium": {"amount": 5.00, "currency": "gbp", "name": "Medium tip"},
+    "large": {"amount": 10.00, "currency": "gbp", "name": "Large tip"}
+}
+
+# ==================== AUTHENTICATION ENDPOINTS ====================
+
+@api_router.post("/auth/session")
+async def create_session(request: Request, session_id: str):
+    \"\"\"Exchange session_id for session_token after OAuth.\"\"\"
+    result = await exchange_session_id(session_id, db)
+    response = JSONResponse(content=result)
+    return set_session_cookie(response, result[\"session_token\"])
+
+
+@api_router.get("/auth/me")
+async def get_me(
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Get current user info.\"\"\"
+    user = await get_current_user(request, db, session_token)
+    return UserProfile(**user)
+
+
+@api_router.post("/auth/logout")
+async def logout(
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Logout and clear session.\"\"\"
+    user = await get_current_user(request, db, session_token)
+    
+    # Delete session
+    await db.user_sessions.delete_many({\"user_id\": user[\"user_id\"]})
+    
+    response = JSONResponse(content={\"message\": \"Logged out successfully\"})
+    response.delete_cookie(\"session_token\", path=\"/\")
+    return response
+
+
+# ==================== POST ENDPOINTS ====================
+
+@api_router.get(\"/posts\")
+async def get_posts(
+    category: Optional[str] = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, le=100),
+    request: Request = None,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Get all published posts.\"\"\"
+    query = {\"is_published\": True}
+    
+    # Check if user is authenticated and has premium access
+    user = None
+    try:
+        user = await get_current_user(request, db, session_token)
+    except:
+        pass
+    
+    # Filter premium content for non-premium users
+    if not user or user.get(\"membership_tier\") not in [\"supporter\", \"premium\"]:
+        query[\"is_premium\"] = False
+    
+    if category:
+        query[\"category\"] = category
+    
+    posts_cursor = db.posts.find(query, {\"_id\": 0}).sort(\"created_at\", -1).skip(skip).limit(limit)
+    posts = await posts_cursor.to_list(length=limit)
+    
+    return posts
+
+
+@api_router.get(\"/posts/{post_id}\")
+async def get_post(
+    post_id: str,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Get single post with details.\"\"\"
+    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    
+    if not post:
+        raise HTTPException(status_code=404, detail=\"Post not found\")
+    
+    # Check premium access
+    if post.get(\"is_premium\"):
+        user = await get_current_user(request, db, session_token)
+        if user.get(\"membership_tier\") not in [\"supporter\", \"premium\"]:
+            raise HTTPException(status_code=403, detail=\"Premium membership required\")
+    
+    # Increment view count
+    await db.posts.update_one(
+        {\"post_id\": post_id},
+        {\"$inc\": {\"view_count\": 1}}
+    )
+    
+    return post
+
+
+@api_router.post(\"/posts\")
+async def create_post(
+    post_data: PostCreate,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Create new post (authenticated users).\"\"\"
+    user = await get_current_user(request, db, session_token)
+    
+    # Check if user can create posts
+    if user.get(\"membership_tier\") == \"free\":
+        # Check post count for free users
+        post_count = await db.posts.count_documents({\"author_id\": user[\"user_id\"]})
+        if post_count >= 3:
+            raise HTTPException(
+                status_code=403,
+                detail=\"Free tier limited to 3 posts. Upgrade to Supporter for unlimited posts.\"
+            )
+    
+    post_id = f\"post_{uuid.uuid4().hex[:12]}\"
+    now = datetime.now(timezone.utc)
+    
+    post_doc = {
+        \"post_id\": post_id,
+        \"title\": post_data.title,
+        \"excerpt\": post_data.excerpt,
+        \"content\": post_data.content,
+        \"category\": post_data.category,
+        \"author_id\": user[\"user_id\"],
+        \"author_name\": user[\"name\"],
+        \"author_picture\": user[\"picture\"],
+        \"is_published\": user[\"role\"] == \"admin\",  # Auto-publish for admins
+        \"is_premium\": post_data.is_premium,
+        \"view_count\": 0,
+        \"like_count\": 0,
+        \"created_at\": now,
+        \"updated_at\": now,
+        \"published_at\": now if user[\"role\"] == \"admin\" else None
+    }
+    
+    await db.posts.insert_one(post_doc)
+    
+    return Post(**post_doc)
+
+
+@api_router.put(\"/posts/{post_id}\")
+async def update_post(
+    post_id: str,
+    post_data: PostUpdate,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Update post (owner or admin).\"\"\"
+    user = await get_current_user(request, db, session_token)
+    
+    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail=\"Post not found\")
+    
+    # Check permission
+    if post[\"author_id\"] != user[\"user_id\"] and user[\"role\"] != \"admin\":
+        raise HTTPException(status_code=403, detail=\"Not authorized\")\n    
+    # Update fields
+    update_data = {k: v for k, v in post_data.dict(exclude_unset=True).items() if v is not None}
+    update_data[\"updated_at\"] = datetime.now(timezone.utc)
+    
+    # Set published_at if publishing
+    if post_data.is_published and not post.get(\"is_published\"):
+        update_data[\"published_at\"] = datetime.now(timezone.utc)
+    
+    await db.posts.update_one(
+        {\"post_id\": post_id},
+        {\"$set\": update_data}
+    )
+    
+    updated_post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    return Post(**updated_post)
+
+
+@api_router.delete(\"/posts/{post_id}\")
+async def delete_post(
+    post_id: str,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Delete post (owner or admin).\"\"\"
+    user = await get_current_user(request, db, session_token)
+    
+    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail=\"Post not found\")
+    
+    if post[\"author_id\"] != user[\"user_id\"] and user[\"role\"] != \"admin\":
+        raise HTTPException(status_code=403, detail=\"Not authorized\")
+    
+    await db.posts.delete_one({\"post_id\": post_id})
+    await db.comments.delete_many({\"post_id\": post_id})
+    await db.post_likes.delete_many({\"post_id\": post_id})
+    await db.bookmarks.delete_many({\"post_id\": post_id})
+    
+    return {\"message\": \"Post deleted successfully\"}
+
+
+@api_router.post(\"/posts/{post_id}/like\")
+async def toggle_post_like(
+    post_id: str,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Like/unlike a post.\"\"\"
+    user = await get_current_user(request, db, session_token)
+    
+    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail=\"Post not found\")
+    
+    existing_like = await db.post_likes.find_one({
+        \"user_id\": user[\"user_id\"],
+        \"post_id\": post_id
+    })
+    
+    if existing_like:
+        # Unlike
+        await db.post_likes.delete_one({\"user_id\": user[\"user_id\"], \"post_id\": post_id})
+        await db.posts.update_one({\"post_id\": post_id}, {\"$inc\": {\"like_count\": -1}})
+        return {\"liked\": False, \"like_count\": post[\"like_count\"] - 1}
+    else:
+        # Like
+        await db.post_likes.insert_one({
+            \"user_id\": user[\"user_id\"],
+            \"post_id\": post_id,
+            \"created_at\": datetime.now(timezone.utc)
+        })
+        await db.posts.update_one({\"post_id\": post_id}, {\"$inc\": {\"like_count\": 1}})
+        return {\"liked\": True, \"like_count\": post[\"like_count\"] + 1}
+
+
+@api_router.post(\"/posts/{post_id}/bookmark\")
+async def toggle_bookmark(
+    post_id: str,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Bookmark/unbookmark a post.\"\"\"
+    user = await get_current_user(request, db, session_token)
+    
+    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail=\"Post not found\")
+    
+    existing_bookmark = await db.bookmarks.find_one({
+        \"user_id\": user[\"user_id\"],
+        \"post_id\": post_id
+    })
+    
+    if existing_bookmark:
+        await db.bookmarks.delete_one({\"user_id\": user[\"user_id\"], \"post_id\": post_id})
+        return {\"bookmarked\": False}
+    else:
+        await db.bookmarks.insert_one({
+            \"user_id\": user[\"user_id\"],
+            \"post_id\": post_id,
+            \"created_at\": datetime.now(timezone.utc)
+        })
+        return {\"bookmarked\": True}
+
+
+@api_router.get(\"/posts/bookmarks/my\")
+async def get_my_bookmarks(
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    \"\"\"Get user's bookmarked posts.\"\"\"
+    user = await get_current_user(request, db, session_token)
+    
+    bookmarks = await db.bookmarks.find({\"user_id\": user[\"user_id\"]}, {\"_id\": 0}).to_list(length=1000)
+    post_ids = [b[\"post_id\"] for b in bookmarks]
+    
+    posts = await db.posts.find({\"post_id\": {\"$in\": post_ids}}, {\"_id\": 0}).to_list(length=1000)
+    
+    return posts
+
+
+# Include the router in the main app
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=[\"*\"],
+    allow_methods=[\"*\"],
+    allow_headers=[\"*\"],
+)
+
+@app.on_event(\"shutdown\")
 async def shutdown_db_client():
     client.close()

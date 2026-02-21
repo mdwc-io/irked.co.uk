@@ -98,7 +98,7 @@ const Footer = () => {
                 <li key={link.label}>
                   <button
                     onClick={() => scrollToSection(link.href)}
-                    className="text-gray-400 hover:text-white transition-colors duration-200 font-sans"
+                    className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans"
                   >
                     {link.label}
                   </button>
@@ -115,7 +115,7 @@ const Footer = () => {
                   <li key={link.label}>
                     <button
                       onClick={() => scrollToSection(link.href)}
-                      className="text-gray-400 hover:text-white transition-colors duration-200 font-sans"
+                      className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans"
                     >
                       {link.label}
                     </button>

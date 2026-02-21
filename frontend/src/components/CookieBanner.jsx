@@ -54,7 +54,7 @@ const CookieBanner = () => {
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
               onClick={handleAcceptAll}
-              className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-5 transition-all duration-300 font-sans"
+              className="bg-gray-600 hover:bg-gray-900 text-white px-6 py-5 transition-all duration-300 font-sans"
             >
               Accept all
             </Button>

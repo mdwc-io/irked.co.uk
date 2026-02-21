@@ -40,12 +40,12 @@ const Header = () => {
           {/* Logo */}
           <button
             onClick={() => scrollToSection('#')}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2 transition-all duration-200 group"
           >
-            <div className="w-10 h-10 bg-gray-900 rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 bg-gray-900 group-hover:bg-[#B8860B] rounded-lg flex items-center justify-center transition-colors duration-200">
               <MessageSquare className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-gray-900 font-serif">Irked</span>
+            <span className="text-2xl font-bold text-gray-900 group-hover:text-[#B8860B] font-serif transition-colors duration-200">Irked</span>
           </button>
 
           {/* Desktop Navigation - Right aligned */}

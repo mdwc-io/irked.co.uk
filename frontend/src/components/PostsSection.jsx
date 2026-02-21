@@ -17,8 +17,41 @@ const PostsSection = () => {
       try {
         setLoading(true);
         const data = await postsApi.getAll(null, 0, 6);
-        setPosts(data);
-        setError(null);
+        // If API returns empty, show fallback demo posts
+        if (data.length === 0) {
+          setPosts([
+            {
+              post_id: '1',
+              title: "The absurdity of small talk",
+              excerpt: "Why do we pretend to care about the weather when we meet someone?",
+              category: "Life observations",
+              created_at: "2025-01-15T10:00:00Z",
+              comment_count: 42,
+              like_count: 128
+            },
+            {
+              post_id: '2',
+              title: "Parking etiquette doesn't exist",
+              excerpt: "A deep dive into why people can't park between two lines.",
+              category: "Rants & vents",
+              created_at: "2025-01-12T10:00:00Z",
+              comment_count: 67,
+              like_count: 234
+            },
+            {
+              post_id: '3',
+              title: "Remote work is overrated",
+              excerpt: "Yes, I said it. Here's why the office isn't all bad.",
+              category: "Unpopular opinions",
+              created_at: "2025-01-10T10:00:00Z",
+              comment_count: 89,
+              like_count: 156
+            }
+          ]);
+          setError('Demo posts - no posts in database yet');
+        } else {
+          setPosts(data);
+        }
       } catch (err) {
         console.error('Failed to fetch posts:', err);
         setError('Unable to load posts. Please try again later.');

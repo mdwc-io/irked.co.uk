@@ -46,7 +46,7 @@ const CookieBanner = () => {
           </div>
           <p className="text-gray-600 mb-6 leading-relaxed font-serif">
             We use cookies to enhance your browsing experience, analyse site traffic, and provide personalised content. You can choose which cookies to accept below. For more details, please read our{' '}
-            <a href="/privacy" className="text-gray-900 font-semibold hover:underline font-sans">
+            <a href="/privacy" className="text-[#B8860B] font-semibold hover:text-[#8B6914] font-sans">
               Privacy policy
             </a>
             .

@@ -104,10 +104,10 @@ const ContactSection = ({ contact }) => {
                 <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
                   <Mail className="w-6 h-6 text-gray-700" />
                 </div>
-                <CardTitle className="text-xl font-bold text-gray-900">
+                <CardTitle className="text-xl font-bold text-gray-900 font-sans">
                   Have a rant to share?
                 </CardTitle>
-                <CardDescription className="text-base leading-relaxed">
+                <CardDescription className="text-base leading-relaxed font-serif">
                   Got something that's been bugging you? Want to contribute a guest post? We'd love to hear your thoughts.
                 </CardDescription>
               </CardHeader>

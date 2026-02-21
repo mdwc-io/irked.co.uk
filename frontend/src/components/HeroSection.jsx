@@ -12,7 +12,7 @@ const HeroSection = ({ data }) => {
         </div>
         
         <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
-          {data.title} <span className="text-red-600">{data.highlight}</span>
+          {data.title} <span className="rainbow-text">{data.highlight}</span>
         </h1>
         
         <p className="text-xl text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed">

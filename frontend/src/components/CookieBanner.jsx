@@ -34,7 +34,7 @@ const CookieBanner = () => {
       <Card className="max-w-4xl mx-auto border-2 shadow-2xl bg-white">
         <div className="p-6 md:p-8">
           <div className="flex items-start justify-between mb-4">
-            <h3 className="text-2xl font-bold text-gray-900">Cookie Settings</h3>
+            <h3 className="text-2xl font-bold text-gray-900 font-sans">Cookie Settings</h3>
             <Button
               variant="ghost"
               size="icon"
@@ -44,9 +44,9 @@ const CookieBanner = () => {
               <X className="w-5 h-5" />
             </Button>
           </div>
-          <p className="text-gray-600 mb-6 leading-relaxed">
+          <p className="text-gray-600 mb-6 leading-relaxed font-serif">
             We use cookies to enhance your browsing experience, analyse site traffic, and provide personalised content. You can choose which cookies to accept below. For more details, please read our{' '}
-            <a href="/privacy" className="text-gray-900 font-semibold hover:underline">
+            <a href="/privacy" className="text-gray-900 font-semibold hover:underline font-sans">
               Privacy Policy
             </a>
             .

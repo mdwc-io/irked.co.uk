@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageSquare, Twitter, Mail, Github } from 'lucide-react';
+import { MessageSquare, Twitter, Mail, Github, Home } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -8,7 +8,6 @@ const Footer = () => {
     {
       title: 'Navigate',
       links: [
-        { label: 'Home', href: '#' },
         { label: 'Posts', href: '#posts' },
         { label: 'About', href: '#about' },
         { label: 'Contact', href: '#contact' }

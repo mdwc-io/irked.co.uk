@@ -8,10 +8,10 @@ const AuthorSection = ({ author }) => {
     <section id="about" className="py-20 px-6 bg-gray-50">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 font-sans">
             The Voice Behind the Rants
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto font-serif">
             Meet the person who decided the world needed more honest opinions and fewer sugar-coated thoughts.
           </p>
         </div>
@@ -20,22 +20,22 @@ const AuthorSection = ({ author }) => {
           <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
             <Avatar className="w-32 h-32 md:w-40 md:h-40 border-4 border-gray-200">
               <AvatarImage src={author.image} alt={author.name} />
-              <AvatarFallback className="text-2xl font-bold">AT</AvatarFallback>
+              <AvatarFallback className="text-2xl font-bold font-sans">AT</AvatarFallback>
             </Avatar>
 
             <div className="flex-1 text-center md:text-left">
-              <h3 className="text-3xl font-bold text-gray-900 mb-2">{author.name}</h3>
-              <p className="text-lg text-gray-600 mb-4">{author.role}</p>
+              <h3 className="text-3xl font-bold text-gray-900 mb-2 font-sans">{author.name}</h3>
+              <p className="text-lg text-gray-600 mb-4 font-sans">{author.role}</p>
               
               <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6">
                 {author.expertise.map((skill, idx) => (
-                  <Badge key={idx} variant="outline" className="border-gray-300 text-gray-700">
+                  <Badge key={idx} variant="outline" className="border-gray-300 text-gray-700 font-sans">
                     {skill}
                   </Badge>
                 ))}
               </div>
 
-              <p className="text-gray-700 leading-relaxed mb-8">
+              <p className="text-gray-700 leading-relaxed mb-8 font-serif">
                 {author.bio}
               </p>
 

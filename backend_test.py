@@ -327,9 +327,9 @@ class IrkedAPITester:
         
         # Test 401 for protected endpoint without auth
         response = await self.make_request("POST", "/posts", {
-            "title": "Test",
-            "excerpt": "Test excerpt",
-            "content": "Test content",
+            "title": "Test Post Title",
+            "excerpt": "This is a test excerpt for testing authentication without proper credentials.",
+            "content": "This is a longer test content that meets the minimum requirements for the content field to ensure we test authentication and not validation errors.",
             "category": "Rants & vents"
         }, authenticated=False)
         

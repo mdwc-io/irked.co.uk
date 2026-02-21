@@ -47,8 +47,8 @@ const ContactSection = ({ contact }) => {
           {/* Contact Form */}
           <Card className="border-2">
             <CardHeader>
-              <CardTitle className="text-2xl font-bold text-gray-900">Drop us a line</CardTitle>
-              <CardDescription className="text-base">
+              <CardTitle className="text-2xl font-bold text-gray-900 font-sans">Drop us a line</CardTitle>
+              <CardDescription className="text-base font-serif">
                 We actually read every message and respond to real humans. No bots here.
               </CardDescription>
             </CardHeader>

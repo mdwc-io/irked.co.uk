@@ -97,7 +97,7 @@ const Header = () => {
             <nav className="flex flex-col gap-4">
               <button
                 onClick={() => scrollToSection('#')}
-                className="text-left text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 py-2 flex items-center gap-2"
+                className="text-left text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 py-2 flex items-center gap-2 font-sans"
               >
                 <Home className="w-5 h-5" />
                 <span>Home</span>
@@ -106,14 +106,14 @@ const Header = () => {
                 <button
                   key={link.label}
                   onClick={() => scrollToSection(link.href)}
-                  className="text-left text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 py-2"
+                  className="text-left text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 py-2 font-sans"
                 >
                   {link.label}
                 </button>
               ))}
               <Button
                 onClick={() => scrollToSection('#contact')}
-                className="bg-gray-900 hover:bg-gray-800 text-white w-full mt-2"
+                className="bg-gray-900 hover:bg-gray-800 text-white w-full mt-2 font-sans"
               >
                 Get in Touch
               </Button>

@@ -114,7 +114,7 @@ const ContactSection = ({ contact }) => {
               <CardContent>
                 <Button
                   variant="link"
-                  className="text-gray-900 font-semibold p-0 hover:underline font-sans"
+                  className="text-[#B8860B] font-semibold p-0 hover:text-[#8B6914] font-sans"
                 >
                   Pitch your rant →
                 </Button>
@@ -136,7 +136,7 @@ const ContactSection = ({ contact }) => {
               <CardContent>
                 <Button
                   variant="link"
-                  className="text-gray-900 font-semibold p-0 hover:underline font-sans"
+                  className="text-[#B8860B] font-semibold p-0 hover:text-[#8B6914] font-sans"
                 >
                   Start a discussion →
                 </Button>

@@ -8,14 +8,14 @@ const HeroSection = ({ data }) => {
       <div className="max-w-5xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 bg-gray-100 rounded-full">
           <MessageSquare className="w-5 h-5 text-gray-600" />
-          <span className="text-sm text-gray-600 font-medium">Discussion Forum</span>
+          <span className="text-sm text-gray-600 font-medium font-sans">Discussion Forum</span>
         </div>
         
-        <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
+        <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight font-sans">
           {data.title} <span className="rainbow-text">{data.highlight}</span>
         </h1>
         
-        <p className="text-xl text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed">
+        <p className="text-xl text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed font-serif">
           {data.description}
         </p>
         

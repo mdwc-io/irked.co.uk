@@ -20,7 +20,7 @@ ROOT_DIR = Path(__file__).parent / 'backend'
 load_dotenv(ROOT_DIR / '.env')
 
 # Configuration
-BACKEND_URL = "https://irked-refresh.preview.emergentagent.com/api"
+BACKEND_URL = "https://design-hub-290.preview.emergentagent.com/api"
 MONGO_URL = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
 DB_NAME = os.environ.get('DB_NAME', 'test_database')
 

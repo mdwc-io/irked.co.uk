@@ -43,9 +43,9 @@ const AuthorSection = ({ author }) => {
                 {author.stats.map((stat, idx) => (
                   <div
                     key={idx}
-                    className="bg-white p-4 rounded-lg border-2 hover:border-gray-900 transition-colors duration-300"
+                    className="bg-white p-4 rounded-lg border-2 hover:border-[#B8860B] transition-colors duration-300 group"
                   >
-                    <div className="text-3xl font-bold text-gray-900 mb-1">{stat.value}</div>
+                    <div className="text-3xl font-bold text-gray-900 group-hover:text-[#B8860B] transition-colors duration-300 mb-1">{stat.value}</div>
                     <div className="text-sm text-gray-600">{stat.label}</div>
                   </div>
                 ))}

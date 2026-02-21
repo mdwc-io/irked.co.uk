@@ -27,10 +27,10 @@ const CategoriesSection = ({ categories }) => {
             return (
               <Card
                 key={category.id}
-                className="border-2 hover:border-gray-900 transition-all duration-300 hover:shadow-xl cursor-pointer group"
+                className="border-2 hover:border-[#B8860B] transition-all duration-300 hover:shadow-xl cursor-pointer group"
               >
                 <CardHeader>
-                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4 group-hover:bg-gray-900 transition-colors duration-300">
+                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#B8860B] transition-colors duration-300">
                     <Icon className="w-6 h-6 text-gray-700 group-hover:text-white transition-colors duration-300" />
                   </div>
                   <CardTitle className="text-2xl font-bold text-gray-900 font-sans">

@@ -88,10 +88,10 @@ const Footer = () => {
               <li>
                 <button
                   onClick={() => scrollToSection('#')}
-                  className="text-gray-400 hover:text-white transition-colors duration-200 flex items-center gap-2"
+                  className="text-gray-400 hover:text-white transition-colors duration-200"
+                  aria-label="Home"
                 >
-                  <Home className="w-4 h-4" />
-                  <span>Home</span>
+                  <Home className="w-5 h-5" />
                 </button>
               </li>
               {footerLinks[0].links.map((link) => (

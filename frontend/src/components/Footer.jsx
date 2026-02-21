@@ -59,7 +59,7 @@ const Footer = () => {
               <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
                 <MessageSquare className="w-6 h-6 text-gray-900" />
               </div>
-              <span className="text-2xl font-bold">Irked</span>
+              <span className="text-2xl font-bold font-sans">Irked</span>
             </div>
             <p className="text-gray-400 leading-relaxed mb-6">
               A space for honest expression and authentic voices. Share your unfiltered thoughts, frustrations, and observations about the world around us.

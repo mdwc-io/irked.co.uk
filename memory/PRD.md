@@ -95,7 +95,14 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Button hover styles (mid-grey → black)
 
 ### In Progress 🔄
-- [ ] Frontend-Backend Integration
+- [x] Frontend-Backend Integration - Login functionality
+  - [x] Added AuthContext for state management
+  - [x] Added AuthCallback for OAuth flow
+  - [x] Added Sign in button to Header (with user dropdown when logged in)
+  - [x] Added Sign in link to Footer
+  - [x] Created Dashboard page for authenticated users
+  - [ ] Replace mock.js with live API calls
+  - [ ] Wire up commenting, reactions, saving
 
 ### Upcoming 📋
 - [ ] Google Sign-in frontend implementation

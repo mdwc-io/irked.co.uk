@@ -71,10 +71,10 @@ TIP_PACKAGES = {
 
 @api_router.post("/auth/session")
 async def create_session(request: Request, session_id: str):
-    \"\"\"Exchange session_id for session_token after OAuth.\"\"\"
+    """Exchange session_id for session_token after OAuth."""
     result = await exchange_session_id(session_id, db)
     response = JSONResponse(content=result)
-    return set_session_cookie(response, result[\"session_token\"])
+    return set_session_cookie(response, result["session_token"])
 
 
 @api_router.get("/auth/me")
@@ -82,7 +82,7 @@ async def get_me(
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Get current user info.\"\"\"
+    """Get current user info."""
     user = await get_current_user(request, db, session_token)
     return UserProfile(**user)
 
@@ -92,20 +92,20 @@ async def logout(
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Logout and clear session.\"\"\"
+    """Logout and clear session."""
     user = await get_current_user(request, db, session_token)
     
     # Delete session
-    await db.user_sessions.delete_many({\"user_id\": user[\"user_id\"]})
+    await db.user_sessions.delete_many({"user_id": user["user_id"]})
     
-    response = JSONResponse(content={\"message\": \"Logged out successfully\"})
-    response.delete_cookie(\"session_token\", path=\"/\")
+    response = JSONResponse(content={"message": "Logged out successfully"})
+    response.delete_cookie("session_token", path="/")
     return response
 
 
 # ==================== POST ENDPOINTS ====================
 
-@api_router.get(\"/posts\")
+@api_router.get("/posts")
 async def get_posts(
     category: Optional[str] = None,
     skip: int = Query(0, ge=0),
@@ -113,8 +113,8 @@ async def get_posts(
     request: Request = None,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Get all published posts.\"\"\"
-    query = {\"is_published\": True}
+    """Get all published posts."""
+    query = {"is_published": True}
     
     # Check if user is authenticated and has premium access
     user = None
@@ -124,83 +124,83 @@ async def get_posts(
         pass
     
     # Filter premium content for non-premium users
-    if not user or user.get(\"membership_tier\") not in [\"supporter\", \"premium\"]:
-        query[\"is_premium\"] = False
+    if not user or user.get("membership_tier") not in ["supporter", "premium"]:
+        query["is_premium"] = False
     
     if category:
-        query[\"category\"] = category
+        query["category"] = category
     
-    posts_cursor = db.posts.find(query, {\"_id\": 0}).sort(\"created_at\", -1).skip(skip).limit(limit)
+    posts_cursor = db.posts.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
     posts = await posts_cursor.to_list(length=limit)
     
     return posts
 
 
-@api_router.get(\"/posts/{post_id}\")
+@api_router.get("/posts/{post_id}")
 async def get_post(
     post_id: str,
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Get single post with details.\"\"\"
-    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    """Get single post with details."""
+    post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
     
     if not post:
-        raise HTTPException(status_code=404, detail=\"Post not found\")
+        raise HTTPException(status_code=404, detail="Post not found")
     
     # Check premium access
-    if post.get(\"is_premium\"):
+    if post.get("is_premium"):
         user = await get_current_user(request, db, session_token)
-        if user.get(\"membership_tier\") not in [\"supporter\", \"premium\"]:
-            raise HTTPException(status_code=403, detail=\"Premium membership required\")
+        if user.get("membership_tier") not in ["supporter", "premium"]:
+            raise HTTPException(status_code=403, detail="Premium membership required")
     
     # Increment view count
     await db.posts.update_one(
-        {\"post_id\": post_id},
-        {\"$inc\": {\"view_count\": 1}}
+        {"post_id": post_id},
+        {"$inc": {"view_count": 1}}
     )
     
     return post
 
 
-@api_router.post(\"/posts\")
+@api_router.post("/posts")
 async def create_post(
     post_data: PostCreate,
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Create new post (authenticated users).\"\"\"
+    """Create new post (authenticated users)."""
     user = await get_current_user(request, db, session_token)
     
     # Check if user can create posts
-    if user.get(\"membership_tier\") == \"free\":
+    if user.get("membership_tier") == "free":
         # Check post count for free users
-        post_count = await db.posts.count_documents({\"author_id\": user[\"user_id\"]})
+        post_count = await db.posts.count_documents({"author_id": user["user_id"]})
         if post_count >= 3:
             raise HTTPException(
                 status_code=403,
-                detail=\"Free tier limited to 3 posts. Upgrade to Supporter for unlimited posts.\"
+                detail="Free tier limited to 3 posts. Upgrade to Supporter for unlimited posts."
             )
     
-    post_id = f\"post_{uuid.uuid4().hex[:12]}\"
+    post_id = f"post_{uuid.uuid4().hex[:12]}"
     now = datetime.now(timezone.utc)
     
     post_doc = {
-        \"post_id\": post_id,
-        \"title\": post_data.title,
-        \"excerpt\": post_data.excerpt,
-        \"content\": post_data.content,
-        \"category\": post_data.category,
-        \"author_id\": user[\"user_id\"],
-        \"author_name\": user[\"name\"],
-        \"author_picture\": user[\"picture\"],
-        \"is_published\": user[\"role\"] == \"admin\",  # Auto-publish for admins
-        \"is_premium\": post_data.is_premium,
-        \"view_count\": 0,
-        \"like_count\": 0,
-        \"created_at\": now,
-        \"updated_at\": now,
-        \"published_at\": now if user[\"role\"] == \"admin\" else None
+        "post_id": post_id,
+        "title": post_data.title,
+        "excerpt": post_data.excerpt,
+        "content": post_data.content,
+        "category": post_data.category,
+        "author_id": user["user_id"],
+        "author_name": user["name"],
+        "author_picture": user["picture"],
+        "is_published": user["role"] == "admin",  # Auto-publish for admins
+        "is_premium": post_data.is_premium,
+        "view_count": 0,
+        "like_count": 0,
+        "created_at": now,
+        "updated_at": now,
+        "published_at": now if user["role"] == "admin" else None
     }
     
     await db.posts.insert_one(post_doc)
@@ -208,152 +208,143 @@ async def create_post(
     return Post(**post_doc)
 
 
-@api_router.put(\"/posts/{post_id}\")
+@api_router.put("/posts/{post_id}")
 async def update_post(
     post_id: str,
     post_data: PostUpdate,
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Update post (owner or admin).\"\"\"
+    """Update post (owner or admin)."""
     user = await get_current_user(request, db, session_token)
     
-    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
     if not post:
-        raise HTTPException(status_code=404, detail=\"Post not found\")
+        raise HTTPException(status_code=404, detail="Post not found")
     
     # Check permission
-    if post[\"author_id\"] != user[\"user_id\"] and user[\"role\"] != \"admin\":
-        raise HTTPException(status_code=403, detail=\"Not authorized\")\n    
+    if post["author_id"] != user["user_id"] and user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
     # Update fields
     update_data = {k: v for k, v in post_data.dict(exclude_unset=True).items() if v is not None}
-    update_data[\"updated_at\"] = datetime.now(timezone.utc)
+    update_data["updated_at"] = datetime.now(timezone.utc)
     
     # Set published_at if publishing
-    if post_data.is_published and not post.get(\"is_published\"):
-        update_data[\"published_at\"] = datetime.now(timezone.utc)
+    if post_data.is_published and not post.get("is_published"):
+        update_data["published_at"] = datetime.now(timezone.utc)
     
     await db.posts.update_one(
-        {\"post_id\": post_id},
-        {\"$set\": update_data}
+        {"post_id": post_id},
+        {"$set": update_data}
     )
     
-    updated_post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    updated_post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
     return Post(**updated_post)
 
 
-@api_router.delete(\"/posts/{post_id}\")
+@api_router.delete("/posts/{post_id}")
 async def delete_post(
     post_id: str,
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Delete post (owner or admin).\"\"\"
+    """Delete post (owner or admin)."""
     user = await get_current_user(request, db, session_token)
     
-    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
     if not post:
-        raise HTTPException(status_code=404, detail=\"Post not found\")
+        raise HTTPException(status_code=404, detail="Post not found")
     
-    if post[\"author_id\"] != user[\"user_id\"] and user[\"role\"] != \"admin\":
-        raise HTTPException(status_code=403, detail=\"Not authorized\")
+    if post["author_id"] != user["user_id"] and user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Not authorized")
     
-    await db.posts.delete_one({\"post_id\": post_id})
-    await db.comments.delete_many({\"post_id\": post_id})
-    await db.post_likes.delete_many({\"post_id\": post_id})
-    await db.bookmarks.delete_many({\"post_id\": post_id})
+    await db.posts.delete_one({"post_id": post_id})
+    await db.comments.delete_many({"post_id": post_id})
+    await db.post_likes.delete_many({"post_id": post_id})
+    await db.bookmarks.delete_many({"post_id": post_id})
     
-    return {\"message\": \"Post deleted successfully\"}
+    return {"message": "Post deleted successfully"}
 
 
-@api_router.post(\"/posts/{post_id}/like\")
+@api_router.post("/posts/{post_id}/like")
 async def toggle_post_like(
     post_id: str,
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Like/unlike a post.\"\"\"
+    """Like/unlike a post."""
     user = await get_current_user(request, db, session_token)
     
-    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
     if not post:
-        raise HTTPException(status_code=404, detail=\"Post not found\")
+        raise HTTPException(status_code=404, detail="Post not found")
     
     existing_like = await db.post_likes.find_one({
-        \"user_id\": user[\"user_id\"],
-        \"post_id\": post_id
+        "user_id": user["user_id"],
+        "post_id": post_id
     })
     
     if existing_like:
         # Unlike
-        await db.post_likes.delete_one({\"user_id\": user[\"user_id\"], \"post_id\": post_id})
-        await db.posts.update_one({\"post_id\": post_id}, {\"$inc\": {\"like_count\": -1}})
-        return {\"liked\": False, \"like_count\": post[\"like_count\"] - 1}
+        await db.post_likes.delete_one({"user_id": user["user_id"], "post_id": post_id})
+        await db.posts.update_one({"post_id": post_id}, {"$inc": {"like_count": -1}})
+        return {"liked": False, "like_count": post["like_count"] - 1}
     else:
         # Like
         await db.post_likes.insert_one({
-            \"user_id\": user[\"user_id\"],
-            \"post_id\": post_id,
-            \"created_at\": datetime.now(timezone.utc)
+            "user_id": user["user_id"],
+            "post_id": post_id,
+            "created_at": datetime.now(timezone.utc)
         })
-        await db.posts.update_one({\"post_id\": post_id}, {\"$inc\": {\"like_count\": 1}})
-        return {\"liked\": True, \"like_count\": post[\"like_count\"] + 1}
+        await db.posts.update_one({"post_id": post_id}, {"$inc": {"like_count": 1}})
+        return {"liked": True, "like_count": post["like_count"] + 1}
 
 
-@api_router.post(\"/posts/{post_id}/bookmark\")
+@api_router.post("/posts/{post_id}/bookmark")
 async def toggle_bookmark(
     post_id: str,
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Bookmark/unbookmark a post.\"\"\"
+    """Bookmark/unbookmark a post."""
     user = await get_current_user(request, db, session_token)
     
-    post = await db.posts.find_one({\"post_id\": post_id}, {\"_id\": 0})
+    post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
     if not post:
-        raise HTTPException(status_code=404, detail=\"Post not found\")
+        raise HTTPException(status_code=404, detail="Post not found")
     
     existing_bookmark = await db.bookmarks.find_one({
-        \"user_id\": user[\"user_id\"],
-        \"post_id\": post_id
+        "user_id": user["user_id"],
+        "post_id": post_id
     })
     
     if existing_bookmark:
-        await db.bookmarks.delete_one({\"user_id\": user[\"user_id\"], \"post_id\": post_id})
-        return {\"bookmarked\": False}
+        await db.bookmarks.delete_one({"user_id": user["user_id"], "post_id": post_id})
+        return {"bookmarked": False}
     else:
         await db.bookmarks.insert_one({
-            \"user_id\": user[\"user_id\"],
-            \"post_id\": post_id,
-            \"created_at\": datetime.now(timezone.utc)
+            "user_id": user["user_id"],
+            "post_id": post_id,
+            "created_at": datetime.now(timezone.utc)
         })
-        return {\"bookmarked\": True}
+        return {"bookmarked": True}
 
 
-@api_router.get(\"/posts/bookmarks/my\")
+@api_router.get("/posts/bookmarks/my")
 async def get_my_bookmarks(
     request: Request,
     session_token: Optional[str] = Cookie(None)
 ):
-    \"\"\"Get user's bookmarked posts.\"\"\"
+    """Get user's bookmarked posts."""
     user = await get_current_user(request, db, session_token)
     
-    bookmarks = await db.bookmarks.find({\"user_id\": user[\"user_id\"]}, {\"_id\": 0}).to_list(length=1000)
-    post_ids = [b[\"post_id\"] for b in bookmarks]
+    bookmarks = await db.bookmarks.find({"user_id": user["user_id"]}, {"_id": 0}).to_list(length=1000)
+    post_ids = [b["post_id"] for b in bookmarks]
     
-    posts = await db.posts.find({\"post_id\": {\"$in\": post_ids}}, {\"_id\": 0}).to_list(length=1000)
+    posts = await db.posts.find({"post_id": {"$in": post_ids}}, {"_id": 0}).to_list(length=1000)
     
     return posts
-
-
-# Include the router in the main app
-app.include_router(api_router)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=[\"*\"],
-    allow_methods=[\"*\"],
 
 
 # Add additional endpoints (comments, users, contact)
@@ -362,9 +353,17 @@ add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, 
 # Add payment and admin endpoints
 add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
 
-    allow_headers=[\"*\"],
+# Include the router in the main app
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-@app.on_event(\"shutdown\")
+@app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()

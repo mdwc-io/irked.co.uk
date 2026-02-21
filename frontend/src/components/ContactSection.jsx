@@ -4,6 +4,7 @@ import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useToast } from '../hooks/use-toast';
+import { contactApi } from '../services/api';
 import { Mail, MessageSquare, Clock } from 'lucide-react';
 
 const ContactSection = ({ contact }) => {
@@ -12,6 +13,7 @@ const ContactSection = ({ contact }) => {
     email: '',
     message: ''
   });
+  const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
 
   const handleChange = (e) => {
@@ -21,14 +23,26 @@ const ContactSection = ({ contact }) => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Mock form submission
-    toast({
-      title: "Message sent!",
-      description: "We'll get back to you within 24 hours.",
-    });
-    setFormData({ name: '', email: '', message: '' });
+    setSubmitting(true);
+    
+    try {
+      await contactApi.submit(formData.name, formData.email, formData.message);
+      toast({
+        title: "Message sent!",
+        description: "We'll get back to you within 24 hours.",
+      });
+      setFormData({ name: '', email: '', message: '' });
+    } catch (err) {
+      toast({
+        title: "Failed to send",
+        description: "Please try again later.",
+        variant: "destructive"
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

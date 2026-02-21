@@ -1,5 +1,7 @@
 import React from 'react';
-import { MessageSquare, Twitter, Mail, Github, Home } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { MessageSquare, Twitter, Mail, Github, Home, LogIn, LayoutDashboard } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();

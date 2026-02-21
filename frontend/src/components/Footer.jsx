@@ -83,12 +83,12 @@ const Footer = () => {
 
           {/* Footer Links */}
           <div>
-            <h3 className="font-bold text-lg mb-4">Navigate</h3>
+            <h3 className="font-bold text-lg mb-4 font-sans">Navigate</h3>
             <ul className="space-y-3">
               <li>
                 <button
                   onClick={() => scrollToSection('#')}
-                  className="text-gray-400 hover:text-white transition-colors duration-200"
+                  className="text-gray-400 hover:text-white transition-colors duration-200 font-sans"
                   aria-label="Home"
                 >
                   <Home className="w-5 h-5" />
@@ -98,7 +98,7 @@ const Footer = () => {
                 <li key={link.label}>
                   <button
                     onClick={() => scrollToSection(link.href)}
-                    className="text-gray-400 hover:text-white transition-colors duration-200"
+                    className="text-gray-400 hover:text-white transition-colors duration-200 font-sans"
                   >
                     {link.label}
                   </button>
@@ -109,13 +109,13 @@ const Footer = () => {
 
           {footerLinks.slice(1).map((section) => (
             <div key={section.title}>
-              <h3 className="font-bold text-lg mb-4">{section.title}</h3>
+              <h3 className="font-bold text-lg mb-4 font-sans">{section.title}</h3>
               <ul className="space-y-3">
                 {section.links.map((link) => (
                   <li key={link.label}>
                     <button
                       onClick={() => scrollToSection(link.href)}
-                      className="text-gray-400 hover:text-white transition-colors duration-200"
+                      className="text-gray-400 hover:text-white transition-colors duration-200 font-sans"
                     >
                       {link.label}
                     </button>

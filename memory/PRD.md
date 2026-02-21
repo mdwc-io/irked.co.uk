@@ -129,16 +129,15 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - All integration complete
 
 ### Upcoming 📋
-- [ ] Google Sign-in frontend implementation
-- [ ] Replace mock.js with live API calls
-- [ ] Stripe checkout frontend integration
-- [ ] User interactions (commenting, reactions, saving)
+- [ ] Add real posts to database via Admin panel
+- [ ] Test full payment flow with Stripe test keys
 
 ### Future/Backlog 📦
-- [ ] Full e2e testing
-- [ ] Admin post creation flow
-- [ ] User profile management
-- [ ] Saved posts feature
+- [ ] Email notifications for new posts
+- [ ] RSS feed
+- [ ] Social sharing integrations
+- [ ] Search functionality
+- [ ] Author profiles with multiple authors
 
 ## 3rd Party Integrations
 - **Google Sign-In**: Backend ready, needs frontend + credentials

@@ -120,7 +120,7 @@ async def get_posts(
     user = None
     try:
         user = await get_current_user(request, db, session_token)
-    except:
+    except Exception:
         pass
     
     # Filter premium content for non-premium users

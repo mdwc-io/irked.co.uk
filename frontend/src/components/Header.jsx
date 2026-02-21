@@ -48,28 +48,20 @@ const Header = () => {
             <span className="text-2xl font-bold text-gray-900 font-serif">Irked</span>
           </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <button
-              onClick={() => scrollToSection('#')}
-              className="text-gray-700 hover:text-gray-900 transition-colors duration-200 font-sans"
-              aria-label="Home"
-            >
-              <Home className="w-5 h-5" />
-            </button>
-            {navLinks.map((link) => (
-              <button
-                key={link.label}
-                onClick={() => scrollToSection(link.href)}
-                className="text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 font-sans"
-              >
-                {link.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* CTA Button */}
-          <div className="hidden md:block">
+          {/* Desktop Navigation - Right aligned */}
+          <div className="hidden md:flex items-center gap-8 ml-auto">
+            <nav className="flex items-center gap-8">
+              {navLinks.map((link) => (
+                <button
+                  key={link.label}
+                  onClick={() => scrollToSection(link.href)}
+                  className="text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 font-sans"
+                >
+                  {link.label}
+                </button>
+              ))}
+            </nav>
+            
             <Button
               onClick={() => scrollToSection('#contact')}
               className="bg-gray-900 hover:bg-gray-800 text-white transition-all duration-300 font-sans"

@@ -9,7 +9,7 @@ const AuthorSection = ({ author }) => {
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 font-sans">
-            The Voice Behind the Rants
+            The voice behind the rants
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto font-serif">
             Meet the person who decided the world needed more honest opinions and fewer sugar-coated thoughts.

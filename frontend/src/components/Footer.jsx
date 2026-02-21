@@ -82,7 +82,32 @@ const Footer = () => {
           </div>
 
           {/* Footer Links */}
-          {footerLinks.map((section) => (
+          <div>
+            <h3 className="font-bold text-lg mb-4">Navigate</h3>
+            <ul className="space-y-3">
+              <li>
+                <button
+                  onClick={() => scrollToSection('#')}
+                  className="text-gray-400 hover:text-white transition-colors duration-200 flex items-center gap-2"
+                >
+                  <Home className="w-4 h-4" />
+                  <span>Home</span>
+                </button>
+              </li>
+              {footerLinks[0].links.map((link) => (
+                <li key={link.label}>
+                  <button
+                    onClick={() => scrollToSection(link.href)}
+                    className="text-gray-400 hover:text-white transition-colors duration-200"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {footerLinks.slice(1).map((section) => (
             <div key={section.title}>
               <h3 className="font-bold text-lg mb-4">{section.title}</h3>
               <ul className="space-y-3">

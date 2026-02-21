@@ -47,7 +47,7 @@ const CookieBanner = () => {
           <p className="text-gray-600 mb-6 leading-relaxed font-serif">
             We use cookies to enhance your browsing experience, analyse site traffic, and provide personalised content. You can choose which cookies to accept below. For more details, please read our{' '}
             <a href="/privacy" className="text-gray-900 font-semibold hover:underline font-sans">
-              Privacy Policy
+              Privacy policy
             </a>
             .
           </p>
@@ -56,14 +56,14 @@ const CookieBanner = () => {
               onClick={handleAcceptAll}
               className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-5 transition-all duration-300 font-sans"
             >
-              Accept All
+              Accept all
             </Button>
             <Button
               onClick={handleNecessaryOnly}
               variant="outline"
               className="border-2 border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-5 transition-all duration-300 font-sans"
             >
-              Necessary Only
+              Necessary only
             </Button>
           </div>
         </div>

@@ -1,0 +1,166 @@
+import React, { useState } from 'react';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { useToast } from '../hooks/use-toast';
+import { Mail, MessageSquare, Clock } from 'lucide-react';
+
+const ContactSection = ({ contact }) => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    message: ''
+  });
+  const { toast } = useToast();
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Mock form submission
+    toast({
+      title: "Message sent!",
+      description: "We'll get back to you within 24 hours.",
+    });
+    setFormData({ name: '', email: '', message: '' });
+  };
+
+  return (
+    <section id="contact" className="py-20 px-6 bg-gray-50">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+            {contact.title}
+          </h2>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            {contact.subtitle}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Contact Form */}
+          <Card className="border-2">
+            <CardHeader>
+              <CardTitle className="text-2xl font-bold text-gray-900">Drop us a line</CardTitle>
+              <CardDescription className="text-base">
+                We actually read every message and respond to real humans. No bots here.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Input
+                    type="text"
+                    name="name"
+                    placeholder="Your name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    className="border-2 focus:border-gray-900 transition-colors duration-200"
+                  />
+                </div>
+                <div>
+                  <Input
+                    type="email"
+                    name="email"
+                    placeholder="Your email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className="border-2 focus:border-gray-900 transition-colors duration-200"
+                  />
+                </div>
+                <div>
+                  <Textarea
+                    name="message"
+                    placeholder="What's on your mind?"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={6}
+                    className="border-2 focus:border-gray-900 transition-colors duration-200 resize-none"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full bg-gray-900 hover:bg-gray-800 text-white py-6 text-lg transition-all duration-300"
+                >
+                  Send message
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Contact Info */}
+          <div className="space-y-6">
+            <Card className="border-2">
+              <CardHeader>
+                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+                  <Mail className="w-6 h-6 text-gray-700" />
+                </div>
+                <CardTitle className="text-xl font-bold text-gray-900">
+                  Have a rant to share?
+                </CardTitle>
+                <CardDescription className="text-base leading-relaxed">
+                  Got something that's been bugging you? Want to contribute a guest post? We'd love to hear your thoughts.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="link"
+                  className="text-gray-900 font-semibold p-0 hover:underline"
+                >
+                  Pitch your rant →
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2">
+              <CardHeader>
+                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+                  <MessageSquare className="w-6 h-6 text-gray-700" />
+                </div>
+                <CardTitle className="text-xl font-bold text-gray-900">
+                  Just want to chat?
+                </CardTitle>
+                <CardDescription className="text-base leading-relaxed">
+                  Agree with something we wrote? Disagree completely? Let's have a real conversation about it.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="link"
+                  className="text-gray-900 font-semibold p-0 hover:underline"
+                >
+                  Start a discussion →
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2">
+              <CardHeader>
+                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+                  <Clock className="w-6 h-6 text-gray-700" />
+                </div>
+                <CardTitle className="text-xl font-bold text-gray-900">
+                  Quick response promise
+                </CardTitle>
+                <CardDescription className="text-base leading-relaxed">
+                  We'll get back to you within 24 hours. If it's urgent or particularly interesting, probably much sooner.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default ContactSection;

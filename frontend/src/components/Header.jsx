@@ -115,7 +115,7 @@ const Header = () => {
                 onClick={() => scrollToSection('#contact')}
                 className="bg-gray-900 hover:bg-gray-800 text-white w-full mt-2 font-sans"
               >
-                Get in Touch
+                Get in touch
               </Button>
             </nav>
           </div>

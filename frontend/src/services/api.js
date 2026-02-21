@@ -1,0 +1,223 @@
+// API Service for Irked
+const API_URL = process.env.REACT_APP_BACKEND_URL;
+
+// Helper for fetch with credentials
+const fetchWithAuth = async (endpoint, options = {}) => {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+  
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+    throw new Error(error.detail || 'Request failed');
+  }
+  
+  return response.json();
+};
+
+// Posts API
+export const postsApi = {
+  getAll: async (category = null, skip = 0, limit = 20) => {
+    const params = new URLSearchParams({ skip, limit });
+    if (category) params.append('category', category);
+    return fetchWithAuth(`/api/posts?${params}`);
+  },
+  
+  getById: async (postId) => {
+    return fetchWithAuth(`/api/posts/${postId}`);
+  },
+  
+  create: async (postData) => {
+    return fetchWithAuth('/api/posts', {
+      method: 'POST',
+      body: JSON.stringify(postData),
+    });
+  },
+  
+  update: async (postId, postData) => {
+    return fetchWithAuth(`/api/posts/${postId}`, {
+      method: 'PUT',
+      body: JSON.stringify(postData),
+    });
+  },
+  
+  delete: async (postId) => {
+    return fetchWithAuth(`/api/posts/${postId}`, {
+      method: 'DELETE',
+    });
+  },
+  
+  toggleLike: async (postId) => {
+    return fetchWithAuth(`/api/posts/${postId}/like`, {
+      method: 'POST',
+    });
+  },
+  
+  toggleBookmark: async (postId) => {
+    return fetchWithAuth(`/api/posts/${postId}/bookmark`, {
+      method: 'POST',
+    });
+  },
+  
+  getBookmarks: async () => {
+    return fetchWithAuth('/api/posts/bookmarks/my');
+  },
+};
+
+// Comments API
+export const commentsApi = {
+  getByPost: async (postId) => {
+    return fetchWithAuth(`/api/posts/${postId}/comments`);
+  },
+  
+  create: async (postId, content, parentCommentId = null) => {
+    return fetchWithAuth(`/api/posts/${postId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ content, parent_comment_id: parentCommentId }),
+    });
+  },
+  
+  update: async (commentId, content) => {
+    return fetchWithAuth(`/api/comments/${commentId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ content }),
+    });
+  },
+  
+  delete: async (commentId) => {
+    return fetchWithAuth(`/api/comments/${commentId}`, {
+      method: 'DELETE',
+    });
+  },
+  
+  toggleLike: async (commentId) => {
+    return fetchWithAuth(`/api/comments/${commentId}/like`, {
+      method: 'POST',
+    });
+  },
+};
+
+// Users API
+export const usersApi = {
+  getProfile: async (userId) => {
+    return fetchWithAuth(`/api/users/${userId}`);
+  },
+  
+  getPosts: async (userId, skip = 0, limit = 20) => {
+    return fetchWithAuth(`/api/users/${userId}/posts?skip=${skip}&limit=${limit}`);
+  },
+  
+  updateProfile: async (name, picture) => {
+    const params = new URLSearchParams();
+    if (name) params.append('name', name);
+    if (picture) params.append('picture', picture);
+    return fetchWithAuth(`/api/users/me?${params}`, {
+      method: 'PUT',
+    });
+  },
+};
+
+// Contact API
+export const contactApi = {
+  submit: async (name, email, message) => {
+    return fetchWithAuth('/api/contact', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, message }),
+    });
+  },
+};
+
+// Payments API
+export const paymentsApi = {
+  createSubscription: async (tier) => {
+    return fetchWithAuth('/api/payments/subscription', {
+      method: 'POST',
+      body: JSON.stringify({ tier }),
+    });
+  },
+  
+  createTip: async (packageType, postId = null, authorId = null) => {
+    return fetchWithAuth('/api/payments/tip', {
+      method: 'POST',
+      body: JSON.stringify({ 
+        package: packageType, 
+        post_id: postId, 
+        author_id: authorId 
+      }),
+    });
+  },
+  
+  getStatus: async (sessionId) => {
+    return fetchWithAuth(`/api/payments/status/${sessionId}`);
+  },
+  
+  getHistory: async () => {
+    return fetchWithAuth('/api/payments/history');
+  },
+};
+
+// Admin API
+export const adminApi = {
+  getUsers: async () => {
+    return fetchWithAuth('/api/admin/users');
+  },
+  
+  updateUserRole: async (userId, role) => {
+    return fetchWithAuth(`/api/admin/users/${userId}/role`, {
+      method: 'PUT',
+      body: JSON.stringify({ role }),
+    });
+  },
+  
+  getStats: async () => {
+    return fetchWithAuth('/api/admin/stats');
+  },
+  
+  getContactSubmissions: async () => {
+    return fetchWithAuth('/api/contact/submissions');
+  },
+};
+
+// Static data (categories and hero don't need API)
+export const staticData = {
+  hero: {
+    title: "Sometimes you just need to",
+    highlight: "vent",
+    description: "Irked is where we share our unfiltered thoughts, frustrations, and observations about the world around us. A space for honest expression and authentic voices.",
+  },
+  categories: [
+    {
+      id: 1,
+      title: "Rants & vents",
+      description: "Unfiltered thoughts about the things that really get under our skin. From daily annoyances to bigger societal issues.",
+      tags: ["Daily frustrations", "Social commentary", "Pet peeves", "Honest opinions"]
+    },
+    {
+      id: 2,
+      title: "Life observations",
+      description: "Random musings and observations about life, people, and the weird world we live in.",
+      tags: ["Human behaviour", "Everyday absurdities", "Life lessons", "Random thoughts"]
+    },
+    {
+      id: 3,
+      title: "Unpopular opinions",
+      description: "The thoughts that might be controversial but need to be said. No sugar-coating here.",
+      tags: ["Contrarian views", "Uncomfortable truths", "Hot takes", "Devil's advocate"]
+    },
+    {
+      id: 4,
+      title: "Personal stories",
+      description: "Real experiences, struggles, and moments that shaped our perspective on things.",
+      tags: ["Personal growth", "Life experiences", "Lessons learnt", "Authentic moments"]
+    }
+  ],
+  contact: {
+    title: "Let's talk",
+    subtitle: "Have something on your mind? Want to contribute? Or just need to vent to someone who gets it?",
+  },
+};

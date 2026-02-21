@@ -50,6 +50,13 @@ const Header = () => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
+            <button
+              onClick={() => scrollToSection('#')}
+              className="text-gray-700 hover:text-gray-900 transition-colors duration-200"
+              aria-label="Home"
+            >
+              <Home className="w-5 h-5" />
+            </button>
             {navLinks.map((link) => (
               <button
                 key={link.label}

@@ -25,7 +25,7 @@ const HeroSection = ({ data }) => {
             className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg transition-all duration-300 hover:scale-105 font-sans"
             onClick={() => document.getElementById('posts')?.scrollIntoView({ behavior: 'smooth' })}
           >
-            Read Latest Posts
+            Read latest posts
           </Button>
           <Button
             size="lg"
@@ -33,7 +33,7 @@ const HeroSection = ({ data }) => {
             className="border-gray-300 text-gray-700 hover:bg-gray-50 px-8 py-6 text-lg transition-all duration-300 font-sans"
             onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
           >
-            About the Blog
+            About the blog
           </Button>
         </div>
       </div>

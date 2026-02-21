@@ -55,7 +55,7 @@ const Header = () => {
                 <button
                   key={link.label}
                   onClick={() => scrollToSection(link.href)}
-                  className="text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 font-sans"
+                  className="text-gray-700 hover:text-gray-900 font-medium transition-all duration-200 font-sans relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-gray-900 after:transition-all after:duration-300 hover:after:w-full"
                 >
                   {link.label}
                 </button>
@@ -64,7 +64,7 @@ const Header = () => {
             
             <Button
               onClick={() => scrollToSection('#contact')}
-              className="bg-gray-900 hover:bg-gray-800 text-white transition-all duration-300 font-sans"
+              className="bg-gray-900 hover:bg-gray-700 text-white transition-all duration-300 font-sans hover:scale-105 hover:shadow-lg"
             >
               Get in touch
             </Button>

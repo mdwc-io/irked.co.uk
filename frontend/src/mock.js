@@ -4,34 +4,34 @@ export const mockData = {
     highlight: "vent",
     description: "Irked is where we share our unfiltered thoughts, frustrations, and observations about the world around us. A space for honest expression and authentic voices.",
     cta: [
-      { text: "Read Latest Posts", href: "#posts" },
-      { text: "About the Blog", href: "#about" }
+      { text: "Read latest posts", href: "#posts" },
+      { text: "About the blog", href: "#about" }
     ]
   },
   categories: [
     {
       id: 1,
-      title: "Rants & Vents",
+      title: "Rants & vents",
       description: "Unfiltered thoughts about the things that really get under our skin. From daily annoyances to bigger societal issues.",
       tags: ["Daily frustrations", "Social commentary", "Pet peeves", "Honest opinions"]
     },
     {
       id: 2,
-      title: "Life Observations",
+      title: "Life observations",
       description: "Random musings and observations about life, people, and the weird world we live in.",
-      tags: ["Human behavior", "Everyday absurdities", "Life lessons", "Random thoughts"]
+      tags: ["Human behaviour", "Everyday absurdities", "Life lessons", "Random thoughts"]
     },
     {
       id: 3,
-      title: "Unpopular Opinions",
+      title: "Unpopular opinions",
       description: "The thoughts that might be controversial but need to be said. No sugar-coating here.",
       tags: ["Contrarian views", "Uncomfortable truths", "Hot takes", "Devil's advocate"]
     },
     {
       id: 4,
-      title: "Personal Stories",
+      title: "Personal stories",
       description: "Real experiences, struggles, and moments that shaped our perspective on things.",
-      tags: ["Personal growth", "Life experiences", "Lessons learned", "Authentic moments"]
+      tags: ["Personal growth", "Life experiences", "Lessons learnt", "Authentic moments"]
     }
   ],
   author: {
@@ -39,7 +39,7 @@ export const mockData = {
     role: "Founder & Chief Ranter",
     image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
     bio: "Started this blog after getting tired of keeping thoughts bottled up. Believes in honest conversation and isn't afraid to say what everyone else is thinking.",
-    expertise: ["Social Commentary", "Daily Observations", "Contrarian Takes", "Personal Stories"],
+    expertise: ["Social commentary", "Daily observations", "Contrarian takes", "Personal stories"],
     stats: [
       { label: "posts", value: 127 },
       { label: "comments", value: 2453 },
@@ -66,25 +66,25 @@ export const mockData = {
   posts: [
     {
       id: 1,
-      title: "The Absurdity of Small Talk",
+      title: "The absurdity of small talk",
       excerpt: "Why do we pretend to care about the weather when we meet someone?",
-      category: "Life Observations",
+      category: "Life observations",
       date: "2025-01-15",
       comments: 42
     },
     {
       id: 2,
-      title: "Parking Etiquette Doesn't Exist",
+      title: "Parking etiquette doesn't exist",
       excerpt: "A deep dive into why people can't park between two lines.",
-      category: "Rants & Vents",
+      category: "Rants & vents",
       date: "2025-01-12",
       comments: 67
     },
     {
       id: 3,
-      title: "Remote Work Is Overrated",
+      title: "Remote work is overrated",
       excerpt: "Yes, I said it. Here's why the office isn't all bad.",
-      category: "Unpopular Opinions",
+      category: "Unpopular opinions",
       date: "2025-01-10",
       comments: 89
     }

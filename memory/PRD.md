@@ -17,6 +17,13 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - **Hover Styles (Finalised 21 Feb 2025):**
   - Navigation links: Dark Gold (#B8860B) background + white text
   - Buttons: Mid-grey (#4B5563) static → Black (#111827) on hover
+  - Logo: Black static → Dark Gold (#B8860B) on hover (both icon and text)
+  - Dark Gold accent highlights throughout:
+    - Category card icons on hover
+    - Author stats on hover
+    - Footer social icons on hover
+    - Footer navigation links on hover
+    - Text links (Pitch your rant, Start a discussion, Privacy policy)
 
 ### Functionality
 - User authentication via Google Sign-in

@@ -12,7 +12,7 @@ const iconMap = {
 
 const CategoriesSection = ({ categories }) => {
   return (
-    <section id="posts" className="py-20 px-6 bg-white">
+    <section id="categories" className="py-20 px-6 bg-white">
       <div className="max-w-6xl mx-auto">
         <h2 className="text-4xl md:text-5xl font-bold text-gray-900 text-center mb-4 font-sans">
           What we write about

@@ -18,6 +18,8 @@ from emergentintegrations.payments.stripe.checkout import (
     CheckoutStatusResponse,
     CheckoutSessionRequest
 )
+from additional_endpoints import add_additional_endpoints
+from payment_admin_endpoints import add_payment_admin_endpoints
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')

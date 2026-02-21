@@ -16,18 +16,18 @@ const Footer = () => {
     {
       title: 'Categories',
       links: [
-        { label: 'Rants & Vents', href: '#posts' },
-        { label: 'Life Observations', href: '#posts' },
-        { label: 'Unpopular Opinions', href: '#posts' },
-        { label: 'Personal Stories', href: '#posts' }
+        { label: 'Rants & vents', href: '#posts' },
+        { label: 'Life observations', href: '#posts' },
+        { label: 'Unpopular opinions', href: '#posts' },
+        { label: 'Personal stories', href: '#posts' }
       ]
     },
     {
       title: 'Legal',
       links: [
-        { label: 'Privacy Policy', href: '/privacy' },
-        { label: 'Terms of Service', href: '/terms' },
-        { label: 'Cookie Policy', href: '/cookies' }
+        { label: 'Privacy policy', href: '/privacy' },
+        { label: 'Terms of service', href: '/terms' },
+        { label: 'Cookie policy', href: '/cookies' }
       ]
     }
   ];

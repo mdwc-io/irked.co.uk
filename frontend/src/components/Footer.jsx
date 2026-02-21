@@ -5,6 +5,8 @@ import { MessageSquare, Twitter, Mail, Github, Home, LogIn, LayoutDashboard } fr
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const navigate = useNavigate();
+  const { isAuthenticated, login } = useAuth();
 
   const footerLinks = [
     {

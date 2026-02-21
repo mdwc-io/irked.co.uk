@@ -54,14 +54,14 @@ const CookieBanner = () => {
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
               onClick={handleAcceptAll}
-              className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-5 transition-all duration-300"
+              className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-5 transition-all duration-300 font-sans"
             >
               Accept All
             </Button>
             <Button
               onClick={handleNecessaryOnly}
               variant="outline"
-              className="border-2 border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-5 transition-all duration-300"
+              className="border-2 border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-5 transition-all duration-300 font-sans"
             >
               Necessary Only
             </Button>

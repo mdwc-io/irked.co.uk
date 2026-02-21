@@ -5,3 +5,32 @@
 html {
   scroll-behavior: smooth;
 }
+
+@keyframes rainbow {
+  0% {
+    color: #ff6b6b;
+  }
+  16.67% {
+    color: #ee5a6f;
+  }
+  33.33% {
+    color: #c06bff;
+  }
+  50% {
+    color: #4d94ff;
+  }
+  66.67% {
+    color: #4ecdc4;
+  }
+  83.33% {
+    color: #95e1d3;
+  }
+  100% {
+    color: #ff6b6b;
+  }
+}
+
+.rainbow-text {
+  animation: rainbow 6s ease-in-out infinite;
+  font-weight: 700;
+}

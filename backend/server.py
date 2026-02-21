@@ -354,6 +354,14 @@ app.add_middleware(
     allow_credentials=True,
     allow_origins=[\"*\"],
     allow_methods=[\"*\"],
+
+
+# Add additional endpoints (comments, users, contact)
+add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
+
+# Add payment and admin endpoints
+add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
+
     allow_headers=[\"*\"],
 )
 

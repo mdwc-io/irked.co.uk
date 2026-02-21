@@ -55,7 +55,7 @@ const Header = () => {
                 <button
                   key={link.label}
                   onClick={() => scrollToSection(link.href)}
-                  className="text-gray-700 hover:text-gray-900 font-medium transition-all duration-200 font-sans relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-gray-900 after:transition-all after:duration-300 hover:after:w-full"
+                  className="text-gray-700 font-medium transition-all duration-200 font-sans px-3 py-1.5 rounded-md hover:bg-[#B8860B] hover:text-white"
                 >
                   {link.label}
                 </button>
@@ -64,7 +64,7 @@ const Header = () => {
             
             <Button
               onClick={() => scrollToSection('#contact')}
-              className="bg-gray-900 hover:bg-gray-700 text-white transition-all duration-300 font-sans hover:scale-105 hover:shadow-lg"
+              className="bg-gray-600 hover:bg-gray-900 text-white transition-all duration-300 font-sans"
             >
               Get in touch
             </Button>
@@ -89,7 +89,7 @@ const Header = () => {
             <nav className="flex flex-col gap-4">
               <button
                 onClick={() => scrollToSection('#')}
-                className="text-left text-gray-700 hover:text-gray-900 hover:bg-gray-50 font-medium transition-all duration-200 py-2 px-3 rounded-lg flex items-center gap-2 font-sans"
+                className="text-left text-gray-700 font-medium transition-all duration-200 py-2 px-3 rounded-lg flex items-center gap-2 font-sans hover:bg-[#B8860B] hover:text-white"
               >
                 <Home className="w-5 h-5" />
                 <span>Home</span>
@@ -98,14 +98,14 @@ const Header = () => {
                 <button
                   key={link.label}
                   onClick={() => scrollToSection(link.href)}
-                  className="text-left text-gray-700 hover:text-gray-900 hover:bg-gray-50 font-medium transition-all duration-200 py-2 px-3 rounded-lg font-sans"
+                  className="text-left text-gray-700 font-medium transition-all duration-200 py-2 px-3 rounded-lg font-sans hover:bg-[#B8860B] hover:text-white"
                 >
                   {link.label}
                 </button>
               ))}
               <Button
                 onClick={() => scrollToSection('#contact')}
-                className="bg-gray-900 hover:bg-gray-700 text-white w-full mt-2 font-sans hover:shadow-lg transition-all duration-300"
+                className="bg-gray-600 hover:bg-gray-900 text-white w-full mt-2 font-sans transition-all duration-300"
               >
                 Get in touch
               </Button>

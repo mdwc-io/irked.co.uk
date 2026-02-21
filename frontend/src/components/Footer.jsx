@@ -92,7 +92,7 @@ const Footer = () => {
               <li>
                 <button
                   onClick={() => scrollToSection('#')}
-                  className="text-gray-400 hover:text-white transition-colors duration-200 font-sans"
+                  className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans"
                   aria-label="Home"
                 >
                   <Home className="w-5 h-5" />
@@ -108,6 +108,26 @@ const Footer = () => {
                   </button>
                 </li>
               ))}
+              <li>
+                {isAuthenticated ? (
+                  <button
+                    onClick={() => navigate('/dashboard')}
+                    className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans flex items-center gap-2"
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    Dashboard
+                  </button>
+                ) : (
+                  <button
+                    onClick={login}
+                    className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans flex items-center gap-2"
+                    data-testid="footer-login-button"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    Sign in
+                  </button>
+                )}
+              </li>
             </ul>
           </div>
 

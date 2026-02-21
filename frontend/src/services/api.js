@@ -135,21 +135,27 @@ export const contactApi = {
 // Payments API
 export const paymentsApi = {
   createSubscription: async (tier) => {
-    return fetchWithAuth('/api/payments/subscription', {
+    const response = await fetch(`${API_URL}/api/payments/subscription`, {
       method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tier }),
     });
+    if (!response.ok) throw new Error('Payment failed');
+    const data = await response.json();
+    return { checkout_url: data.url, session_id: data.session_id };
   },
   
-  createTip: async (packageType, postId = null, authorId = null) => {
-    return fetchWithAuth('/api/payments/tip', {
+  createTip: async (amount, postId = null) => {
+    const response = await fetch(`${API_URL}/api/payments/tip`, {
       method: 'POST',
-      body: JSON.stringify({ 
-        package: packageType, 
-        post_id: postId, 
-        author_id: authorId 
-      }),
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount, post_id: postId }),
     });
+    if (!response.ok) throw new Error('Payment failed');
+    const data = await response.json();
+    return { checkout_url: data.url, session_id: data.session_id };
   },
   
   getStatus: async (sessionId) => {

@@ -95,6 +95,13 @@ const Header = () => {
         {isMobileMenuOpen && (
           <div className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
             <nav className="flex flex-col gap-4">
+              <button
+                onClick={() => scrollToSection('#')}
+                className="text-left text-gray-700 hover:text-gray-900 font-medium transition-colors duration-200 py-2 flex items-center gap-2"
+              >
+                <Home className="w-5 h-5" />
+                <span>Home</span>
+              </button>
               {navLinks.map((link) => (
                 <button
                   key={link.label}

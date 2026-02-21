@@ -62,7 +62,7 @@ const ContactSection = ({ contact }) => {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    className="border-2 focus:border-gray-900 transition-colors duration-200"
+                    className="border-2 focus:border-gray-900 transition-colors duration-200 font-sans"
                   />
                 </div>
                 <div>
@@ -73,7 +73,7 @@ const ContactSection = ({ contact }) => {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    className="border-2 focus:border-gray-900 transition-colors duration-200"
+                    className="border-2 focus:border-gray-900 transition-colors duration-200 font-sans"
                   />
                 </div>
                 <div>
@@ -84,12 +84,12 @@ const ContactSection = ({ contact }) => {
                     onChange={handleChange}
                     required
                     rows={6}
-                    className="border-2 focus:border-gray-900 transition-colors duration-200 resize-none"
+                    className="border-2 focus:border-gray-900 transition-colors duration-200 resize-none font-sans"
                   />
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-gray-900 hover:bg-gray-800 text-white py-6 text-lg transition-all duration-300"
+                  className="w-full bg-gray-900 hover:bg-gray-800 text-white py-6 text-lg transition-all duration-300 font-sans"
                 >
                   Send message
                 </Button>

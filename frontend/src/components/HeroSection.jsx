@@ -22,7 +22,7 @@ const HeroSection = ({ data }) => {
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Button
             size="lg"
-            className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg transition-all duration-300 hover:scale-105"
+            className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-6 text-lg transition-all duration-300 hover:scale-105 font-sans"
             onClick={() => document.getElementById('posts')?.scrollIntoView({ behavior: 'smooth' })}
           >
             Read Latest Posts
@@ -30,7 +30,7 @@ const HeroSection = ({ data }) => {
           <Button
             size="lg"
             variant="outline"
-            className="border-gray-300 text-gray-700 hover:bg-gray-50 px-8 py-6 text-lg transition-all duration-300"
+            className="border-gray-300 text-gray-700 hover:bg-gray-50 px-8 py-6 text-lg transition-all duration-300 font-sans"
             onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
           >
             About the Blog

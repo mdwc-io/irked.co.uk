@@ -353,6 +353,97 @@ add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, 
 # Add payment and admin endpoints
 add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
 
+# ============================================
+# Site Settings Endpoints
+# ============================================
+
+# Default site settings
+DEFAULT_SITE_SETTINGS = {
+    "settings_id": "main",
+    "site_name": "Irked",
+    "tagline": "Sometimes you just need to vent",
+    "description": "A space for honest expression and authentic voices. Share your unfiltered thoughts, frustrations, and observations about the world around us.",
+    "author": {
+        "name": "Site Author",
+        "role": "Founder & Chief Ranter",
+        "image": "",
+        "bio": "Started this blog after getting tired of keeping thoughts bottled up. Believes in honest conversation and isn't afraid to say what everyone else is thinking.",
+        "expertise": ["Social commentary", "Daily observations", "Contrarian takes", "Personal stories"]
+    },
+    "social_links": {
+        "twitter": "",
+        "email": "",
+        "github": ""
+    },
+    "stats": {
+        "posts": 0,
+        "comments": 0,
+        "coffees": 0,
+        "rants": 0
+    },
+    "updated_at": None
+}
+
+@api_router.get("/settings")
+async def get_site_settings():
+    """Get public site settings."""
+    settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+    
+    if not settings:
+        # Return defaults if no settings exist
+        return DEFAULT_SITE_SETTINGS
+    
+    return settings
+
+@api_router.put("/settings")
+async def update_site_settings(
+    updates: dict,
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Update site settings (admin only)."""
+    user = await get_current_user(request, db, session_token)
+    await require_admin(user)
+    
+    # Get existing settings or defaults
+    existing = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+    if not existing:
+        existing = DEFAULT_SITE_SETTINGS.copy()
+    
+    # Update fields
+    for key, value in updates.items():
+        if key in ["site_name", "tagline", "description", "social_links", "stats"]:
+            existing[key] = value
+        elif key == "author" and isinstance(value, dict):
+            # Merge author fields
+            if "author" not in existing:
+                existing["author"] = {}
+            existing["author"].update(value)
+    
+    existing["updated_at"] = datetime.now(timezone.utc)
+    
+    # Upsert the settings
+    await db.site_settings.update_one(
+        {"settings_id": "main"},
+        {"$set": existing},
+        upsert=True
+    )
+    
+    return existing
+
+@api_router.get("/settings/stats")
+async def get_dynamic_stats():
+    """Get dynamic site statistics."""
+    post_count = await db.posts.count_documents({"is_published": True})
+    comment_count = await db.comments.count_documents({})
+    user_count = await db.users.count_documents({})
+    
+    return {
+        "posts": post_count,
+        "comments": comment_count,
+        "users": user_count
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 

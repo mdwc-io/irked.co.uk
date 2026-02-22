@@ -189,6 +189,28 @@ export const adminApi = {
   },
 };
 
+// Site Settings API
+export const settingsApi = {
+  get: async () => {
+    const response = await fetch(`${API_URL}/api/settings`);
+    if (!response.ok) throw new Error('Failed to fetch settings');
+    return response.json();
+  },
+  
+  update: async (updates) => {
+    return fetchWithAuth('/api/settings', {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
+  },
+  
+  getDynamicStats: async () => {
+    const response = await fetch(`${API_URL}/api/settings/stats`);
+    if (!response.ok) throw new Error('Failed to fetch stats');
+    return response.json();
+  },
+};
+
 // Static data (categories and hero don't need API)
 export const staticData = {
   hero: {

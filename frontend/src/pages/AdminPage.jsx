@@ -157,8 +157,64 @@ const AdminPage = () => {
   const tabs = [
     { id: 'posts', label: 'Manage posts', icon: FileText },
     { id: 'create', label: 'Create post', icon: Plus },
+    { id: 'settings', label: 'Site settings', icon: Settings },
     { id: 'stats', label: 'Statistics', icon: BarChart3 }
   ];
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    setSettingsError('');
+    setSettingsSuccess('');
+    setSettingsLoading(true);
+
+    try {
+      const updatedSettings = {
+        ...siteSettings,
+        author: {
+          ...siteSettings.author,
+          expertise: expertiseInput.split(',').map(e => e.trim()).filter(e => e)
+        }
+      };
+      
+      await settingsApi.update(updatedSettings);
+      setSiteSettings(updatedSettings);
+      setSettingsSuccess('Settings saved successfully!');
+    } catch (err) {
+      setSettingsError(err.message || 'Failed to save settings');
+    } finally {
+      setSettingsLoading(false);
+    }
+  };
+
+  const updateAuthorField = (field, value) => {
+    setSiteSettings(prev => ({
+      ...prev,
+      author: {
+        ...prev.author,
+        [field]: value
+      }
+    }));
+  };
+
+  const updateSocialLink = (field, value) => {
+    setSiteSettings(prev => ({
+      ...prev,
+      social_links: {
+        ...prev.social_links,
+        [field]: value
+      }
+    }));
+  };
+
+  const updateStat = (field, value) => {
+    setSiteSettings(prev => ({
+      ...prev,
+      stats: {
+        ...prev.stats,
+        [field]: parseInt(value) || 0
+      }
+    }));
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">

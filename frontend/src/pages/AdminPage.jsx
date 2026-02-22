@@ -16,11 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
-import { postsApi, adminApi } from '../services/api';
+import { postsApi, adminApi, settingsApi } from '../services/api';
 import { staticData } from '../services/api';
 import { 
   Plus, FileText, Users, BarChart3, MessageCircle, 
-  Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck
+  Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck, Settings, Save
 } from 'lucide-react';
 
 const AdminPage = () => {
@@ -42,6 +42,33 @@ const AdminPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  // Site settings state
+  const [siteSettings, setSiteSettings] = useState({
+    site_name: 'Irked',
+    tagline: '',
+    description: '',
+    author: {
+      name: '',
+      role: '',
+      image: '',
+      bio: '',
+      expertise: []
+    },
+    social_links: {
+      twitter: '',
+      email: '',
+      github: ''
+    },
+    stats: {
+      coffees: 0,
+      rants: 0
+    }
+  });
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [settingsError, setSettingsError] = useState('');
+  const [settingsSuccess, setSettingsSuccess] = useState('');
+  const [expertiseInput, setExpertiseInput] = useState('');
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || !isAdmin)) {

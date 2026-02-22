@@ -129,3 +129,28 @@ class StatsResponse(BaseModel):
     total_posts: int
     total_comments: int
     total_revenue: float
+
+# Site Settings Models
+class AuthorSettings(BaseModel):
+    name: str = "Site Author"
+    role: str = "Founder"
+    image: str = ""
+    bio: str = ""
+    expertise: List[str] = []
+
+class SiteSettings(BaseModel):
+    site_name: str = "Irked"
+    tagline: str = "Sometimes you just need to vent"
+    description: str = "A space for honest expression and authentic voices."
+    author: AuthorSettings = AuthorSettings()
+    social_links: dict = {}
+    stats: dict = {}
+    updated_at: Optional[datetime] = None
+
+class SiteSettingsUpdate(BaseModel):
+    site_name: Optional[str] = None
+    tagline: Optional[str] = None
+    description: Optional[str] = None
+    author: Optional[dict] = None
+    social_links: Optional[dict] = None
+    stats: Optional[dict] = None

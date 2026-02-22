@@ -1,25 +1,65 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
 import { Badge } from './ui/badge';
 import { Card } from './ui/card';
-
-// Static author data (can be replaced with API call later)
-const authorData = {
-  name: "Alex Thompson",
-  role: "Founder & Chief Ranter",
-  image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
-  bio: "Started this blog after getting tired of keeping thoughts bottled up. Believes in honest conversation and isn't afraid to say what everyone else is thinking.",
-  expertise: ["Social commentary", "Daily observations", "Contrarian takes", "Personal stories"],
-  stats: [
-    { label: "posts", value: 127 },
-    { label: "comments", value: "2.4k" },
-    { label: "coffees", value: 892 },
-    { label: "rants", value: 73 }
-  ]
-};
+import { settingsApi } from '../services/api';
 
 const AuthorSection = () => {
-  const author = authorData;
+  const [author, setAuthor] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [settingsData, statsData] = await Promise.all([
+          settingsApi.get(),
+          settingsApi.getDynamicStats()
+        ]);
+        setAuthor(settingsData.author);
+        setStats({
+          posts: statsData.posts || 0,
+          comments: statsData.comments || 0,
+          coffees: settingsData.stats?.coffees || 0,
+          rants: settingsData.stats?.rants || 0
+        });
+      } catch (err) {
+        console.error('Failed to fetch author data:', err);
+        // Fallback data
+        setAuthor({
+          name: "Site Author",
+          role: "Founder & Chief Ranter",
+          image: "",
+          bio: "Started this blog after getting tired of keeping thoughts bottled up.",
+          expertise: ["Social commentary", "Daily observations", "Contrarian takes", "Personal stories"]
+        });
+        setStats({ posts: 0, comments: 0, coffees: 0, rants: 0 });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="about" className="py-20 px-6 bg-gray-50">
+        <div className="max-w-5xl mx-auto">
+          <div className="animate-pulse">
+            <div className="h-12 bg-gray-200 rounded w-1/2 mx-auto mb-8"></div>
+            <div className="h-64 bg-gray-200 rounded"></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const displayStats = [
+    { label: "posts", value: stats?.posts || 0 },
+    { label: "comments", value: stats?.comments || 0 },
+    { label: "coffees", value: stats?.coffees || 0 },
+    { label: "rants", value: stats?.rants || 0 }
+  ];
   
   return (
     <section id="about" className="py-20 px-6 bg-gray-50">
@@ -36,16 +76,18 @@ const AuthorSection = () => {
         <Card className="border-2 p-8 md:p-12">
           <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
             <Avatar className="w-32 h-32 md:w-40 md:h-40 border-4 border-gray-200">
-              <AvatarImage src={author.image} alt={author.name} />
-              <AvatarFallback className="text-2xl font-bold font-sans">AT</AvatarFallback>
+              <AvatarImage src={author?.image} alt={author?.name} />
+              <AvatarFallback className="text-2xl font-bold font-sans">
+                {author?.name?.split(' ').map(n => n[0]).join('') || 'A'}
+              </AvatarFallback>
             </Avatar>
 
             <div className="flex-1 text-center md:text-left">
-              <h3 className="text-3xl font-bold text-gray-900 mb-2 font-sans">{author.name}</h3>
-              <p className="text-lg text-gray-600 mb-4 font-sans">{author.role}</p>
+              <h3 className="text-3xl font-bold text-gray-900 mb-2 font-sans">{author?.name}</h3>
+              <p className="text-lg text-gray-600 mb-4 font-sans">{author?.role}</p>
               
               <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6">
-                {author.expertise.map((skill, idx) => (
+                {author?.expertise?.map((skill, idx) => (
                   <Badge key={idx} variant="outline" className="border-gray-300 text-gray-700 font-sans">
                     {skill}
                   </Badge>
@@ -53,11 +95,11 @@ const AuthorSection = () => {
               </div>
 
               <p className="text-gray-700 leading-relaxed mb-8 font-serif">
-                {author.bio}
+                {author?.bio}
               </p>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {author.stats.map((stat, idx) => (
+                {displayStats.map((stat, idx) => (
                   <div
                     key={idx}
                     className="bg-white p-4 rounded-lg border-2 hover:border-[#B8860B] transition-colors duration-300 group"

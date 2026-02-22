@@ -81,12 +81,17 @@ const AdminPage = () => {
       if (!isAdmin) return;
       setLoading(true);
       try {
-        const [postsData, statsData] = await Promise.all([
+        const [postsData, statsData, settingsData] = await Promise.all([
           postsApi.getAll(null, 0, 100).catch(() => []),
-          adminApi.getStats().catch(() => null)
+          adminApi.getStats().catch(() => null),
+          settingsApi.get().catch(() => null)
         ]);
         setPosts(postsData);
         setStats(statsData);
+        if (settingsData) {
+          setSiteSettings(settingsData);
+          setExpertiseInput(settingsData.author?.expertise?.join(', ') || '');
+        }
       } catch (err) {
         console.error('Failed to fetch admin data:', err);
       } finally {

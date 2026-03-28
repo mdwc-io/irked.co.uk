@@ -43,11 +43,18 @@ const Header = () => {
 
   const navLinks = [
     { label: 'Posts', href: '#posts' },
+    { label: 'Polls', href: '/polls', isRoute: true },
     { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' }
   ];
 
   const scrollToSection = (href) => {
+    if (href.startsWith('/')) {
+      navigate(href);
+      setIsMobileMenuOpen(false);
+      return;
+    }
+    
     if (location.pathname !== '/') {
       navigate('/');
       // Wait for navigation then scroll

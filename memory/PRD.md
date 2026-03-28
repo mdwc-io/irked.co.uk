@@ -18,18 +18,14 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
   - Navigation links: Dark Gold (#B8860B) background + white text
   - Buttons: Mid-grey (#4B5563) static → Black (#111827) on hover
   - Logo: Black static → Dark Gold (#B8860B) on hover (both icon and text)
-  - Dark Gold accent highlights throughout:
-    - Category card icons on hover
-    - Author stats on hover
-    - Footer social icons on hover
-    - Footer navigation links on hover
-    - Text links (Pitch your rant, Start a discussion, Privacy policy)
+  - Dark Gold accent highlights throughout
 
 ### Functionality
-- User authentication via Google Sign-in
+- User authentication via Google Sign-in (Emergent OAuth)
 - Admin-only post creation
 - Registered users can comment, react, share, and save posts
 - Stripe payment system for tiered memberships and one-time tips
+- Site Settings system for dynamic author persona configuration
 
 ## Architecture
 
@@ -37,115 +33,100 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 ```
 /app/frontend/src/
 ├── components/
-│   ├── Header.jsx       # Sticky nav with hover styles
-│   ├── Footer.jsx       # Comprehensive footer
-│   ├── HeroSection.jsx  # Rainbow "vent" animation
-│   ├── ContactSection.jsx
+│   ├── Header.jsx          # Sticky nav with search button
+│   ├── Footer.jsx          # Comprehensive footer
+│   ├── SearchModal.jsx     # Global search modal
+│   ├── HeroSection.jsx     # Rainbow "vent" animation
+│   ├── PostsSection.jsx    # Post cards with reading time
+│   ├── AuthorSection.jsx   # Dynamic author persona
 │   ├── CategoriesSection.jsx
-│   ├── AuthorSection.jsx
+│   ├── ContactSection.jsx
 │   ├── ContributeSection.jsx
 │   ├── CookieBanner.jsx
-│   └── ui/              # Shadcn components
-├── App.js
-├── mock.js              # To be replaced with API calls
-└── index.css
+│   └── ui/                 # Shadcn components
+├── pages/
+│   ├── HomePage.jsx
+│   ├── PostPage.jsx        # Share buttons, reading time
+│   ├── AdminPage.jsx       # Posts + Site Settings tabs
+│   ├── ProfilePage.jsx
+│   ├── Dashboard.jsx
+│   └── PaymentPages.jsx
+├── services/
+│   └── api.js              # Centralised API calls
+├── utils/
+│   └── helpers.js          # Reading time, share URLs
+├── context/
+│   └── AuthContext.jsx
+└── App.js
 ```
 
 ### Backend (FastAPI + MongoDB)
 ```
 /app/backend/
-├── server.py           # Main FastAPI app
-├── auth.py             # Google OAuth2 logic
-├── models.py           # Pydantic models
-├── posts.py            # Post endpoints
-└── payment_admin.py    # Stripe integration
+├── server.py               # Main FastAPI app + settings endpoints
+├── auth.py                 # Emergent Google OAuth2
+├── models.py               # Pydantic models
+├── additional_endpoints.py # Comments, users, contact
+└── payment_admin_endpoints.py
 ```
 
 ### Key API Endpoints
-- `POST /api/auth/google` - Google sign-in
-- `GET /api/users/me` - Current user profile
+- `POST /api/auth/session` - Session exchange after OAuth
+- `GET /api/auth/me` - Current user profile
 - `GET /api/posts` - Fetch published posts
+- `GET /api/posts/search?q=query` - Search posts (NEW)
 - `POST /api/posts` - Create post (Admin only)
 - `POST /api/posts/{post_id}/comments` - Add comment
-- `POST /api/create-checkout-session` - Stripe payment
-- `POST /api/stripe-webhook` - Stripe events
+- `GET /api/settings` - Get site settings (public)
+- `PUT /api/settings` - Update site settings (Admin only)
+- `GET /api/settings/stats` - Dynamic stats (posts, comments count)
+- `POST /api/payments/subscription` - Stripe subscription checkout
+- `POST /api/payments/tip` - Stripe tip checkout
 
 ### Database Schema
-- **users**: `{google_id, email, name, picture, role, membership_tier}`
-- **posts**: `{title, content, author_id, tags, status}`
-- **comments**: `{post_id, author_id, content, parent_comment_id}`
-- **payments**: `{user_id, stripe_charge_id, amount, status}`
+- **users**: `{user_id, email, name, picture, role, membership_tier}`
+- **posts**: `{post_id, title, excerpt, content, category, author_id, is_published, is_premium}`
+- **comments**: `{comment_id, post_id, user_id, content, parent_comment_id}`
+- **site_settings**: `{settings_id, site_name, tagline, author, social_links, stats}`
+- **payments**: `{transaction_id, user_id, session_id, amount, payment_status}`
 
 ## Implementation Status
 
-### Completed ✅
-- [x] Frontend structure cloning irked.co.uk
-- [x] Sticky Header with right-aligned navigation
-- [x] Comprehensive Footer
-- [x] Cookie Banner
-- [x] Rainbow "vent" animation
-- [x] Typography setup (Inter + Merriweather)
-- [x] Sentence case enforcement
-- [x] Language attribute (en-GB)
-- [x] Backend API development (FastAPI)
-- [x] Google OAuth2 backend logic
-- [x] Stripe integration backend
-- [x] Backend testing (100% pass rate)
-- [x] Navigation hover styles (Dark Gold + white text)
-- [x] Button hover styles (mid-grey → black)
+### Completed ✅ (28 March 2025)
+- [x] Full frontend-backend integration
+- [x] Google OAuth via Emergent Platform
+- [x] Stripe payments (subscriptions + tips)
+- [x] Admin Dashboard with post management
+- [x] Site Settings system (dynamic author persona)
+- [x] **Search functionality** (header button + ⌘K shortcut)
+- [x] **Reading time estimates** (on cards + post pages)
+- [x] **Share buttons** (Twitter, LinkedIn, Copy link)
+- [x] Post likes, bookmarks, comments
+- [x] 6 sample posts in database
 
-### Completed ✅
-- [x] Frontend structure cloning irked.co.uk
-- [x] Sticky Header with right-aligned navigation
-- [x] Comprehensive Footer
-- [x] Cookie Banner
-- [x] Rainbow "vent" animation
-- [x] Typography setup (Inter + Merriweather)
-- [x] Sentence case enforcement
-- [x] Language attribute (en-GB)
-- [x] Backend API development (FastAPI)
-- [x] Google OAuth2 backend logic
-- [x] Stripe integration backend
-- [x] Backend testing (100% pass rate)
-- [x] Navigation hover styles (Dark Gold + white text)
-- [x] Button hover styles (mid-grey → black)
-- [x] Logo hover effect (dark gold)
-- [x] Dark gold accents throughout site
-- [x] Frontend-Backend Integration:
-  - [x] AuthContext for state management
-  - [x] AuthCallback for OAuth flow
-  - [x] Sign in button in Header (with user dropdown)
-  - [x] Sign in link in Footer
-  - [x] Dashboard page for authenticated users
-  - [x] PostsSection with API connection (+ fallback data)
-  - [x] PostPage with comments/reactions
-  - [x] ProfilePage with membership tiers
-  - [x] AdminPage for post creation
-  - [x] PaymentSuccess/PaymentCancel pages
-  - [x] Contact form API integration
-  - [x] API service layer (/services/api.js)
+### Upcoming 📋 (P1)
+- [ ] Category filtering (click badge → filtered posts)
+- [ ] Related posts section ("You might also like")
+- [ ] Newsletter signup (email collection)
 
-### In Progress 🔄
-- All integration complete
-
-### Upcoming 📋
-- All core features implemented and working
-
-### Future/Backlog 📦
+### Future/Backlog 📦 (P2-P3)
+- [ ] Nested/threaded comment replies
+- [ ] Reading progress bar on long posts
+- [ ] Quick reactions (😤 💯 🎯)
+- [ ] "Rant of the week" highlight
 - [ ] Email notifications for new posts
 - [ ] RSS feed
-- [ ] Social sharing integrations (Twitter, Facebook)
-- [ ] Search functionality
-- [ ] Multiple author support
-- [ ] Comment moderation for admins
 - [ ] Analytics dashboard
+- [ ] Multiple author support
 
 ## 3rd Party Integrations
-- **Google Sign-In**: Backend ready, needs frontend + credentials
-- **Stripe**: Backend ready, needs frontend + API keys
+- **Google Sign-In**: Working via Emergent Platform OAuth
+- **Stripe**: Working with test key `sk_test_emergent`
 
 ## Test Reports
-- `/app/test_reports/iteration_1.json` - Backend testing results
+- `/app/test_reports/iteration_1.json` - Initial backend testing
+- `/app/test_reports/iteration_2.json` - Search, reading time, share features (100% pass)
 
 ## Reference Documents
 - `/app/contracts.md` - API documentation
+- `/app/design_guidelines.md` - UI/UX specifications

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Dialog, DialogContent } from './ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
 import { postsApi } from '../services/api';
@@ -70,6 +70,7 @@ const SearchModal = ({ isOpen, onClose }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden">
+        <DialogTitle className="sr-only">Search posts</DialogTitle>
         {/* Search Input */}
         <div className="flex items-center border-b px-4 py-3">
           <Search className="w-5 h-5 text-gray-400 mr-3 flex-shrink-0" />

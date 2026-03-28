@@ -280,6 +280,150 @@ export const reactionsApi = {
   },
 };
 
+// Author Applications API
+export const authorApi = {
+  apply: async (applicationData) => {
+    return fetchWithAuth('/api/authors/apply', {
+      method: 'POST',
+      body: JSON.stringify(applicationData),
+    });
+  },
+  
+  getMyApplication: async () => {
+    return fetchWithAuth('/api/authors/my-application');
+  },
+  
+  getApplications: async (status = null) => {
+    const params = status ? `?status=${status}` : '';
+    return fetchWithAuth(`/api/authors/applications${params}`);
+  },
+  
+  reviewApplication: async (applicationId, action, notes = null) => {
+    const params = new URLSearchParams({ action });
+    if (notes) params.append('admin_notes', notes);
+    return fetchWithAuth(`/api/authors/applications/${applicationId}/review?${params}`, {
+      method: 'POST',
+    });
+  },
+  
+  getAuthors: async () => {
+    const response = await fetch(`${API_URL}/api/authors`);
+    if (!response.ok) throw new Error('Failed to fetch authors');
+    return response.json();
+  },
+};
+
+// Polls API
+export const pollsApi = {
+  getAll: async (standaloneOnly = true, activeOnly = true) => {
+    const params = new URLSearchParams({ standalone_only: standaloneOnly, active_only: activeOnly });
+    const response = await fetch(`${API_URL}/api/polls?${params}`);
+    if (!response.ok) throw new Error('Failed to fetch polls');
+    return response.json();
+  },
+  
+  getById: async (pollId) => {
+    return fetchWithAuth(`/api/polls/${pollId}`);
+  },
+  
+  getByPost: async (postId) => {
+    return fetchWithAuth(`/api/posts/${postId}/poll`);
+  },
+  
+  create: async (pollData) => {
+    return fetchWithAuth('/api/polls', {
+      method: 'POST',
+      body: JSON.stringify(pollData),
+    });
+  },
+  
+  vote: async (pollId, optionIds) => {
+    return fetchWithAuth(`/api/polls/${pollId}/vote`, {
+      method: 'POST',
+      body: JSON.stringify({ option_ids: optionIds }),
+    });
+  },
+  
+  close: async (pollId) => {
+    return fetchWithAuth(`/api/polls/${pollId}/close`, {
+      method: 'POST',
+    });
+  },
+  
+  delete: async (pollId) => {
+    return fetchWithAuth(`/api/polls/${pollId}`, {
+      method: 'DELETE',
+    });
+  },
+};
+
+// Analytics API
+export const analyticsApi = {
+  trackView: async (postId) => {
+    return fetch(`${API_URL}/api/analytics/track/view/${postId}`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  },
+  
+  trackShare: async (postId, platform) => {
+    return fetch(`${API_URL}/api/analytics/track/share/${postId}?platform=${platform}`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  },
+  
+  getPostAnalytics: async (postId) => {
+    return fetchWithAuth(`/api/analytics/posts/${postId}`);
+  },
+  
+  getMyAnalytics: async () => {
+    return fetchWithAuth('/api/analytics/my');
+  },
+  
+  getAuthorAnalytics: async (authorId) => {
+    return fetchWithAuth(`/api/analytics/author/${authorId}`);
+  },
+  
+  getAdminAnalytics: async () => {
+    return fetchWithAuth('/api/analytics/admin');
+  },
+};
+
+// Moderation API
+export const moderationApi = {
+  getQueue: async () => {
+    return fetchWithAuth('/api/moderation/queue');
+  },
+  
+  reviewPost: async (postId, action, notes = null) => {
+    const params = new URLSearchParams({ action });
+    if (notes) params.append('notes', notes);
+    return fetchWithAuth(`/api/moderation/posts/${postId}/review?${params}`, {
+      method: 'POST',
+    });
+  },
+};
+
+// Social Media API
+export const socialApi = {
+  getPlatforms: async () => {
+    return fetchWithAuth('/api/social/platforms');
+  },
+  
+  postToSocial: async (postId, platforms = null) => {
+    const body = platforms ? { platforms } : {};
+    return fetchWithAuth(`/api/social/post/${postId}`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  
+  getPostStatus: async (postId) => {
+    return fetchWithAuth(`/api/social/status/${postId}`);
+  },
+};
+
 // Static data (categories and hero don't need API)
 export const staticData = {
   hero: {

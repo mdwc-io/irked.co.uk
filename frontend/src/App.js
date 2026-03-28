@@ -7,6 +7,7 @@ import AuthCallback from './pages/AuthCallback';
 import PostPage from './pages/PostPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
+import PollsPage from './pages/PollsPage';
 import { PaymentSuccess, PaymentCancel } from './pages/PaymentPages';
 import './App.css';
 
@@ -27,6 +28,7 @@ function AppRouter() {
       <Route path="/post/:postId" element={<PostPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/polls" element={<PollsPage />} />
       <Route path="/payment/success" element={<PaymentSuccess />} />
       <Route path="/payment/cancel" element={<PaymentCancel />} />
     </Routes>

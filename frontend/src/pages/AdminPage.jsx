@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import AnalyticsDashboard from '../components/AnalyticsDashboard';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -16,11 +17,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
-import { postsApi, adminApi, settingsApi } from '../services/api';
+import { 
+  postsApi, adminApi, settingsApi, authorApi, pollsApi, 
+  moderationApi, socialApi, analyticsApi 
+} from '../services/api';
 import { staticData } from '../services/api';
 import { 
   Plus, FileText, Users, BarChart3, MessageCircle, 
-  Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck, Settings, Save
+  Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck, Settings, Save,
+  UserPlus, ClipboardCheck, Share2, CheckCircle, XCircle, Loader2
 } from 'lucide-react';
 
 const AdminPage = () => {
@@ -70,6 +75,18 @@ const AdminPage = () => {
   const [settingsSuccess, setSettingsSuccess] = useState('');
   const [expertiseInput, setExpertiseInput] = useState('');
 
+  // Moderation queue state
+  const [moderationQueue, setModerationQueue] = useState([]);
+  const [moderationLoading, setModerationLoading] = useState(false);
+  
+  // Author applications state
+  const [authorApplications, setAuthorApplications] = useState([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(false);
+  
+  // Social platforms state
+  const [socialPlatforms, setSocialPlatforms] = useState([]);
+  const [socialLoading, setSocialLoading] = useState(false);
+
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || !isAdmin)) {
       navigate('/', { replace: true });
@@ -100,6 +117,60 @@ const AdminPage = () => {
     };
     fetchData();
   }, [isAdmin]);
+
+  // Fetch moderation queue when tab changes
+  useEffect(() => {
+    if (activeTab === 'moderation' && isAdmin) {
+      const fetchQueue = async () => {
+        setModerationLoading(true);
+        try {
+          const data = await moderationApi.getQueue();
+          setModerationQueue(data);
+        } catch (err) {
+          console.error('Failed to fetch moderation queue:', err);
+        } finally {
+          setModerationLoading(false);
+        }
+      };
+      fetchQueue();
+    }
+  }, [activeTab, isAdmin]);
+
+  // Fetch author applications when tab changes
+  useEffect(() => {
+    if (activeTab === 'authors' && isAdmin) {
+      const fetchApplications = async () => {
+        setApplicationsLoading(true);
+        try {
+          const data = await authorApi.getApplications('pending');
+          setAuthorApplications(data);
+        } catch (err) {
+          console.error('Failed to fetch applications:', err);
+        } finally {
+          setApplicationsLoading(false);
+        }
+      };
+      fetchApplications();
+    }
+  }, [activeTab, isAdmin]);
+
+  // Fetch social platforms when tab changes
+  useEffect(() => {
+    if (activeTab === 'social' && isAdmin) {
+      const fetchPlatforms = async () => {
+        setSocialLoading(true);
+        try {
+          const data = await socialApi.getPlatforms();
+          setSocialPlatforms(data.platforms || []);
+        } catch (err) {
+          console.error('Failed to fetch platforms:', err);
+        } finally {
+          setSocialLoading(false);
+        }
+      };
+      fetchPlatforms();
+    }
+  }, [activeTab, isAdmin]);
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
@@ -157,9 +228,32 @@ const AdminPage = () => {
   const tabs = [
     { id: 'posts', label: 'Manage posts', icon: FileText },
     { id: 'create', label: 'Create post', icon: Plus },
-    { id: 'settings', label: 'Site settings', icon: Settings },
-    { id: 'stats', label: 'Statistics', icon: BarChart3 }
+    { id: 'moderation', label: 'Moderation', icon: ClipboardCheck },
+    { id: 'authors', label: 'Authors', icon: UserPlus },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'social', label: 'Social media', icon: Share2 },
+    { id: 'settings', label: 'Site settings', icon: Settings }
   ];
+
+  const handleReviewPost = async (postId, action) => {
+    try {
+      await moderationApi.reviewPost(postId, action);
+      setModerationQueue(prev => prev.filter(p => p.post_id !== postId));
+      setSuccess(`Post ${action}ed successfully!`);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleReviewApplication = async (appId, action) => {
+    try {
+      await authorApi.reviewApplication(appId, action);
+      setAuthorApplications(prev => prev.filter(a => a.application_id !== appId));
+      setSuccess(`Application ${action}ed successfully!`);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
@@ -671,6 +765,180 @@ const AdminPage = () => {
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Moderation Tab */}
+          {activeTab === 'moderation' && (
+            <div data-testid="moderation-tab">
+              <h2 className="text-2xl font-bold mb-6 font-sans">Post moderation queue</h2>
+              {moderationLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin" />
+                </div>
+              ) : moderationQueue.length === 0 ? (
+                <Card className="border-2">
+                  <CardContent className="py-12 text-center">
+                    <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                    <p className="text-gray-600 font-sans">No posts pending review</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {moderationQueue.map((post) => (
+                    <Card key={post.post_id} className="border-2">
+                      <CardContent className="pt-6">
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <Badge className="bg-amber-100 text-amber-800 mb-2 font-sans">
+                              Pending review
+                            </Badge>
+                            <h3 className="font-bold text-lg font-sans">{post.title}</h3>
+                            <p className="text-gray-600 text-sm font-sans mb-2">
+                              by {post.author_name} • {post.category}
+                            </p>
+                            <p className="text-gray-600 font-serif">{post.excerpt}</p>
+                          </div>
+                          <div className="flex gap-2 ml-4">
+                            <Button
+                              size="sm"
+                              onClick={() => handleReviewPost(post.post_id, 'approve')}
+                              className="bg-green-600 hover:bg-green-700 text-white font-sans"
+                            >
+                              <CheckCircle className="w-4 h-4 mr-1" /> Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleReviewPost(post.post_id, 'reject')}
+                              className="text-red-600 border-red-300 hover:bg-red-50 font-sans"
+                            >
+                              <XCircle className="w-4 h-4 mr-1" /> Reject
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Authors Tab */}
+          {activeTab === 'authors' && (
+            <div data-testid="authors-tab">
+              <h2 className="text-2xl font-bold mb-6 font-sans">Author applications</h2>
+              {applicationsLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin" />
+                </div>
+              ) : authorApplications.length === 0 ? (
+                <Card className="border-2">
+                  <CardContent className="py-12 text-center">
+                    <Users className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-600 font-sans">No pending author applications</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {authorApplications.map((app) => (
+                    <Card key={app.application_id} className="border-2">
+                      <CardContent className="pt-6">
+                        <div className="flex justify-between items-start mb-4">
+                          <div>
+                            <h3 className="font-bold text-lg font-sans">{app.user_name}</h3>
+                            <p className="text-gray-500 text-sm font-sans">{app.user_email}</p>
+                          </div>
+                          <Badge className="bg-amber-100 text-amber-800 font-sans">Pending</Badge>
+                        </div>
+                        <div className="mb-4">
+                          <h4 className="font-medium text-sm text-gray-700 mb-1 font-sans">Why they want to write:</h4>
+                          <p className="text-gray-600 font-serif text-sm">{app.reason}</p>
+                        </div>
+                        <div className="mb-4">
+                          <h4 className="font-medium text-sm text-gray-700 mb-1 font-sans">Writing sample:</h4>
+                          <p className="text-gray-600 font-serif text-sm line-clamp-4">{app.writing_sample}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => handleReviewApplication(app.application_id, 'approve')}
+                            className="bg-green-600 hover:bg-green-700 text-white font-sans"
+                          >
+                            <CheckCircle className="w-4 h-4 mr-1" /> Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleReviewApplication(app.application_id, 'reject')}
+                            className="text-red-600 border-red-300 hover:bg-red-50 font-sans"
+                          >
+                            <XCircle className="w-4 h-4 mr-1" /> Reject
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Analytics Tab */}
+          {activeTab === 'analytics' && (
+            <div data-testid="analytics-tab">
+              <h2 className="text-2xl font-bold mb-6 font-sans">Site analytics</h2>
+              <AnalyticsDashboard isAdmin={true} />
+            </div>
+          )}
+
+          {/* Social Media Tab */}
+          {activeTab === 'social' && (
+            <div data-testid="social-tab">
+              <h2 className="text-2xl font-bold mb-6 font-sans">Social media auto-posting</h2>
+              <p className="text-gray-600 mb-6 font-serif">
+                Configure your social media accounts to automatically share new posts when published.
+              </p>
+              {socialLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin" />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {socialPlatforms.map((platform) => (
+                    <Card key={platform.id} className={`border-2 ${platform.is_configured ? 'border-green-200' : ''}`}>
+                      <CardContent className="pt-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-bold font-sans capitalize">{platform.name}</h3>
+                          <Badge className={`${platform.is_configured ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'} font-sans`}>
+                            {platform.is_configured ? 'Connected' : 'Not configured'}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-gray-500 font-sans">
+                          {platform.is_configured 
+                            ? 'Posts will be shared automatically'
+                            : `Add ${platform.name.toUpperCase()}_API_KEY to .env`}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+              <Card className="border-2 mt-6 bg-blue-50 border-blue-200">
+                <CardContent className="pt-6">
+                  <h4 className="font-bold font-sans mb-2">How to configure</h4>
+                  <p className="text-sm text-gray-600 font-sans">
+                    Add the required API credentials to your backend <code className="bg-white px-1 rounded">.env</code> file:
+                  </p>
+                  <ul className="text-sm text-gray-600 mt-2 space-y-1 font-sans">
+                    <li>• Twitter: TWITTER_API_KEY, TWITTER_API_SECRET, TWITTER_ACCESS_TOKEN, TWITTER_ACCESS_SECRET</li>
+                    <li>• LinkedIn: LINKEDIN_ACCESS_TOKEN</li>
+                    <li>• Bluesky: BLUESKY_HANDLE, BLUESKY_APP_PASSWORD</li>
+                    <li>• Mastodon: MASTODON_INSTANCE, MASTODON_ACCESS_TOKEN</li>
+                  </ul>
+                </CardContent>
+              </Card>
             </div>
           )}
         </div>

@@ -21,6 +21,7 @@ from emergentintegrations.payments.stripe.checkout import (
 from additional_endpoints import add_additional_endpoints
 from payment_admin_endpoints import add_payment_admin_endpoints
 from email_service import send_new_post_notification
+from feature_endpoints import add_feature_endpoints
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -361,23 +362,38 @@ async def create_post(
     session_token: Optional[str] = Cookie(None),
     notify_subscribers: bool = True
 ):
-    """Create new post (authenticated users)."""
+    """Create new post (authors and admins only)."""
     user = await get_current_user(request, db, session_token)
     
     # Check if user can create posts
-    if user.get("membership_tier") == "free":
-        # Check post count for free users
+    if user.get("role") not in ["author", "admin"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Only authors and admins can create posts. Apply to become an author!"
+        )
+    
+    # Check post count for non-premium users
+    if user.get("membership_tier") == "free" and user.get("role") == "author":
         post_count = await db.posts.count_documents({"author_id": user["user_id"]})
-        if post_count >= 3:
+        if post_count >= 5:
             raise HTTPException(
                 status_code=403,
-                detail="Free tier limited to 3 posts. Upgrade to Supporter for unlimited posts."
+                detail="Free tier limited to 5 posts. Upgrade for unlimited posts."
             )
     
     post_id = f"post_{uuid.uuid4().hex[:12]}"
     now = datetime.now(timezone.utc)
     
-    is_published = user["role"] == "admin"
+    # Admin posts auto-publish, author posts go to review if submitted
+    if user["role"] == "admin":
+        status = "published"
+        is_published = True
+    elif post_data.submit_for_review:
+        status = "pending_review"
+        is_published = False
+    else:
+        status = "draft"
+        is_published = False
     
     post_doc = {
         "post_id": post_id,
@@ -388,10 +404,14 @@ async def create_post(
         "author_id": user["user_id"],
         "author_name": user["name"],
         "author_picture": user["picture"],
+        "status": status,
         "is_published": is_published,
         "is_premium": post_data.is_premium,
         "view_count": 0,
         "like_count": 0,
+        "comment_count": 0,
+        "share_count": 0,
+        "reactions": {"frustrated": 0, "fire": 0, "target": 0},
         "created_at": now,
         "updated_at": now,
         "published_at": now if is_published else None
@@ -399,15 +419,23 @@ async def create_post(
     
     await db.posts.insert_one(post_doc)
     
-    # Send email notification to subscribers if post is published
+    # Send email notification and social posts if published
     if is_published and notify_subscribers:
         try:
             await send_new_post_notification(db, post_doc)
             logger.info(f"Sent new post notification for: {post_id}")
         except Exception as e:
             logger.error(f"Failed to send post notification: {e}")
+        
+        # Auto-post to social media
+        try:
+            from social_service import auto_post_to_all
+            await auto_post_to_all(db, post_doc)
+        except Exception as e:
+            logger.error(f"Social posting failed: {e}")
     
-    return Post(**post_doc)
+    post_doc.pop("_id", None)
+    return post_doc
 
 
 @api_router.put("/posts/{post_id}")
@@ -537,6 +565,10 @@ async def toggle_bookmark(
 add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
 
 # Add payment and admin endpoints
+add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
+
+# Add feature endpoints (authors, polls, analytics, social media)
+add_feature_endpoints(api_router, db)
 add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
 
 # ============================================

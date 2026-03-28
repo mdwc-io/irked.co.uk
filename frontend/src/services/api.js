@@ -218,6 +218,68 @@ export const settingsApi = {
   },
 };
 
+// Newsletter API
+export const newsletterApi = {
+  subscribe: async (email, name = null) => {
+    const params = new URLSearchParams({ email });
+    if (name) params.append('name', name);
+    const response = await fetch(`${API_URL}/api/newsletter/subscribe?${params}`, {
+      method: 'POST',
+    });
+    if (!response.ok) throw new Error('Subscription failed');
+    return response.json();
+  },
+  
+  unsubscribe: async (email) => {
+    const params = new URLSearchParams({ email });
+    const response = await fetch(`${API_URL}/api/newsletter/unsubscribe?${params}`, {
+      method: 'POST',
+    });
+    if (!response.ok) throw new Error('Unsubscribe failed');
+    return response.json();
+  },
+};
+
+// Trending & Related Posts API
+export const discoverApi = {
+  getTrending: async (limit = 5) => {
+    const response = await fetch(`${API_URL}/api/posts/trending?limit=${limit}`);
+    if (!response.ok) throw new Error('Failed to fetch trending');
+    return response.json();
+  },
+  
+  getRelated: async (postId, limit = 3) => {
+    const response = await fetch(`${API_URL}/api/posts/${postId}/related?limit=${limit}`);
+    if (!response.ok) throw new Error('Failed to fetch related');
+    return response.json();
+  },
+  
+  getRantOfTheWeek: async () => {
+    const response = await fetch(`${API_URL}/api/posts/rant-of-the-week`);
+    if (!response.ok) throw new Error('Failed to fetch rant of the week');
+    return response.json();
+  },
+};
+
+// Reactions API
+export const reactionsApi = {
+  toggle: async (postId, reactionType) => {
+    return fetchWithAuth(`/api/posts/${postId}/react?reaction_type=${reactionType}`, {
+      method: 'POST',
+    });
+  },
+  
+  get: async (postId) => {
+    const response = await fetch(`${API_URL}/api/posts/${postId}/reactions`);
+    if (!response.ok) throw new Error('Failed to fetch reactions');
+    return response.json();
+  },
+  
+  getMine: async (postId) => {
+    return fetchWithAuth(`/api/posts/${postId}/my-reactions`);
+  },
+};
+
 // Static data (categories and hero don't need API)
 export const staticData = {
   hero: {

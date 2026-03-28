@@ -1,12 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { MessageSquare, Twitter, Mail, Github, Home, LogIn, LayoutDashboard } from 'lucide-react';
+import { newsletterApi } from '../services/api';
+import { Input } from './ui/input';
+import { Button } from './ui/button';
+import { MessageSquare, Twitter, Mail, Github, Home, LogIn, LayoutDashboard, Loader2, CheckCircle } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const navigate = useNavigate();
   const { isAuthenticated, login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [subStatus, setSubStatus] = useState('idle');
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubStatus('loading');
+    try {
+      await newsletterApi.subscribe(email);
+      setSubStatus('success');
+      setEmail('');
+    } catch {
+      setSubStatus('error');
+    }
+  };
 
   const footerLinks = [
     {
@@ -68,6 +86,43 @@ const Footer = () => {
             <p className="text-gray-400 leading-relaxed mb-6 font-serif">
               A space for honest expression and authentic voices. Share your unfiltered thoughts, frustrations, and observations about the world around us.
             </p>
+            
+            {/* Newsletter Signup */}
+            <div className="mb-6">
+              <p className="text-sm text-gray-400 mb-2 font-sans">Get new posts in your inbox</p>
+              {subStatus === 'success' ? (
+                <div className="flex items-center gap-2 text-green-400">
+                  <CheckCircle className="w-4 h-4" />
+                  <span className="text-sm font-sans">Subscribed!</span>
+                </div>
+              ) : (
+                <form onSubmit={handleSubscribe} className="flex gap-2">
+                  <Input
+                    type="email"
+                    placeholder="your@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-500 font-sans h-9 flex-1"
+                    disabled={subStatus === 'loading'}
+                    data-testid="footer-newsletter-email"
+                  />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={subStatus === 'loading'}
+                    className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans px-4"
+                    data-testid="footer-newsletter-submit"
+                  >
+                    {subStatus === 'loading' ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Mail className="w-4 h-4" />
+                    )}
+                  </Button>
+                </form>
+              )}
+            </div>
+            
             <div className="flex gap-4">
               {socialLinks.map((social) => {
                 const Icon = social.icon;

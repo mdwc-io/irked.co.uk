@@ -3,6 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import ReadingProgress from '../components/ReadingProgress';
+import RelatedPosts from '../components/RelatedPosts';
+import QuickReactions from '../components/QuickReactions';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -229,6 +232,7 @@ const PostPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <ReadingProgress />
       <Header />
       <div className="pt-24 pb-16 px-6">
         <div className="max-w-3xl mx-auto">
@@ -288,7 +292,7 @@ const PostPage = () => {
             )}
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-between border-t border-b border-gray-200 py-4 mb-8">
+            <div className="flex items-center justify-between border-t border-b border-gray-200 py-4 mb-6">
               <div className="flex items-center gap-4">
                 <Button 
                   variant="ghost" 
@@ -345,6 +349,12 @@ const PostPage = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
+            </div>
+
+            {/* Quick Reactions */}
+            <div className="mb-8">
+              <p className="text-sm text-gray-500 mb-3 font-sans">How did this make you feel?</p>
+              <QuickReactions postId={postId} />
             </div>
           </article>
 
@@ -449,6 +459,9 @@ const PostPage = () => {
               </div>
             )}
           </section>
+
+          {/* Related Posts */}
+          <RelatedPosts postId={postId} currentCategory={post.category} />
         </div>
       </div>
       <Footer />

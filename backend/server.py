@@ -128,6 +128,83 @@ async def search_posts(
     return posts
 
 
+@api_router.get("/posts/trending")
+async def get_trending_posts(limit: int = 5):
+    """Get trending posts (most liked in last 7 days)."""
+    from datetime import timedelta
+    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    
+    posts = await db.posts.find(
+        {"is_published": True, "created_at": {"$gte": week_ago}},
+        {"_id": 0}
+    ).sort("like_count", -1).limit(limit).to_list(length=limit)
+    
+    # If not enough recent posts, get all-time popular
+    if len(posts) < limit:
+        all_time = await db.posts.find(
+            {"is_published": True},
+            {"_id": 0}
+        ).sort("like_count", -1).limit(limit).to_list(length=limit)
+        posts = all_time
+    
+    return posts
+
+
+@api_router.get("/posts/rant-of-the-week")
+async def get_rant_of_the_week():
+    """Get the most engaged post from the past week."""
+    from datetime import timedelta
+    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    
+    # Score = likes + (comments * 2) + reactions
+    pipeline = [
+        {"$match": {"is_published": True, "created_at": {"$gte": week_ago}}},
+        {"$addFields": {
+            "engagement_score": {
+                "$add": [
+                    {"$ifNull": ["$like_count", 0]},
+                    {"$multiply": [{"$ifNull": ["$comment_count", 0]}, 2]},
+                    {"$ifNull": ["$reactions.frustrated", 0]},
+                    {"$ifNull": ["$reactions.fire", 0]},
+                    {"$ifNull": ["$reactions.target", 0]}
+                ]
+            }
+        }},
+        {"$sort": {"engagement_score": -1}},
+        {"$limit": 1},
+        {"$project": {"_id": 0}}
+    ]
+    
+    result = await db.posts.aggregate(pipeline).to_list(length=1)
+    
+    if not result:
+        # Fallback to most liked all-time
+        post = await db.posts.find_one(
+            {"is_published": True},
+            {"_id": 0},
+            sort=[("like_count", -1)]
+        )
+        return post
+    
+    return result[0]
+
+
+@api_router.get("/posts/bookmarks/my")
+async def get_my_bookmarks(
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Get user's bookmarked posts."""
+    user = await get_current_user(request, db, session_token)
+    
+    bookmarks = await db.bookmarks.find({"user_id": user["user_id"]}, {"_id": 0}).to_list(length=1000)
+    post_ids = [b["post_id"] for b in bookmarks]
+    
+    posts = await db.posts.find({"post_id": {"$in": post_ids}}, {"_id": 0}).to_list(length=1000)
+    
+    return posts
+
+
 @api_router.get("/posts")
 async def get_posts(
     category: Optional[str] = None,
@@ -157,6 +234,38 @@ async def get_posts(
     posts = await posts_cursor.to_list(length=limit)
     
     return posts
+
+
+@api_router.get("/posts/{post_id}/related")
+async def get_related_posts(post_id: str, limit: int = 3):
+    """Get related posts by category."""
+    post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Find posts in same category, excluding current post
+    related = await db.posts.find(
+        {
+            "post_id": {"$ne": post_id},
+            "category": post["category"],
+            "is_published": True
+        },
+        {"_id": 0}
+    ).sort("like_count", -1).limit(limit).to_list(length=limit)
+    
+    # If not enough in same category, get random popular posts
+    if len(related) < limit:
+        existing_ids = [post_id] + [p["post_id"] for p in related]
+        more = await db.posts.find(
+            {
+                "post_id": {"$nin": existing_ids},
+                "is_published": True
+            },
+            {"_id": 0}
+        ).sort("like_count", -1).limit(limit - len(related)).to_list(length=limit - len(related))
+        related.extend(more)
+    
+    return related
 
 
 @api_router.get("/posts/{post_id}")
@@ -352,22 +461,6 @@ async def toggle_bookmark(
             "created_at": datetime.now(timezone.utc)
         })
         return {"bookmarked": True}
-
-
-@api_router.get("/posts/bookmarks/my")
-async def get_my_bookmarks(
-    request: Request,
-    session_token: Optional[str] = Cookie(None)
-):
-    """Get user's bookmarked posts."""
-    user = await get_current_user(request, db, session_token)
-    
-    bookmarks = await db.bookmarks.find({"user_id": user["user_id"]}, {"_id": 0}).to_list(length=1000)
-    post_ids = [b["post_id"] for b in bookmarks]
-    
-    posts = await db.posts.find({"post_id": {"$in": post_ids}}, {"_id": 0}).to_list(length=1000)
-    
-    return posts
 
 
 # Add additional endpoints (comments, users, contact)

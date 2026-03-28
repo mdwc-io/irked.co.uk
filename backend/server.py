@@ -633,9 +633,8 @@ add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, 
 # Add payment and admin endpoints
 add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
 
-# Add feature endpoints (authors, polls, analytics, social media)
+# Add feature endpoints (authors, polls, analytics, social media, member directory)
 add_feature_endpoints(api_router, db)
-add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
 
 # ============================================
 # Site Settings Endpoints

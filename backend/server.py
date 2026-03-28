@@ -273,8 +273,19 @@ async def get_posts(
     request: Request = None,
     session_token: Optional[str] = Cookie(None)
 ):
-    """Get all published posts."""
-    query = {"is_published": True}
+    """Get all published posts (excludes scheduled posts until their time)."""
+    now = datetime.now(timezone.utc)
+    
+    # Base query: published OR (scheduled AND past scheduled time)
+    query = {
+        "$or": [
+            {"is_published": True},
+            {
+                "status": "scheduled",
+                "scheduled_at": {"$lte": now}
+            }
+        ]
+    }
     
     # Check if user is authenticated and has premium access
     user = None
@@ -292,6 +303,16 @@ async def get_posts(
     
     posts_cursor = db.posts.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
     posts = await posts_cursor.to_list(length=limit)
+    
+    # Auto-publish scheduled posts that are due
+    for post in posts:
+        if post.get("status") == "scheduled" and not post.get("is_published"):
+            await db.posts.update_one(
+                {"post_id": post["post_id"]},
+                {"$set": {"is_published": True, "status": "published", "published_at": now}}
+            )
+            post["is_published"] = True
+            post["status"] = "published"
     
     return posts
 
@@ -326,6 +347,28 @@ async def get_related_posts(post_id: str, limit: int = 3):
         related.extend(more)
     
     return related
+
+
+@api_router.get("/posts/scheduled")
+async def get_scheduled_posts(
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Get scheduled posts (admins see all, authors see their own)."""
+    user = await get_current_user(request, db, session_token)
+    
+    if user.get("role") not in ["author", "admin"]:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    query = {"status": "scheduled"}
+    
+    # Non-admins only see their own scheduled posts
+    if user.get("role") != "admin":
+        query["author_id"] = user["user_id"]
+    
+    posts = await db.posts.find(query, {"_id": 0}).sort("scheduled_at", 1).to_list(length=100)
+    
+    return posts
 
 
 @api_router.get("/posts/{post_id}")
@@ -384,10 +427,17 @@ async def create_post(
     post_id = f"post_{uuid.uuid4().hex[:12]}"
     now = datetime.now(timezone.utc)
     
-    # Admin posts auto-publish, author posts go to review if submitted
+    # Handle scheduling
+    scheduled_at = post_data.scheduled_at
+    
+    # Admin posts auto-publish (unless scheduled), author posts go to review if submitted
     if user["role"] == "admin":
-        status = "published"
-        is_published = True
+        if scheduled_at and scheduled_at > now:
+            status = "scheduled"
+            is_published = False
+        else:
+            status = "published"
+            is_published = True
     elif post_data.submit_for_review:
         status = "pending_review"
         is_published = False
@@ -407,17 +457,33 @@ async def create_post(
         "status": status,
         "is_published": is_published,
         "is_premium": post_data.is_premium,
+        "scheduled_at": scheduled_at,
         "view_count": 0,
         "like_count": 0,
         "comment_count": 0,
         "share_count": 0,
         "reactions": {"frustrated": 0, "fire": 0, "target": 0},
+        "moderation": None,
         "created_at": now,
         "updated_at": now,
         "published_at": now if is_published else None
     }
     
     await db.posts.insert_one(post_doc)
+    
+    # Run AI moderation for author submissions (not admin)
+    if user["role"] != "admin" and post_data.submit_for_review:
+        try:
+            from moderation_service import auto_moderate_post
+            moderation_result = await auto_moderate_post(db, post_id)
+            logger.info(f"AI moderation result for {post_id}: {moderation_result.get('auto_action', 'unknown')}")
+            
+            # If auto-rejected, update the post
+            if moderation_result.get("auto_action") == "rejected":
+                post_doc["status"] = "rejected"
+                post_doc["moderation_notes"] = moderation_result.get("reason", "Flagged by AI moderation")
+        except Exception as e:
+            logger.error(f"AI moderation failed for {post_id}: {e}")
     
     # Send email notification and social posts if published
     if is_published and notify_subscribers:

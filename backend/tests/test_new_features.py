@@ -159,7 +159,7 @@ class TestRelatedPosts:
         
         related_ids = [p["post_id"] for p in data]
         assert post_id not in related_ids
-        print(f"✓ Related posts correctly excludes current post")
+        print("✓ Related posts correctly excludes current post")
     
     def test_related_posts_invalid_id(self):
         """Related posts with invalid post_id returns 404"""

@@ -422,6 +422,40 @@ export const socialApi = {
   getPostStatus: async (postId) => {
     return fetchWithAuth(`/api/social/status/${postId}`);
   },
+  
+  getCredentials: async () => {
+    return fetchWithAuth('/api/settings/social-credentials');
+  },
+  
+  updateCredentials: async (credentials) => {
+    return fetchWithAuth('/api/settings/social-credentials', {
+      method: 'PUT',
+      body: JSON.stringify(credentials),
+    });
+  },
+};
+
+// Member Directory API
+export const membersApi = {
+  getDirectory: async () => {
+    return fetchWithAuth('/api/members/directory');
+  },
+  
+  updateSettings: async (showInDirectory, directoryBio = null, interests = null) => {
+    const params = new URLSearchParams({ show_in_directory: showInDirectory });
+    if (directoryBio !== null) params.append('directory_bio', directoryBio);
+    if (interests !== null) params.append('interests', interests.join(','));
+    return fetchWithAuth(`/api/members/directory/settings?${params}`, {
+      method: 'PUT',
+    });
+  },
+};
+
+// Scheduled Posts API
+export const scheduledApi = {
+  getScheduled: async () => {
+    return fetchWithAuth('/api/posts/scheduled');
+  },
 };
 
 // Static data (categories and hero don't need API)

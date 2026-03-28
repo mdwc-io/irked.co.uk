@@ -1,0 +1,87 @@
+{
+  "summary": "Completed testing of 4 new features: AI Content Moderation, Admin Social Media Credentials, Scheduled Posts, and Member Directory. All 19 backend tests passing. Fixed routing bug for /api/posts/scheduled endpoint. Frontend verified with Playwright - all features working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_new_features_v2.py",
+    "/app/test_reports/pytest/pytest_results_v2.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [
+    "/app/backend/server.py",
+    "/app/backend/feature_endpoints.py",
+    "/app/backend/tests/test_new_features_v2.py"
+  ],
+  "success_rate": {
+    "backend": "100% (19/19 tests passing)",
+    "frontend": "100% (all tested features working)"
+  },
+  "test_credentials": {
+    "admin_session_token": "test_session_premium_1774740752675",
+    "admin_user_id": "test-admin-premium-1774740752675",
+    "author_session_token": "test_session_author_1774740752686",
+    "author_user_id": "test-author-1774740752686"
+  },
+  "seed_data_creation": "Created admin+premium user and author user for testing",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All 4 new features tested and working: 1) Member Directory - GET /api/members/directory requires premium auth, admin sees all members, PUT /api/members/directory/settings updates visibility. 2) Scheduled Posts - GET /api/posts/scheduled returns scheduled posts, POST /api/posts with scheduled_at creates scheduled post with status='scheduled'. 3) Social Credentials - GET /api/settings/social-credentials returns masked credentials, PUT /api/settings/social-credentials updates credentials (admin only). 4) AI Content Moderation - Author posts with submit_for_review=true trigger AI moderation, admin posts bypass moderation. Frontend: Member Directory page at /members shows members with opt-in visibility, settings tab works. Admin page Social media tab shows 6 platforms with credentials form. Create post tab has datetime picker for scheduling.",
+  "features_tested": {
+    "member_directory": {
+      "status": "PASSED",
+      "details": [
+        "GET /api/members/directory requires authentication (401)",
+        "GET /api/members/directory requires premium membership (403 for non-premium)",
+        "Admin sees all premium members including those not opted-in",
+        "PUT /api/members/directory/settings updates visibility, bio, interests",
+        "Frontend /members page renders with browse and settings tabs",
+        "Settings tab has toggle, bio textarea, interests input"
+      ]
+    },
+    "scheduled_posts": {
+      "status": "PASSED",
+      "details": [
+        "GET /api/posts/scheduled requires authentication (401)",
+        "GET /api/posts/scheduled requires author or admin role (403)",
+        "POST /api/posts with scheduled_at creates post with status='scheduled'",
+        "Scheduled posts appear in /api/posts/scheduled list",
+        "Frontend Create post tab has datetime-local picker for scheduling"
+      ]
+    },
+    "social_credentials": {
+      "status": "PASSED",
+      "details": [
+        "GET /api/settings/social-credentials requires admin auth (401)",
+        "GET /api/settings/social-credentials returns masked credentials (••••)",
+        "PUT /api/settings/social-credentials updates credentials (admin only)",
+        "Non-admin cannot update credentials (403)",
+        "Frontend Social media tab shows 6 platforms with status",
+        "API credentials form with Twitter, LinkedIn, Bluesky, Mastodon fields"
+      ]
+    },
+    "ai_content_moderation": {
+      "status": "PASSED",
+      "details": [
+        "Author posts with submit_for_review=true trigger AI moderation",
+        "Admin posts bypass moderation and publish directly",
+        "GET /api/moderation/queue accessible by admin",
+        "EMERGENT_LLM_KEY configured in backend .env"
+      ]
+    }
+  },
+  "bugs_fixed": [
+    {
+      "issue": "GET /api/posts/scheduled returning 404 'Post not found'",
+      "root_cause": "Route /api/posts/scheduled was defined in feature_endpoints.py which is registered AFTER /api/posts/{post_id} in server.py. FastAPI matches routes in order, so 'scheduled' was being treated as a post_id.",
+      "fix": "Moved /api/posts/scheduled endpoint to server.py before the /api/posts/{post_id} route to ensure proper route matching."
+    }
+  ]
+}

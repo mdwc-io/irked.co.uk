@@ -532,3 +532,133 @@ def add_feature_endpoints(api_router: APIRouter, db):
             })
         
         return authors
+
+    # ==================== MEMBER DIRECTORY ====================
+    
+    @api_router.get("/members/directory")
+    async def get_member_directory(
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Get members visible in directory. Admin sees all, others see opt-in only."""
+        user = await get_current_user(request, db, session_token)
+        
+        # Check if user is premium or admin
+        if user.get("membership_tier") not in ["supporter", "premium"] and user.get("role") != "admin":
+            raise HTTPException(status_code=403, detail="Premium membership required to access member directory")
+        
+        # Admin sees all members, others see only opted-in
+        if user.get("role") == "admin":
+            query = {"membership_tier": {"$in": ["supporter", "premium"]}}
+        else:
+            query = {
+                "membership_tier": {"$in": ["supporter", "premium"]},
+                "show_in_directory": True
+            }
+        
+        members = await db.users.find(
+            query,
+            {
+                "_id": 0, 
+                "user_id": 1, 
+                "name": 1, 
+                "picture": 1, 
+                "membership_tier": 1,
+                "directory_bio": 1,
+                "interests": 1,
+                "social_links": 1,
+                "show_in_directory": 1,
+                "created_at": 1
+            }
+        ).sort("created_at", -1).to_list(length=200)
+        
+        return members
+    
+    @api_router.put("/members/directory/settings")
+    async def update_directory_settings(
+        show_in_directory: bool,
+        directory_bio: Optional[str] = None,
+        interests: Optional[List[str]] = None,
+        request: Request = None,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Update current user's directory visibility settings."""
+        user = await get_current_user(request, db, session_token)
+        
+        # Only premium members can be in directory
+        if user.get("membership_tier") not in ["supporter", "premium"]:
+            raise HTTPException(status_code=403, detail="Premium membership required")
+        
+        update_data = {
+            "show_in_directory": show_in_directory,
+            "updated_at": datetime.now(timezone.utc)
+        }
+        
+        if directory_bio is not None:
+            update_data["directory_bio"] = directory_bio
+        if interests is not None:
+            update_data["interests"] = interests
+        
+        await db.users.update_one(
+            {"user_id": user["user_id"]},
+            {"$set": update_data}
+        )
+        
+        return {"message": "Directory settings updated", "show_in_directory": show_in_directory}
+
+    # ==================== SOCIAL MEDIA CREDENTIALS ====================
+    
+    @api_router.get("/settings/social-credentials")
+    async def get_social_credentials(
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Get masked social media credentials (admin only)."""
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+        creds = settings.get("social_credentials", {}) if settings else {}
+        
+        # Mask credentials - show only last 4 chars
+        masked = {}
+        for key, value in creds.items():
+            if value and len(value) > 4:
+                masked[key] = "••••" + value[-4:]
+            elif value:
+                masked[key] = "••••"
+            else:
+                masked[key] = ""
+        
+        return masked
+    
+    @api_router.put("/settings/social-credentials")
+    async def update_social_credentials(
+        credentials: dict,
+        request: Request = None,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Update social media credentials (admin only). Only non-empty values are updated."""
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        # Get existing settings
+        settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+        existing_creds = settings.get("social_credentials", {}) if settings else {}
+        
+        # Only update non-empty values (to avoid accidentally clearing)
+        for key, value in credentials.items():
+            if value and not value.startswith("••••"):
+                existing_creds[key] = value
+        
+        await db.site_settings.update_one(
+            {"settings_id": "main"},
+            {"$set": {"social_credentials": existing_creds}},
+            upsert=True
+        )
+        
+        return {"message": "Social credentials updated", "updated_keys": [k for k, v in credentials.items() if v and not v.startswith("••••")]}
+
+    # ==================== SCHEDULED POSTS ====================
+    # Note: /posts/scheduled endpoint is defined in server.py before /posts/{post_id}
+    # to ensure proper route matching

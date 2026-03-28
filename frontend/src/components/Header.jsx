@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import SearchModal from './SearchModal';
-import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search } from 'lucide-react';
+import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search, Crown } from 'lucide-react';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -148,6 +148,12 @@ const Header = () => {
                     <User className="w-4 h-4 mr-2" />
                     Profile
                   </DropdownMenuItem>
+                  {(user?.membership_tier === 'supporter' || user?.membership_tier === 'premium' || user?.role === 'admin') && (
+                    <DropdownMenuItem onClick={() => navigate('/members')} className="cursor-pointer font-sans">
+                      <Crown className="w-4 h-4 mr-2 text-amber-500" />
+                      Members
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout} className="cursor-pointer text-red-600 font-sans">
                     <LogOut className="w-4 h-4 mr-2" />

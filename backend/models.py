@@ -12,6 +12,7 @@ class UserRole(str, Enum):
 class PostStatus(str, Enum):
     DRAFT = "draft"
     PENDING_REVIEW = "pending_review"
+    SCHEDULED = "scheduled"
     PUBLISHED = "published"
     REJECTED = "rejected"
 
@@ -31,6 +32,9 @@ class User(BaseModel):
     stripe_customer_id: Optional[str] = None
     bio: Optional[str] = None
     social_links: Optional[dict] = None
+    show_in_directory: bool = False  # Opt-in for member directory
+    directory_bio: Optional[str] = None  # Public bio for directory
+    interests: List[str] = []  # Interests/topics for directory
     created_at: datetime
     updated_at: datetime
 
@@ -75,7 +79,8 @@ class PostCreate(BaseModel):
     content: str = Field(..., min_length=50)
     category: str = Field(..., pattern="^(Rants & vents|Life observations|Unpopular opinions|Personal stories)$")
     is_premium: bool = False
-    submit_for_review: bool = False  # If true, submit for moderation
+    submit_for_review: bool = False
+    scheduled_at: Optional[datetime] = None  # If set, schedule for future publication
 
 class PostUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=3, max_length=200)
@@ -161,13 +166,41 @@ class AuthorSettings(BaseModel):
     bio: str = ""
     expertise: List[str] = []
 
+class SocialMediaHandles(BaseModel):
+    twitter: str = ""
+    linkedin: str = ""
+    facebook: str = ""
+    bluesky: str = ""
+    mastodon: str = ""
+    threads: str = ""
+    instagram: str = ""
+
+class SocialMediaCredentials(BaseModel):
+    twitter_api_key: str = ""
+    twitter_api_secret: str = ""
+    twitter_access_token: str = ""
+    twitter_access_secret: str = ""
+    linkedin_access_token: str = ""
+    linkedin_org_id: str = ""
+    facebook_page_id: str = ""
+    facebook_access_token: str = ""
+    bluesky_handle: str = ""
+    bluesky_app_password: str = ""
+    mastodon_instance: str = ""
+    mastodon_access_token: str = ""
+    threads_access_token: str = ""
+    threads_user_id: str = ""
+
 class SiteSettings(BaseModel):
     site_name: str = "Irked"
     tagline: str = "Sometimes you just need to vent"
     description: str = "A space for honest expression and authentic voices."
     author: AuthorSettings = AuthorSettings()
     social_links: dict = {}
+    social_handles: dict = {}
+    social_credentials: dict = {}
     stats: dict = {}
+    moderation_settings: dict = {}
     updated_at: Optional[datetime] = None
 
 class SiteSettingsUpdate(BaseModel):
@@ -176,7 +209,10 @@ class SiteSettingsUpdate(BaseModel):
     description: Optional[str] = None
     author: Optional[dict] = None
     social_links: Optional[dict] = None
+    social_handles: Optional[dict] = None
+    social_credentials: Optional[dict] = None
     stats: Optional[dict] = None
+    moderation_settings: Optional[dict] = None
 
 # Author Application Models
 class AuthorApplication(BaseModel):

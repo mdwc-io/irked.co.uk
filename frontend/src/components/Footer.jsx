@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { newsletterApi } from '../services/api';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { MessageSquare, Twitter, Mail, Github, Home, LogIn, LayoutDashboard, Loader2, CheckCircle } from 'lucide-react';
+import { MessageSquare, Twitter, Mail, Github, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -137,6 +137,17 @@ const Footer = () => {
                   </button>
                 );
               })}
+              {/* RSS Feed Link */}
+              <a
+                href="/api/feed/rss"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 bg-gray-800 hover:bg-[#B8860B] rounded-lg flex items-center justify-center transition-colors duration-300"
+                aria-label="RSS Feed"
+                data-testid="rss-feed-link"
+              >
+                <Rss className="w-5 h-5" />
+              </a>
             </div>
           </div>
 

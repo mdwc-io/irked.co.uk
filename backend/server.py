@@ -1,5 +1,5 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Depends, Cookie, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -20,6 +20,7 @@ from emergentintegrations.payments.stripe.checkout import (
 )
 from additional_endpoints import add_additional_endpoints
 from payment_admin_endpoints import add_payment_admin_endpoints
+from email_service import send_new_post_notification
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -101,6 +102,64 @@ async def logout(
     response = JSONResponse(content={"message": "Logged out successfully"})
     response.delete_cookie("session_token", path="/")
     return response
+
+
+# ==================== RSS FEED ====================
+
+@api_router.get("/feed/rss", response_class=Response)
+async def get_rss_feed():
+    """Generate RSS 2.0 feed for published posts."""
+    
+    # Get site settings
+    settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+    site_name = settings.get("site_name", "Irked") if settings else "Irked"
+    tagline = settings.get("tagline", "Sometimes you just need to vent.") if settings else "Sometimes you just need to vent."
+    
+    # Get recent published posts
+    posts = await db.posts.find(
+        {"is_published": True},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(20).to_list(length=20)
+    
+    # Build RSS XML
+    site_url = os.environ.get("SITE_URL", "https://irked.co.uk")
+    now = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    
+    items_xml = ""
+    for post in posts:
+        pub_date = post.get("created_at", datetime.now(timezone.utc))
+        if isinstance(pub_date, datetime):
+            pub_date = pub_date.strftime("%a, %d %b %Y %H:%M:%S +0000")
+        
+        # Escape XML special characters
+        title = post.get("title", "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        excerpt = post.get("excerpt", "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        category = post.get("category", "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        
+        items_xml += f"""
+        <item>
+            <title>{title}</title>
+            <link>{site_url}/post/{post.get("post_id", "")}</link>
+            <description>{excerpt}</description>
+            <category>{category}</category>
+            <pubDate>{pub_date}</pubDate>
+            <guid isPermaLink="true">{site_url}/post/{post.get("post_id", "")}</guid>
+        </item>"""
+    
+    rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>{site_name}</title>
+        <link>{site_url}</link>
+        <description>{tagline}</description>
+        <language>en-gb</language>
+        <lastBuildDate>{now}</lastBuildDate>
+        <atom:link href="{site_url}/api/feed/rss" rel="self" type="application/rss+xml"/>
+        {items_xml}
+    </channel>
+</rss>"""
+    
+    return Response(content=rss_xml, media_type="application/rss+xml")
 
 
 # ==================== POST ENDPOINTS ====================
@@ -299,7 +358,8 @@ async def get_post(
 async def create_post(
     post_data: PostCreate,
     request: Request,
-    session_token: Optional[str] = Cookie(None)
+    session_token: Optional[str] = Cookie(None),
+    notify_subscribers: bool = True
 ):
     """Create new post (authenticated users)."""
     user = await get_current_user(request, db, session_token)
@@ -317,6 +377,8 @@ async def create_post(
     post_id = f"post_{uuid.uuid4().hex[:12]}"
     now = datetime.now(timezone.utc)
     
+    is_published = user["role"] == "admin"
+    
     post_doc = {
         "post_id": post_id,
         "title": post_data.title,
@@ -326,16 +388,24 @@ async def create_post(
         "author_id": user["user_id"],
         "author_name": user["name"],
         "author_picture": user["picture"],
-        "is_published": user["role"] == "admin",  # Auto-publish for admins
+        "is_published": is_published,
         "is_premium": post_data.is_premium,
         "view_count": 0,
         "like_count": 0,
         "created_at": now,
         "updated_at": now,
-        "published_at": now if user["role"] == "admin" else None
+        "published_at": now if is_published else None
     }
     
     await db.posts.insert_one(post_doc)
+    
+    # Send email notification to subscribers if post is published
+    if is_published and notify_subscribers:
+        try:
+            await send_new_post_notification(db, post_doc)
+            logger.info(f"Sent new post notification for: {post_id}")
+        except Exception as e:
+            logger.error(f"Failed to send post notification: {e}")
     
     return Post(**post_doc)
 

@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import ReadingProgress from '../components/ReadingProgress';
 import RelatedPosts from '../components/RelatedPosts';
 import QuickReactions from '../components/QuickReactions';
+import CommentThread from '../components/CommentThread';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -405,59 +406,14 @@ const PostPage = () => {
               </CardContent>
             </Card>
 
-            {/* Comments List */}
-            {comments.length === 0 ? (
-              <p className="text-center text-gray-500 py-8 font-serif">
-                No comments yet. Be the first to share your thoughts!
-              </p>
-            ) : (
-              <div className="space-y-4">
-                {comments.map((comment) => (
-                  <Card key={comment.comment_id} className="border-2">
-                    <CardContent className="pt-6">
-                      <div className="flex gap-4">
-                        <Avatar className="w-10 h-10 border border-gray-200">
-                          <AvatarImage src={comment.user_picture} alt={comment.user_name} />
-                          <AvatarFallback className="font-sans">{comment.user_name?.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between mb-2">
-                            <div>
-                              <span className="font-medium text-gray-900 font-sans">{comment.user_name}</span>
-                              <span className="text-sm text-gray-500 ml-2 font-sans">
-                                {formatDate(comment.created_at)}
-                              </span>
-                            </div>
-                            {user?.user_id === comment.user_id && (
-                              <Button 
-                                variant="ghost" 
-                                size="sm"
-                                onClick={() => handleDeleteComment(comment.comment_id)}
-                                className="text-gray-400 hover:text-red-500"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            )}
-                          </div>
-                          <p className="text-gray-700 mb-3 font-serif">{comment.content}</p>
-                          <div className="flex items-center gap-4">
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={() => handleLikeComment(comment.comment_id)}
-                              className={`font-sans ${comment.liked ? 'text-red-500' : 'text-gray-500'}`}
-                            >
-                              <ThumbsUp className={`w-4 h-4 mr-1 ${comment.liked ? 'fill-current' : ''}`} />
-                              {comment.like_count || 0}
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+            {/* Comments List - Threaded */}
+            <CommentThread 
+              comments={comments}
+              postId={postId}
+              onCommentAdded={(newComment) => setComments([...comments, newComment])}
+              onCommentDeleted={handleDeleteComment}
+              formatDate={formatDate}
+            />
           </section>
 
           {/* Related Posts */}

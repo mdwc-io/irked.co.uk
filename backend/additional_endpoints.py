@@ -289,6 +289,31 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
         ).sort("created_at", -1).to_list(length=10000)
         
         return subscribers
+    
+    @api_router.post("/newsletter/send-notification/{post_id}")
+    async def send_post_notification(
+        post_id: str,
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Manually send post notification to all subscribers (admin only)."""
+        from email_service import send_new_post_notification
+        
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
+        if not post:
+            raise HTTPException(status_code=404, detail="Post not found")
+        
+        if not post.get("is_published"):
+            raise HTTPException(status_code=400, detail="Post is not published")
+        
+        result = await send_new_post_notification(db, post)
+        return {
+            "message": f"Notification sent to {result['sent']} subscribers",
+            "details": result
+        }
 
     # ==================== POST REACTIONS ====================
     

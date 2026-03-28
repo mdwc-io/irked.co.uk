@@ -20,7 +20,8 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 │   └── ui/ (Shadcn components)
 ├── pages/
 │   ├── HomePage.jsx, PostPage.jsx, PollsPage.jsx
-│   ├── AdminPage.jsx (7 tabs), ProfilePage.jsx
+│   ├── AdminPage.jsx (8 tabs), ProfilePage.jsx
+│   ├── MemberDirectory.jsx (premium)
 │   └── PaymentPages.jsx
 └── services/api.js
 ```
@@ -28,12 +29,13 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 ### Backend (FastAPI + MongoDB)
 ```
 /app/backend/
-├── server.py (main app, RSS feed, posts)
+├── server.py (main app, RSS feed, posts, scheduled posts)
 ├── auth.py (Emergent Google OAuth)
 ├── models.py (Pydantic models + enums)
 ├── additional_endpoints.py (comments, newsletter, reactions)
-├── feature_endpoints.py (authors, polls, analytics, social, moderation)
+├── feature_endpoints.py (authors, polls, analytics, social, moderation, member directory)
 ├── analytics_service.py, polls_service.py, social_service.py
+├── moderation_service.py (AI content moderation with Gemini)
 ├── email_service.py (Resend notifications)
 └── payment_admin_endpoints.py
 ```
@@ -84,8 +86,27 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Bluesky integration
 - [x] Mastodon integration
 - [x] Threads (Meta) integration
+- [x] Admin UI for API credentials
 - [x] Graceful fallback if not configured
-- [x] Manual post trigger for admin
+
+**AI Content Moderation (NEW):**
+- [x] Gemini-based text evaluation
+- [x] Auto-flag for "Needs Review" queue
+- [x] Admin bypass for direct publishing
+- [x] Category-based flagging (hate speech, spam, etc.)
+
+**Scheduled Posts (NEW):**
+- [x] datetime-local picker in Create Post form
+- [x] Backend filtering for scheduled posts
+- [x] Auto-publish when scheduled time passes
+- [x] Scheduled posts list for admin/authors
+
+**Member Directory (NEW):**
+- [x] Premium members can view each other
+- [x] Opt-in visibility (default: opted-in)
+- [x] Admin sees ALL members regardless of opt-in
+- [x] Public bio and interests fields
+- [x] Social links display
 
 **UI/UX Enhancements:**
 - [x] Trending posts sidebar
@@ -95,10 +116,7 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Dynamic author persona (Site Settings)
 
 ### Future/Backlog 📦
-- [ ] Audio rants (text-to-speech)
-- [ ] AI content moderation
-- [ ] Member directory (premium)
-- [ ] Scheduled posts
+- [ ] Audio rants (text-to-speech via ElevenLabs or OpenAI TTS)
 
 ## Key API Endpoints
 
@@ -108,7 +126,9 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 **Posts:**
 - `GET /api/posts`, `GET /api/posts/search`, `GET /api/posts/trending`
 - `GET /api/posts/rant-of-the-week`, `GET /api/posts/{id}/related`
-- `POST /api/posts` (authors/admins), `GET /api/feed/rss`
+- `GET /api/posts/scheduled` (admin/author only)
+- `POST /api/posts` (authors/admins with optional scheduled_at)
+- `GET /api/feed/rss`
 
 **Authors:**
 - `POST /api/authors/apply`, `GET /api/authors/my-application`
@@ -128,6 +148,11 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 
 **Social Media:**
 - `GET /api/social/platforms`, `POST /api/social/post/{id}`, `GET /api/social/status/{id}`
+- `GET /api/settings/social-credentials`, `PUT /api/settings/social-credentials`
+
+**Member Directory:**
+- `GET /api/members/directory` (premium only, admin sees all)
+- `PUT /api/members/directory/settings`
 
 ## Environment Variables
 
@@ -136,10 +161,11 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 MONGO_URL=mongodb://...
 DB_NAME=irked
 SITE_URL=https://irked.co.uk
+EMERGENT_LLM_KEY=sk-emergent-xxx (for AI moderation)
 RESEND_API_KEY=re_xxx (optional)
 SENDER_EMAIL=hello@irked.co.uk
 
-# Social Media (all optional - graceful fallback)
+# Social Media (all optional - configurable via Admin UI)
 TWITTER_API_KEY, TWITTER_API_SECRET, TWITTER_ACCESS_TOKEN, TWITTER_ACCESS_SECRET
 LINKEDIN_ACCESS_TOKEN, LINKEDIN_ORG_ID
 FACEBOOK_PAGE_ID, FACEBOOK_ACCESS_TOKEN
@@ -149,4 +175,4 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 ```
 
 ## Test Reports
-- `/app/test_reports/iteration_5.json` - 92/92 tests passing (100%)
+- `/app/test_reports/iteration_6.json` - 19/19 tests passing (100%)

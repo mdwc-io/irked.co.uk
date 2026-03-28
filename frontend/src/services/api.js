@@ -28,6 +28,13 @@ export const postsApi = {
     return fetchWithAuth(`/api/posts?${params}`);
   },
   
+  search: async (query, skip = 0, limit = 20) => {
+    const params = new URLSearchParams({ q: query, skip, limit });
+    const response = await fetch(`${API_URL}/api/posts/search?${params}`);
+    if (!response.ok) throw new Error('Search failed');
+    return response.json();
+  },
+  
   getById: async (postId) => {
     return fetchWithAuth(`/api/posts/${postId}`);
   },

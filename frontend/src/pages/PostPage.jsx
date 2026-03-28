@@ -8,11 +8,18 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
 import { Textarea } from '../components/ui/textarea';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../components/ui/dropdown-menu';
 import { postsApi, commentsApi } from '../services/api';
+import { calculateReadingTime, shareUrls } from '../utils/helpers';
 import { 
   Calendar, MessageCircle, Heart, Bookmark, Share2, 
   ArrowLeft, ThumbsUp, Reply, MoreHorizontal, Trash2,
-  AlertCircle
+  AlertCircle, Clock, Twitter, Linkedin, Link2, Check
 } from 'lucide-react';
 
 const PostPage = () => {
@@ -29,6 +36,7 @@ const PostPage = () => {
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -86,9 +94,24 @@ const PostPage = () => {
         url: window.location.href,
       });
     } else {
-      navigator.clipboard.writeText(window.location.href);
-      alert('Link copied to clipboard!');
+      handleCopyLink();
     }
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
+  };
+
+  const handleShareTwitter = () => {
+    const url = shareUrls.twitter(window.location.href, `${post.title} - Check out this post on Irked!`);
+    window.open(url, '_blank', 'width=550,height=420');
+  };
+
+  const handleShareLinkedIn = () => {
+    const url = shareUrls.linkedin(window.location.href, post.title);
+    window.open(url, '_blank', 'width=550,height=420');
   };
 
   const handleSubmitComment = async (e) => {
@@ -233,9 +256,15 @@ const PostPage = () => {
               </Avatar>
               <div>
                 <p className="font-medium text-gray-900 font-sans">{post.author_name}</p>
-                <p className="text-sm text-gray-500 font-sans flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  {formatDate(post.created_at)}
+                <p className="text-sm text-gray-500 font-sans flex items-center gap-3">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-4 h-4" />
+                    {formatDate(post.created_at)}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    {calculateReadingTime(post.content)}
+                  </span>
                 </p>
               </div>
             </div>
@@ -279,12 +308,42 @@ const PostPage = () => {
                   variant="ghost" 
                   onClick={handleBookmark}
                   className={`font-sans ${bookmarked ? 'text-[#B8860B]' : 'text-gray-600'}`}
+                  data-testid="bookmark-button"
                 >
                   <Bookmark className={`w-5 h-5 ${bookmarked ? 'fill-current' : ''}`} />
                 </Button>
-                <Button variant="ghost" onClick={handleShare} className="font-sans text-gray-600">
-                  <Share2 className="w-5 h-5" />
-                </Button>
+                
+                {/* Share Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="font-sans text-gray-600" data-testid="share-button">
+                      <Share2 className="w-5 h-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem onClick={handleShareTwitter} className="cursor-pointer font-sans">
+                      <Twitter className="w-4 h-4 mr-2" />
+                      Share on Twitter
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleShareLinkedIn} className="cursor-pointer font-sans">
+                      <Linkedin className="w-4 h-4 mr-2" />
+                      Share on LinkedIn
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleCopyLink} className="cursor-pointer font-sans">
+                      {linkCopied ? (
+                        <>
+                          <Check className="w-4 h-4 mr-2 text-green-600" />
+                          <span className="text-green-600">Link copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-4 h-4 mr-2" />
+                          Copy link
+                        </>
+                      )}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
           </article>

@@ -105,6 +105,29 @@ async def logout(
 
 # ==================== POST ENDPOINTS ====================
 
+@api_router.get("/posts/search")
+async def search_posts(
+    q: str = Query(..., min_length=1),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, le=100)
+):
+    """Search posts by title, excerpt, or content."""
+    search_regex = {"$regex": q, "$options": "i"}
+    query = {
+        "is_published": True,
+        "$or": [
+            {"title": search_regex},
+            {"excerpt": search_regex},
+            {"content": search_regex}
+        ]
+    }
+    
+    posts_cursor = db.posts.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit)
+    posts = await posts_cursor.to_list(length=limit)
+    
+    return posts
+
+
 @api_router.get("/posts")
 async def get_posts(
     category: Optional[str] = None,

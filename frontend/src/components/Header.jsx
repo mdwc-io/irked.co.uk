@@ -10,14 +10,28 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard } from 'lucide-react';
+import SearchModal from './SearchModal';
+import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search } from 'lucide-react';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { user, login, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Keyboard shortcut for search (Cmd/Ctrl + K)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -80,6 +94,17 @@ const Header = () => {
 
           {/* Desktop Navigation - Right aligned */}
           <div className="hidden md:flex items-center gap-6 ml-auto">
+            {/* Search Button */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              className="flex items-center gap-2 px-3 py-1.5 text-gray-500 hover:text-gray-700 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
+              data-testid="search-button"
+            >
+              <Search className="w-4 h-4" />
+              <span className="text-sm font-sans">Search</span>
+              <kbd className="hidden lg:inline-flex text-xs px-1.5 py-0.5 bg-gray-100 rounded text-gray-500 ml-1">⌘K</kbd>
+            </button>
+
             <nav className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <button
@@ -148,10 +173,21 @@ const Header = () => {
           </button>
         </div>
 
+        {/* Search Modal */}
+        <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
           <div className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
             <nav className="flex flex-col gap-4">
+              {/* Mobile Search Button */}
+              <button
+                onClick={() => { setIsSearchOpen(true); setIsMobileMenuOpen(false); }}
+                className="text-left text-gray-700 font-medium transition-all duration-200 py-2 px-3 rounded-lg flex items-center gap-2 font-sans hover:bg-[#B8860B] hover:text-white"
+              >
+                <Search className="w-5 h-5" />
+                <span>Search</span>
+              </button>
               <button
                 onClick={() => scrollToSection('#')}
                 className="text-left text-gray-700 font-medium transition-all duration-200 py-2 px-3 rounded-lg flex items-center gap-2 font-sans hover:bg-[#B8860B] hover:text-white"

@@ -4,7 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { postsApi } from '../services/api';
-import { Calendar, MessageCircle, Heart, Bookmark, ChevronRight, AlertCircle } from 'lucide-react';
+import { calculateReadingTime } from '../utils/helpers';
+import { Calendar, MessageCircle, Heart, Bookmark, ChevronRight, AlertCircle, Clock } from 'lucide-react';
 
 const PostsSection = () => {
   const [posts, setPosts] = useState([]);
@@ -174,6 +175,10 @@ const PostsSection = () => {
                     <span className="flex items-center gap-1 font-sans">
                       <Calendar className="w-4 h-4" />
                       {formatDate(post.created_at)}
+                    </span>
+                    <span className="flex items-center gap-1 font-sans text-gray-400">
+                      <Clock className="w-4 h-4" />
+                      {calculateReadingTime(post.content || post.excerpt)}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">

@@ -10,6 +10,7 @@ import AdminPage from './pages/AdminPage';
 import PollsPage from './pages/PollsPage';
 import MemberDirectory from './pages/MemberDirectory';
 import RantPage from './pages/RantPage';
+import PricingPage from './pages/PricingPage';
 import { PaymentSuccess, PaymentCancel } from './pages/PaymentPages';
 import './App.css';
 
@@ -33,6 +34,7 @@ function AppRouter() {
       <Route path="/polls" element={<PollsPage />} />
       <Route path="/members" element={<MemberDirectory />} />
       <Route path="/rant" element={<RantPage />} />
+      <Route path="/pricing" element={<PricingPage />} />
       <Route path="/payment/success" element={<PaymentSuccess />} />
       <Route path="/payment/cancel" element={<PaymentCancel />} />
     </Routes>

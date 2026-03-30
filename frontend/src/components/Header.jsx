@@ -46,6 +46,7 @@ const Header = () => {
   const navLinks = [
     { label: 'Posts', href: '#posts' },
     { label: 'Polls', href: '/polls', isRoute: true },
+    { label: 'Pricing', href: '/pricing', isRoute: true },
     { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' }
   ];
@@ -102,19 +103,18 @@ const Header = () => {
           </button>
 
           {/* Desktop Navigation - Right aligned */}
-          <div className="hidden md:flex items-center gap-6 ml-auto">
-            {/* Search Button */}
+          <div className="hidden md:flex items-center gap-4 ml-auto">
+            {/* Search Icon Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-gray-500 hover:text-gray-700 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
+              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
               data-testid="search-button"
+              title="Search (⌘K)"
             >
-              <Search className="w-4 h-4" />
-              <span className="text-sm font-sans">Search</span>
-              <kbd className="hidden lg:inline-flex text-xs px-1.5 py-0.5 bg-gray-100 rounded text-gray-500 ml-1">⌘K</kbd>
+              <Search className="w-5 h-5" />
             </button>
 
-            <nav className="flex items-center gap-6">
+            <nav className="flex items-center gap-1">
               {navLinks.map((link) => (
                 <button
                   key={link.label}

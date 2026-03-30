@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useToast } from '../hooks/use-toast';
 import { contactApi } from '../services/api';
-import { Mail, MessageSquare, Clock } from 'lucide-react';
+import { Mail, Crown, Clock, ArrowRight } from 'lucide-react';
 
 const ContactSection = ({ contact }) => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -114,24 +116,28 @@ const ContactSection = ({ contact }) => {
 
           {/* Contact Info */}
           <div className="space-y-6">
-            <Card className="border-2">
+            {/* Join the Community Card */}
+            <Card className="border-2 bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200">
               <CardHeader>
-                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
-                  <Mail className="w-6 h-6 text-gray-700" />
+                <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
+                  <Crown className="w-6 h-6 text-amber-600" />
                 </div>
                 <CardTitle className="text-xl font-bold text-gray-900 font-sans">
-                  Have a rant to share?
+                  Join the community
                 </CardTitle>
                 <CardDescription className="text-base leading-relaxed font-serif">
-                  Got something that's been bugging you? Want to contribute a guest post? We'd love to hear your thoughts.
+                  Become a member to unlock premium content, connect with like-minded people, 
+                  and support independent writing.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Button
-                  variant="link"
-                  className="text-[#B8860B] font-semibold p-0 hover:text-[#8B6914] font-sans"
+                  onClick={() => navigate('/pricing')}
+                  className="bg-amber-500 hover:bg-amber-600 text-white font-sans group"
+                  data-testid="join-community-button"
                 >
-                  Pitch your rant →
+                  View membership options
+                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </CardContent>
             </Card>
@@ -139,22 +145,23 @@ const ContactSection = ({ contact }) => {
             <Card className="border-2">
               <CardHeader>
                 <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
-                  <MessageSquare className="w-6 h-6 text-gray-700" />
+                  <Mail className="w-6 h-6 text-gray-700" />
                 </div>
                 <CardTitle className="text-xl font-bold text-gray-900 font-sans">
-                  Just want to chat?
+                  Email us directly
                 </CardTitle>
                 <CardDescription className="text-base leading-relaxed font-serif">
-                  Agree with something we wrote? Disagree completely? Let's have a real conversation about it.
+                  Prefer email? Reach out to us at hello@irked.co.uk for partnerships, 
+                  press enquiries, or just to say hi.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button
-                  variant="link"
-                  className="text-[#B8860B] font-semibold p-0 hover:text-[#8B6914] font-sans"
+                <a 
+                  href="mailto:hello@irked.co.uk"
+                  className="text-[#B8860B] font-semibold hover:text-[#8B6914] font-sans inline-flex items-center"
                 >
-                  Start a discussion →
-                </Button>
+                  hello@irked.co.uk →
+                </a>
               </CardContent>
             </Card>
 

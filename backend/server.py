@@ -59,7 +59,7 @@ SUBSCRIPTION_PACKAGES = {
         "name": "Supporter Membership"
     },
     "premium": {
-        "amount": 8.00,
+        "amount": 7.00,
         "currency": "gbp",
         "tier": "premium",
         "name": "Premium Membership"

@@ -1335,7 +1335,7 @@ const AdminPage = () => {
                         </div>
                         <div className="p-4 bg-amber-50 rounded-lg border border-amber-200">
                           <h4 className="font-bold text-amber-900 font-sans">Premium</h4>
-                          <p className="text-2xl font-bold text-amber-700 mt-1">£8<span className="text-sm font-normal">/month</span></p>
+                          <p className="text-2xl font-bold text-amber-700 mt-1">£7<span className="text-sm font-normal">/month</span></p>
                           <p className="text-sm text-amber-600 mt-2 font-sans">All features + member directory</p>
                         </div>
                       </div>

@@ -6,26 +6,16 @@ import Footer from '../components/Footer';
 import ReadingProgress from '../components/ReadingProgress';
 import RelatedPosts from '../components/RelatedPosts';
 import QuickReactions from '../components/QuickReactions';
-import CommentThread from '../components/CommentThread';
 import AudioPlayer from '../components/AudioPlayer';
-import { Card, CardContent, CardHeader } from '../components/ui/card';
+import PostActions from '../components/PostActions';
+import CommentSection from '../components/CommentSection';
+import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
-import { Textarea } from '../components/ui/textarea';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../components/ui/dropdown-menu';
 import { postsApi, commentsApi, audioApi } from '../services/api';
 import { calculateReadingTime, shareUrls } from '../utils/helpers';
-import { 
-  Calendar, MessageCircle, Heart, Bookmark, Share2, 
-  ArrowLeft, ThumbsUp, Reply, MoreHorizontal, Trash2,
-  AlertCircle, Clock, Twitter, Linkedin, Link2, Check
-} from 'lucide-react';
+import { Calendar, ArrowLeft, AlertCircle, Clock } from 'lucide-react';
 
 const PostPage = () => {
   const { postId } = useParams();
@@ -312,128 +302,39 @@ const PostPage = () => {
             )}
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-between border-t border-b border-gray-200 py-4 mb-6">
-              <div className="flex items-center gap-4">
-                <Button 
-                  variant="ghost" 
-                  onClick={handleLike}
-                  className={`font-sans ${liked ? 'text-red-500' : 'text-gray-600'}`}
-                >
-                  <Heart className={`w-5 h-5 mr-2 ${liked ? 'fill-current' : ''}`} />
-                  {likeCount}
-                </Button>
-                <Button variant="ghost" className="font-sans text-gray-600">
-                  <MessageCircle className="w-5 h-5 mr-2" />
-                  {comments.length}
-                </Button>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button 
-                  variant="ghost" 
-                  onClick={handleBookmark}
-                  className={`font-sans ${bookmarked ? 'text-[#B8860B]' : 'text-gray-600'}`}
-                  data-testid="bookmark-button"
-                >
-                  <Bookmark className={`w-5 h-5 ${bookmarked ? 'fill-current' : ''}`} />
-                </Button>
-                
-                {/* Share Dropdown */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="font-sans text-gray-600" data-testid="share-button">
-                      <Share2 className="w-5 h-5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
-                    <DropdownMenuItem onClick={handleShareTwitter} className="cursor-pointer font-sans">
-                      <Twitter className="w-4 h-4 mr-2" />
-                      Share on Twitter
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleShareLinkedIn} className="cursor-pointer font-sans">
-                      <Linkedin className="w-4 h-4 mr-2" />
-                      Share on LinkedIn
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={handleCopyLink} className="cursor-pointer font-sans">
-                      {linkCopied ? (
-                        <>
-                          <Check className="w-4 h-4 mr-2 text-green-600" />
-                          <span className="text-green-600">Link copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Link2 className="w-4 h-4 mr-2" />
-                          Copy link
-                        </>
-                      )}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
+            <PostActions
+              liked={liked}
+              likeCount={likeCount}
+              commentCount={comments.length}
+              bookmarked={bookmarked}
+              linkCopied={linkCopied}
+              onLike={handleLike}
+              onBookmark={handleBookmark}
+              onShareTwitter={handleShareTwitter}
+              onShareLinkedIn={handleShareLinkedIn}
+              onCopyLink={handleCopyLink}
+            />
 
             {/* Quick Reactions */}
-            <div className="mb-8">
+            <div className="mb-8 mt-6">
               <p className="text-sm text-gray-500 mb-3 font-sans">How did this make you feel?</p>
               <QuickReactions postId={postId} />
             </div>
           </article>
 
           {/* Comments Section */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 mb-6 font-sans">
-              Comments ({comments.length})
-            </h2>
-
-            {/* Comment Form */}
-            <Card className="border-2 mb-8">
-              <CardContent className="pt-6">
-                {isAuthenticated ? (
-                  <form onSubmit={handleSubmitComment}>
-                    <div className="flex gap-4">
-                      <Avatar className="w-10 h-10 border border-gray-200">
-                        <AvatarImage src={user?.picture} alt={user?.name} />
-                        <AvatarFallback className="font-sans">{user?.name?.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <Textarea
-                          placeholder="Share your thoughts..."
-                          value={newComment}
-                          onChange={(e) => setNewComment(e.target.value)}
-                          className="mb-3 font-serif resize-none"
-                          rows={3}
-                        />
-                        <div className="flex justify-end">
-                          <Button 
-                            type="submit" 
-                            disabled={!newComment.trim() || submitting}
-                            className="bg-gray-600 hover:bg-gray-900 text-white font-sans"
-                          >
-                            {submitting ? 'Posting...' : 'Post comment'}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="text-center py-4">
-                    <p className="text-gray-600 mb-4 font-serif">Sign in to join the conversation</p>
-                    <Button onClick={login} className="bg-gray-600 hover:bg-gray-900 text-white font-sans">
-                      Sign in to comment
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Comments List - Threaded */}
-            <CommentThread 
-              comments={comments}
-              postId={postId}
-              onCommentAdded={(newComment) => setComments([...comments, newComment])}
-              onCommentDeleted={handleDeleteComment}
-              formatDate={formatDate}
-            />
-          </section>
+          <CommentSection
+            comments={comments}
+            user={user}
+            isAuthenticated={isAuthenticated}
+            newComment={newComment}
+            setNewComment={setNewComment}
+            submitting={submitting}
+            onSubmitComment={handleSubmitComment}
+            onLikeComment={handleLikeComment}
+            onDeleteComment={handleDeleteComment}
+            onLogin={login}
+          />
 
           {/* Related Posts */}
           <RelatedPosts postId={postId} currentCategory={post.category} />

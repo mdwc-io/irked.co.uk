@@ -204,7 +204,7 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Removed hardcoded credentials from 6 test files - moved to environment variables
 - [x] Fixed React hook dependencies in EmailTemplatesTab (useCallback pattern)
 - [x] Fixed empty catch blocks in LoginModal.jsx
-- [x] Fixed array index as key in 5 components (ProfilePage, PostPage, MemberDirectory, CategoriesSection, AnalyticsDashboard)
+- [x] Fixed array index as key in 7 components (ProfilePage, PostPage, MemberDirectory, CategoriesSection, AnalyticsDashboard, PricingPage, AuthorSection)
 - [x] Extracted inline options object in EmailTemplatesTab.jsx to useMemo
 - [x] Removed unused variable in social_service.py
 - [x] **Full hook dependencies refactor (30 March 2025):**
@@ -221,6 +221,10 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
   - Fixed `== True/False` comparisons to use `is True/False` in test files
   - Removed unused variables in test files
   - Extracted magic numbers to named constants in RantPage.jsx
+- [x] **Component refactoring (30 March 2025):**
+  - PostPage.jsx: 448 → 348 lines (-22%), extracted PostActions.jsx and CommentSection.jsx
+  - MemberDirectory.jsx: 379 → 293 lines (-23%), extracted MemberCard.jsx
+  - All lint checks pass (JavaScript & Python)
 
 ### Future/Backlog 📦
 - All core features implemented! 🎉

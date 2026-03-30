@@ -111,8 +111,11 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
         onClose();
       }
     } catch (err) {
-      // Error: Auth error: - handled silently
-      setError(err.message || 'Something went wrong');
+      // Safely extract error message as string
+      const errorMessage = typeof err === 'string' 
+        ? err 
+        : (err?.message || 'Something went wrong');
+      setError(String(errorMessage));
     } finally {
       setLoading(false);
     }

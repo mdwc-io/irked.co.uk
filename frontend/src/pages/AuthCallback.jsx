@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
+  const { checkAuth } = useAuth();
   const hasProcessed = useRef(false);
 
   useEffect(() => {
@@ -34,13 +36,11 @@ const AuthCallback = () => {
           throw new Error('Session exchange failed');
         }
 
-        const data = await response.json();
+        // Wait for session to be set, then refresh auth state
+        await checkAuth();
         
-        // Redirect to dashboard with user data
-        navigate('/dashboard', { 
-          replace: true, 
-          state: { user: data.user } 
-        });
+        // Navigate to dashboard
+        navigate('/dashboard', { replace: true });
       } catch (error) {
         console.error('Auth callback error:', error);
         navigate('/', { replace: true });
@@ -48,7 +48,7 @@ const AuthCallback = () => {
     };
 
     processAuth();
-  }, [navigate]);
+  }, [navigate, checkAuth]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">

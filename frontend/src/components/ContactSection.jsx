@@ -6,7 +6,7 @@ import { Textarea } from './ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useToast } from '../hooks/use-toast';
 import { contactApi } from '../services/api';
-import { Mail, Crown, Clock, ArrowRight } from 'lucide-react';
+import { Crown, Clock, ArrowRight } from 'lucide-react';
 
 const ContactSection = ({ contact }) => {
   const navigate = useNavigate();
@@ -139,29 +139,6 @@ const ContactSection = ({ contact }) => {
                   View membership options
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="border-2">
-              <CardHeader>
-                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
-                  <Mail className="w-6 h-6 text-gray-700" />
-                </div>
-                <CardTitle className="text-xl font-bold text-gray-900 font-sans">
-                  Email us directly
-                </CardTitle>
-                <CardDescription className="text-base leading-relaxed font-serif">
-                  Prefer email? Reach out to us at hello@irked.co.uk for partnerships, 
-                  press enquiries, or just to say hi.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <a 
-                  href="mailto:hello@irked.co.uk"
-                  className="text-[#B8860B] font-semibold hover:text-[#8B6914] font-sans inline-flex items-center"
-                >
-                  hello@irked.co.uk →
-                </a>
               </CardContent>
             </Card>
 

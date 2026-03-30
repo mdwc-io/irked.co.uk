@@ -117,6 +117,12 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Delete users (with comment anonymization)
 - [x] Password reset for JWT users (not Google OAuth)
 - [x] Auth provider badge (Google/Email)
+- [x] Email notifications for admin actions (password reset, suspend, unsuspend, role change, delete)
+
+**Code Refactoring (NEW - 30 March 2025):**
+- [x] AdminPage.jsx reduced from 1688 to 927 lines (45% reduction)
+- [x] Created modular admin components: MembersTab, SiteSettingsTab, PaymentsTab
+- [x] Component files in /app/frontend/src/components/admin/
 
 **Profile Improvements (NEW - 30 March 2025):**
 - [x] Dynamic auth method text (Google vs Email/Password)
@@ -138,6 +144,7 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Compact search icon in navbar
 - [x] Dashboard Quick actions (Write a rant, View saved, Account settings)
 - [x] Footer navigation cleanup (no P-word overload)
+- [x] Navbar/Footer consistency: All one-word items (Articles, Polls, Pricing, About, Contact)
 
 **Audio Rants (TTS) - NEW:**
 - [x] Text-to-speech using OpenAI TTS (via Emergent Key)

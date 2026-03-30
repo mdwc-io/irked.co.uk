@@ -33,8 +33,8 @@ const Footer = () => {
       title: 'Navigate',
       links: [
         { label: 'Articles', href: '#posts' },
-        { label: 'Community polls', href: '/polls' },
-        { label: 'Membership', href: '/pricing' },
+        { label: 'Polls', href: '/polls' },
+        { label: 'Pricing', href: '/pricing' },
         { label: 'About', href: '#about' },
         { label: 'Contact', href: '#contact' }
       ]
@@ -52,7 +52,7 @@ const Footer = () => {
       title: 'Legal',
       links: [
         { label: 'Privacy', href: '/privacy' },
-        { label: 'Terms of service', href: '/terms' },
+        { label: 'Terms', href: '/terms' },
         { label: 'Cookies', href: '/cookies' }
       ]
     }

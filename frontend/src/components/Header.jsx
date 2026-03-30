@@ -44,7 +44,7 @@ const Header = () => {
   }, []);
 
   const navLinks = [
-    { label: 'Posts', href: '#posts' },
+    { label: 'Articles', href: '#posts' },
     { label: 'Polls', href: '/polls', isRoute: true },
     { label: 'Pricing', href: '/pricing', isRoute: true },
     { label: 'About', href: '#about' },

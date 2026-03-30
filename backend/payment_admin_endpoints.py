@@ -7,6 +7,7 @@ import uuid
 from typing import Optional
 from models import *
 from auth import get_current_user, require_admin
+from email_service import send_admin_action_notification
 from emergentintegrations.payments.stripe.checkout import (
     StripeCheckout,
     CheckoutSessionRequest
@@ -291,10 +292,28 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         if role not in ["user", "author", "admin"]:
             raise HTTPException(status_code=400, detail="Invalid role")
         
+        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        old_role = target_user.get("role", "user")
+        
         await db.users.update_one(
             {"user_id": user_id},
             {"$set": {"role": role, "updated_at": datetime.now(timezone.utc)}}
         )
+        
+        # Send email notification if role changed
+        if old_role != role:
+            try:
+                await send_admin_action_notification(
+                    target_user.get("email"),
+                    target_user.get("name", "User"),
+                    "role_changed",
+                    {"new_role": role, "old_role": old_role}
+                )
+            except Exception as e:
+                logger.error(f"Failed to send role change notification: {e}")
         
         return {"message": f"User role updated to {role}"}
     
@@ -329,6 +348,17 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         if is_suspended:
             await db.user_sessions.delete_many({"user_id": user_id})
         
+        # Send email notification
+        try:
+            action_type = "account_suspended" if is_suspended else "account_unsuspended"
+            await send_admin_action_notification(
+                target_user.get("email"),
+                target_user.get("name", "User"),
+                action_type
+            )
+        except Exception as e:
+            logger.error(f"Failed to send suspension notification: {e}")
+        
         return {"message": f"User {'suspended' if is_suspended else 'unsuspended'}", "is_suspended": is_suspended}
     
     
@@ -353,6 +383,16 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         # Prevent deleting other admins
         if target_user.get("role") == "admin":
             raise HTTPException(status_code=400, detail="Cannot delete other administrators")
+        
+        # Send email notification before deletion
+        try:
+            await send_admin_action_notification(
+                target_user.get("email"),
+                target_user.get("name", "User"),
+                "account_deleted"
+            )
+        except Exception as e:
+            logger.error(f"Failed to send deletion notification: {e}")
         
         # Delete user and related data
         await db.users.delete_one({"user_id": user_id})
@@ -405,6 +445,16 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         
         # Invalidate existing sessions to force re-login
         await db.user_sessions.delete_many({"user_id": user_id})
+        
+        # Send email notification
+        try:
+            await send_admin_action_notification(
+                target_user.get("email"),
+                target_user.get("name", "User"),
+                "password_reset"
+            )
+        except Exception as e:
+            logger.error(f"Failed to send password reset notification: {e}")
         
         return {"message": "Password reset successfully"}
     

@@ -30,13 +30,19 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 ```
 /app/backend/
 ├── server.py (main app, RSS feed, posts, scheduled posts)
-├── auth.py (Emergent Google OAuth)
+├── routes/
+│   ├── auth_routes.py (authentication endpoints)
+│   ├── posts_routes.py (post CRUD and reactions)
+│   ├── settings_routes.py (site settings)
+│   ├── deployment_routes.py (deployment checks)
+│   └── email_templates_routes.py (email template management)
+├── auth.py (Emergent Google OAuth + JWT)
 ├── models.py (Pydantic models + enums)
 ├── additional_endpoints.py (comments, newsletter, reactions)
 ├── feature_endpoints.py (authors, polls, analytics, social, moderation, member directory)
 ├── analytics_service.py, polls_service.py, social_service.py
 ├── moderation_service.py (AI content moderation with Gemini)
-├── email_service.py (Resend notifications)
+├── email_service.py (Resend notifications + admin action emails)
 └── payment_admin_endpoints.py
 ```
 
@@ -120,9 +126,20 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Email notifications for admin actions (password reset, suspend, unsuspend, role change, delete)
 
 **Code Refactoring (NEW - 30 March 2025):**
-- [x] AdminPage.jsx reduced from 1688 to 927 lines (45% reduction)
-- [x] Created modular admin components: MembersTab, SiteSettingsTab, PaymentsTab
+- [x] AdminPage.jsx reduced from 1688 to 939 lines (45% reduction)
+- [x] Created modular admin components: MembersTab, SiteSettingsTab, PaymentsTab, EmailTemplatesTab, DeploymentTab
 - [x] Component files in /app/frontend/src/components/admin/
+- [x] Backend routes refactored into /app/backend/routes/ module
+- [x] Created auth_routes.py, posts_routes.py, settings_routes.py, deployment_routes.py, email_templates_routes.py
+
+**Deployment & Email Templates (NEW - 30 March 2025):**
+- [x] Deployment readiness checker (database, Stripe, email, OAuth, environment)
+- [x] Production preparation endpoint for switching Stripe keys
+- [x] Email templates management with 8 templates:
+  - new_post, password_reset, account_suspended, account_unsuspended
+  - role_changed, account_deleted, welcome, newsletter_welcome
+- [x] Template customization: subject, header_color, button_color, footer_text
+- [x] Template preview and test email sending
 
 **Profile Improvements (NEW - 30 March 2025):**
 - [x] Dynamic auth method text (Google vs Email/Password)
@@ -216,6 +233,7 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 ```
 
 ## Test Reports
+- `/app/test_reports/iteration_14.json` - 100% pass - Deployment checker, Email templates management
 - `/app/test_reports/iteration_13.json` - 13/13 tests passing (100%) - Admin member management, Profile improvements, Quick actions, Footer links
 - `/app/test_reports/iteration_8.json` - 15/15 tests passing (100%) - Audio Rants TTS
 - `/app/test_reports/iteration_7.json` - 15/15 tests passing (100%) - Favicon + Stripe settings

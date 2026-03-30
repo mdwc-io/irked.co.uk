@@ -21,9 +21,8 @@ import {
 } from '../components/ui/select';
 import { 
   postsApi, adminApi, authorApi,
-  moderationApi, scheduledApi
+  moderationApi, scheduledApi, staticData
 } from '../services/api';
-import { staticData } from '../services/api';
 import { 
   Plus, FileText, Users, BarChart3, MessageCircle, 
   Eye, EyeOff, Trash2, AlertCircle, ShieldCheck, Settings,

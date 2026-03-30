@@ -17,7 +17,17 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 │   ├── ReadingProgress.jsx, QuickReactions.jsx
 │   ├── CommentThread.jsx (nested replies)
 │   ├── PollCard.jsx, AnalyticsDashboard.jsx
+│   ├── admin/ (Extracted admin components)
+│   │   ├── SocialMediaTab.jsx (social credentials)
+│   │   ├── EmailTemplatesTab.jsx (reduced - uses sub-components)
+│   │   └── email/ (Email template sub-components)
+│   │       ├── TemplateList.jsx, SimpleEditor.jsx, HtmlEditor.jsx
+│   │       ├── VisualBuilderTab.jsx, TemplateActions.jsx
+│   │       ├── EmailPreview.jsx, DragDropBuilder.jsx
+│   │       └── index.js (barrel export)
 │   └── ui/ (Shadcn components)
+├── hooks/
+│   └── usePostActions.js (post & comment actions with error handling)
 ├── pages/
 │   ├── HomePage.jsx, PostPage.jsx, PollsPage.jsx
 │   ├── AdminPage.jsx (8 tabs), ProfilePage.jsx
@@ -44,6 +54,11 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 │   ├── moderation_routes.py (content review queue)
 │   ├── directory_routes.py (member directory)
 │   └── audio_routes.py (TTS audio)
+├── helpers/ (MODULAR - Reusable business logic)
+│   ├── __init__.py (exports all helpers)
+│   ├── payment_helpers.py (checkout, transactions)
+│   ├── admin_helpers.py (user management, validation)
+│   └── comment_helpers.py (comments, reactions, newsletter)
 ├── auth.py (Emergent Google OAuth + JWT)
 ├── models.py (Pydantic models + enums)
 ├── additional_endpoints.py (comments, newsletter, reactions)
@@ -225,6 +240,17 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
   - PostPage.jsx: 448 → 348 lines (-22%), extracted PostActions.jsx and CommentSection.jsx
   - MemberDirectory.jsx: 379 → 293 lines (-23%), extracted MemberCard.jsx
   - All lint checks pass (JavaScript & Python)
+- [x] **Major code quality refactoring (30 March 2025):**
+  - AdminPage.jsx: 948 → 701 lines (-26%), extracted SocialMediaTab.jsx (full social credentials management)
+  - EmailTemplatesTab.jsx: 647 → 248 lines (-62%), split into 7 sub-components in /app/frontend/src/components/admin/email/:
+    - TemplateList.jsx, SimpleEditor.jsx, HtmlEditor.jsx, VisualBuilderTab.jsx, TemplateActions.jsx, EmailPreview.jsx, DragDropBuilder.jsx
+  - usePostActions.js: Refactored with proper error handling via toast notifications
+  - payment_admin_endpoints.py: 489 → 289 lines (-41%), logic moved to /app/backend/helpers/payment_helpers.py and admin_helpers.py
+  - additional_endpoints.py: 414 → 266 lines (-36%), logic moved to /app/backend/helpers/comment_helpers.py
+  - Created new /app/backend/helpers/ package with modular helper functions
+  - All empty catch blocks replaced with toast notifications for user-visible errors
+  - All React hook dependencies properly specified in useCallback/useEffect
+  - 100% pass on iteration_17.json tests (20/20 backend, 100% frontend)
 
 ### Future/Backlog 📦
 - All core features implemented! 🎉
@@ -289,6 +315,8 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 ```
 
 ## Test Reports
+- `/app/test_reports/iteration_17.json` - 100% pass - Code quality refactoring: Component splits, helper modules, error handling
+- `/app/test_reports/iteration_16.json` - 100% pass - Route migration validation
 - `/app/test_reports/iteration_15.json` - 100% pass - Modular routes verification, Email HTML editor
 - `/app/test_reports/iteration_14.json` - 100% pass - Deployment checker, Email templates management
 - `/app/test_reports/iteration_13.json` - 13/13 tests passing (100%) - Admin member management, Profile improvements, Quick actions, Footer links

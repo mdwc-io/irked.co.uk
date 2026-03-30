@@ -29,20 +29,28 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 ### Backend (FastAPI + MongoDB)
 ```
 /app/backend/
-├── server.py (main app, RSS feed, posts, scheduled posts)
-├── routes/
-│   ├── auth_routes.py (authentication endpoints)
-│   ├── posts_routes.py (post CRUD and reactions)
-│   ├── settings_routes.py (site settings)
+├── server.py (main app, RSS feed, posts, scheduled posts, inline settings)
+├── routes/ (MODULAR - All active and registered)
+│   ├── __init__.py (exports all router factories)
+│   ├── auth_routes.py (authentication)
+│   ├── posts_routes.py (post CRUD)
+│   ├── settings_routes.py (site settings defaults)
 │   ├── deployment_routes.py (deployment checks)
-│   └── email_templates_routes.py (email template management)
+│   ├── email_templates_routes.py (email template management)
+│   ├── authors_routes.py (author applications)
+│   ├── polls_routes.py (community polls)
+│   ├── analytics_routes.py (view/share tracking)
+│   ├── social_routes.py (social media platforms)
+│   ├── moderation_routes.py (content review queue)
+│   ├── directory_routes.py (member directory)
+│   └── audio_routes.py (TTS audio)
 ├── auth.py (Emergent Google OAuth + JWT)
 ├── models.py (Pydantic models + enums)
 ├── additional_endpoints.py (comments, newsletter, reactions)
-├── feature_endpoints.py (authors, polls, analytics, social, moderation, member directory)
 ├── analytics_service.py, polls_service.py, social_service.py
 ├── moderation_service.py (AI content moderation with Gemini)
 ├── email_service.py (Resend notifications + admin action emails)
+├── tts_service.py (OpenAI TTS via Emergent)
 └── payment_admin_endpoints.py
 ```
 
@@ -129,17 +137,26 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] AdminPage.jsx reduced from 1688 to 939 lines (45% reduction)
 - [x] Created modular admin components: MembersTab, SiteSettingsTab, PaymentsTab, EmailTemplatesTab, DeploymentTab
 - [x] Component files in /app/frontend/src/components/admin/
-- [x] Backend routes refactored into /app/backend/routes/ module (12 files, 2023 lines total):
+- [x] **Backend route migration COMPLETED** - All routes migrated from monolithic feature_endpoints.py to /app/backend/routes/:
   - auth_routes.py, posts_routes.py, settings_routes.py
-  - deployment_routes.py, email_templates_routes.py (ACTIVE)
+  - deployment_routes.py, email_templates_routes.py
   - authors_routes.py, polls_routes.py, analytics_routes.py
   - social_routes.py, moderation_routes.py, directory_routes.py, audio_routes.py
-  - Note: deployment_routes and email_templates_routes are registered. Others serve as modular reference implementations (feature_endpoints.py still handles those endpoints)
+  - All 12 modular route files registered in server.py
+  - feature_endpoints.py DELETED (no longer needed)
 
-**Email Template HTML Editor (NEW - 30 March 2025):**
-- [x] Dual editor modes: Simple editor (colour pickers, text inputs) and HTML editor
-- [x] Custom HTML textarea with placeholder template
-- [x] Variable support: {site_name}, {user_name}, {header_color}, {button_color}, etc.
+**Email Template Editors (NEW - 30 March 2025):**
+- [x] **Three editor modes:** Simple editor, Visual builder, HTML editor
+- [x] Simple editor: colour pickers, button text, footer text inputs
+- [x] HTML editor: Custom HTML textarea with variable support
+- [x] **Drag-and-drop Visual Builder (NEW):**
+  - [x] Powered by Unlayer react-email-editor
+  - [x] Full-screen modal interface
+  - [x] Drag-and-drop components: Columns, Button, Divider, Heading, Paragraph, Image, Social, Menu, HTML
+  - [x] Content/Blocks/Body configuration tabs
+  - [x] Export design button saves to backend
+  - [x] Merge tags for variables: {site_name}, {user_name}, {site_url}, {button_text}
+- [x] Variable support across all editors: {site_name}, {user_name}, {header_color}, {button_color}, etc.
 - [x] "Custom HTML active" badge when custom template is set
 - [x] "Clear custom HTML" button to revert to simple editor
 - [x] Live preview with iframe for both simple and custom templates
@@ -184,7 +201,8 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] No download option (GDPR compliant)
 
 ### Future/Backlog 📦
-- All features implemented! 🎉
+- All core features implemented! 🎉
+- **Pre-deployment final configuration:** Switch Stripe from test to LIVE mode, configure production domains in Google OAuth
 
 ## Key API Endpoints
 

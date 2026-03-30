@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import SearchModal from './SearchModal';
-import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search, Crown } from 'lucide-react';
+import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search, Crown, PenLine } from 'lucide-react';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -125,20 +125,31 @@ const Header = () => {
             </nav>
             
             {isAuthenticated ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-gray-100 transition-colors" data-testid="user-menu-trigger">
-                    <Avatar className="w-8 h-8 border border-gray-200">
-                      <AvatarImage src={user?.picture} alt={user?.name} />
-                      <AvatarFallback className="text-sm font-sans">
-                        {user?.name?.charAt(0) || 'U'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="text-sm font-medium text-gray-700 font-sans hidden lg:block">
-                      {user?.name?.split(' ')[0]}
-                    </span>
-                  </button>
-                </DropdownMenuTrigger>
+              <div className="flex items-center gap-3">
+                {/* Quick Rant Button */}
+                <Button
+                  onClick={() => navigate('/rant')}
+                  className="bg-gray-600 hover:bg-gray-900 text-white font-sans"
+                  data-testid="quick-rant-button"
+                >
+                  <PenLine className="w-4 h-4 mr-2" />
+                  Rant
+                </Button>
+                
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-gray-100 transition-colors" data-testid="user-menu-trigger">
+                      <Avatar className="w-8 h-8 border border-gray-200">
+                        <AvatarImage src={user?.picture} alt={user?.name} />
+                        <AvatarFallback className="text-sm font-sans">
+                          {user?.name?.charAt(0) || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-sm font-medium text-gray-700 font-sans hidden lg:block">
+                        {user?.name?.split(' ')[0]}
+                      </span>
+                    </button>
+                  </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer font-sans">
                     <LayoutDashboard className="w-4 h-4 mr-2" />
@@ -160,7 +171,8 @@ const Header = () => {
                     Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
-              </DropdownMenu>
+                </DropdownMenu>
+              </div>
             ) : (
               <Button
                 onClick={login}

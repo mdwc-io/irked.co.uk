@@ -114,9 +114,18 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Related posts section
 - [x] Reading progress bar
 - [x] Dynamic author persona (Site Settings)
+- [x] Custom favicon (MessageSquare icon)
+
+**Audio Rants (TTS) - NEW:**
+- [x] Text-to-speech using OpenAI TTS (via Emergent Key)
+- [x] 6 voice options (Nova, Alloy, Echo, Fable, Onyx, Shimmer)
+- [x] Playback speed control (0.75x to 2x)
+- [x] Volume control with mute toggle
+- [x] Audio caching for performance
+- [x] No download option (GDPR compliant)
 
 ### Future/Backlog 📦
-- [ ] Audio rants (text-to-speech via ElevenLabs or OpenAI TTS)
+- All features implemented! 🎉
 
 ## Key API Endpoints
 
@@ -128,6 +137,8 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - `GET /api/posts/rant-of-the-week`, `GET /api/posts/{id}/related`
 - `GET /api/posts/scheduled` (admin/author only)
 - `POST /api/posts` (authors/admins with optional scheduled_at)
+- `GET /api/posts/{id}/audio/info` (audio availability)
+- `GET /api/posts/{id}/audio` (audio stream MP3)
 - `GET /api/feed/rss`
 
 **Authors:**
@@ -175,5 +186,6 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 ```
 
 ## Test Reports
+- `/app/test_reports/iteration_8.json` - 15/15 tests passing (100%) - Audio Rants TTS
 - `/app/test_reports/iteration_7.json` - 15/15 tests passing (100%) - Favicon + Stripe settings
 - `/app/test_reports/iteration_6.json` - 19/19 tests passing (100%) - AI moderation, scheduled posts, member directory

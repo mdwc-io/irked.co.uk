@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
@@ -9,7 +9,6 @@ import { Input } from '../components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
 import { Label } from '../components/ui/label';
-import { useToast } from '../hooks/use-toast';
 import { postsApi, usersApi, paymentsApi } from '../services/api';
 import { 
   User, Mail, Crown, Calendar, FileText, Heart, Bookmark, 
@@ -20,7 +19,6 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, loading: authLoading, isAuthenticated } = useAuth();
-  const { toast } = useToast();
   const [savedPosts, setSavedPosts] = useState([]);
   const [paymentHistory, setPaymentHistory] = useState([]);
   
@@ -34,23 +32,6 @@ const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState(getInitialTab());
   const [loadingData, setLoadingData] = useState(false);
 
-  const fetchUserData = useCallback(async () => {
-    if (!user) return;
-    setLoadingData(true);
-    try {
-      const [bookmarks, payments] = await Promise.all([
-        postsApi.getBookmarks().catch(() => []),
-        paymentsApi.getHistory().catch(() => [])
-      ]);
-      setSavedPosts(bookmarks);
-      setPaymentHistory(payments);
-    } catch {
-      toast({ title: 'Failed to load profile data', variant: 'destructive' });
-    } finally {
-      setLoadingData(false);
-    }
-  }, [user, toast]);
-
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       navigate('/', { replace: true });
@@ -58,8 +39,24 @@ const ProfilePage = () => {
   }, [authLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
-    fetchUserData();
-  }, [fetchUserData]);
+    const fetchData = async () => {
+      if (!user) return;
+      setLoadingData(true);
+      try {
+        const [bookmarks, payments] = await Promise.all([
+          postsApi.getBookmarks().catch(() => []),
+          paymentsApi.getHistory().catch(() => [])
+        ]);
+        setSavedPosts(bookmarks);
+        setPaymentHistory(payments);
+      } catch (err) {
+        console.error('Failed to fetch data:', err);
+      } finally {
+        setLoadingData(false);
+      }
+    };
+    fetchData();
+  }, [user]);
 
   if (authLoading || !user) {
     return (
@@ -115,7 +112,7 @@ const ProfilePage = () => {
         window.location.href = result.checkout_url;
       }
     } catch (err) {
-      toast({ title: 'Unable to start upgrade. Please try again.', variant: 'destructive' });
+      console.error('Failed to create subscription:', err);
     }
   };
 

@@ -1,7 +1,3 @@
-import React from 'react';
-import { Badge } from './ui/badge';
-import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
-import { Calendar, Clock } from 'lucide-react';
 
 /**
  * Displays post category badge with appropriate colors

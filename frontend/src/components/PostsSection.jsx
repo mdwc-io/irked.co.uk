@@ -65,7 +65,7 @@ const PostsSection = ({ hideSectionWrapper = false }) => {
           setError(null);
         }
       } catch (err) {
-        // Error handled silently
+        console.error('Failed to fetch posts:', err);
         setError('Unable to load posts. Please try again later.');
       } finally {
         setLoading(false);

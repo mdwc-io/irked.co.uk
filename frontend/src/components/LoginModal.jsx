@@ -79,11 +79,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
 
         // Auto-login after registration
         if (onSuccess) {
-          try {
-            await onSuccess();
-          } catch {
-            // Callback error - still consider registration successful
-          }
+          await onSuccess();
         }
         onClose();
       } else {
@@ -108,30 +104,15 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
           throw new Error(errorMsg);
         }
 
-        // Get the session token from response and store in localStorage as backup
-        const data = await response.json();
-        if (data.session_token) {
-          localStorage.setItem('session_token', data.session_token);
-          // Small delay to ensure localStorage is committed
-          await new Promise(resolve => setTimeout(resolve, 100));
-        }
-
         // Success - refresh auth state
         if (onSuccess) {
-          try {
-            await onSuccess();
-          } catch {
-            // Callback error - still consider login successful
-          }
+          await onSuccess();
         }
         onClose();
       }
     } catch (err) {
-      // Extract only the message string to avoid non-cloneable objects
-      const errorMessage = typeof err === 'string' 
-        ? err 
-        : (err?.message || 'Something went wrong');
-      setError(errorMessage);
+      console.error('Auth error:', err);
+      setError(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }

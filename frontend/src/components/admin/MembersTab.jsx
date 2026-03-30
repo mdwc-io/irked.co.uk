@@ -31,7 +31,7 @@ const MembersTab = ({ user }) => {
         const data = await adminApi.getUsers();
         setMembers(data);
       } catch (err) {
-        // Error handled silently
+        console.error('Failed to fetch members:', err);
       } finally {
         setMembersLoading(false);
       }

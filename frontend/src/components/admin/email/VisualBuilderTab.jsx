@@ -1,6 +1,3 @@
-import React from 'react';
-import { Button } from '../../ui/button';
-import { Blocks, CheckCircle } from 'lucide-react';
 
 const VisualBuilderTab = ({ editingTemplate, onOpenBuilder }) => {
   return (

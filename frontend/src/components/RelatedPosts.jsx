@@ -18,7 +18,7 @@ const RelatedPosts = ({ postId, currentCategory }) => {
         const data = await discoverApi.getRelated(postId, 3);
         setPosts(data);
       } catch (err) {
-        // Error handled silently
+        console.error('Failed to fetch related posts:', err);
       } finally {
         setLoading(false);
       }

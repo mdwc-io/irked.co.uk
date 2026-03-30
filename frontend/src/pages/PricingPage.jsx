@@ -33,7 +33,7 @@ const PricingPage = () => {
       const { checkout_url } = await paymentsApi.createSubscription(tier);
       window.location.href = checkout_url;
     } catch (err) {
-      // Error handled silently
+      console.error('Failed to create checkout:', err);
       alert('Failed to start checkout. Please try again.');
     } finally {
       setLoadingTier(null);
@@ -187,8 +187,8 @@ const PricingPage = () => {
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-3 mb-6">
-                    {tier.features.map((feature) => (
-                      <li key={feature.text} className="flex items-center gap-3">
+                    {tier.features.map((feature, idx) => (
+                      <li key={idx} className="flex items-center gap-3">
                         {feature.included ? (
                           <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
                         ) : (

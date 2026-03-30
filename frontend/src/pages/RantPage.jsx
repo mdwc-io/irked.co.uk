@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
@@ -21,11 +21,6 @@ import {
   Send, Loader2, Sparkles, AlertCircle, CheckCircle, 
   FileText, Clock, Eye, EyeOff
 } from 'lucide-react';
-
-// Constants
-const REDIRECT_DELAY_SHORT = 1500;
-const REDIRECT_DELAY_LONG = 2000;
-const MIN_CONTENT_LENGTH = 50;
 
 const RantPage = () => {
   const navigate = useNavigate();
@@ -57,7 +52,7 @@ const RantPage = () => {
     setWordCount(content.trim() ? content.trim().split(/\s+/).length : 0);
   }, [content]);
 
-  const handleSubmit = useCallback(async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
@@ -72,7 +67,7 @@ const RantPage = () => {
       return;
     }
 
-    if (content.trim().length < MIN_CONTENT_LENGTH) {
+    if (content.trim().length < 50) {
       setError('Come on, rant a bit more! (minimum 50 characters)');
       return;
     }
@@ -99,17 +94,17 @@ const RantPage = () => {
       
       if (user?.role === 'admin') {
         setSuccess('Rant published! Redirecting...');
-        setTimeout(() => navigate(`/post/${created.post_id}`), REDIRECT_DELAY_SHORT);
+        setTimeout(() => navigate(`/post/${created.post_id}`), 1500);
       } else if (user?.role === 'author') {
         if (saveAsDraft) {
           setSuccess('Saved as draft! You can find it in your dashboard.');
         } else {
           setSuccess('Rant submitted for review! We\'ll notify you when it\'s live.');
         }
-        setTimeout(() => navigate('/dashboard'), REDIRECT_DELAY_LONG);
+        setTimeout(() => navigate('/dashboard'), 2000);
       } else {
         setSuccess('Rant submitted! Once approved, it\'ll be live for everyone to see.');
-        setTimeout(() => navigate('/'), REDIRECT_DELAY_LONG);
+        setTimeout(() => navigate('/'), 2000);
       }
     } catch (err) {
       const errorMessage = err.message || 'Failed to submit rant. Try again?';
@@ -122,7 +117,7 @@ const RantPage = () => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [title, content, category, tags, saveAsDraft, user?.role, navigate]);
+  };
 
   // Show login prompt if not authenticated
   if (!authLoading && !isAuthenticated) {

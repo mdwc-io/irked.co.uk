@@ -1,7 +1,3 @@
-import React from 'react';
-import { Input } from '../../ui/input';
-import { Label } from '../../ui/label';
-import { Palette } from 'lucide-react';
 
 const SimpleEditor = ({ template, editingTemplate, onFieldUpdate }) => {
   if (!editingTemplate) return null;

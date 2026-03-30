@@ -1,25 +1,19 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import EmailEditor from 'react-email-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
+import { Textarea } from '../ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
-import { useToast } from '../../hooks/use-toast';
 import { emailTemplatesApi } from '../../services/api';
-import { Mail, AlertCircle, CheckCircle, Loader2, Palette, Code, Blocks } from 'lucide-react';
-
-// Import extracted sub-components
-import {
-  TemplateList,
-  SimpleEditor,
-  HtmlEditor,
-  VisualBuilderTab,
-  TemplateActions,
-  EmailPreview,
-  DragDropBuilder
-} from './email';
+import { 
+  Mail, AlertCircle, CheckCircle, Loader2, Eye, RotateCcw, Send, Save, Palette, Code, Blocks, X
+} from 'lucide-react';
 
 const EmailTemplatesTab = () => {
-  const { toast } = useToast();
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -31,7 +25,7 @@ const EmailTemplatesTab = () => {
   const [sendingTest, setSendingTest] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [editorMode, setEditorMode] = useState('simple');
+  const [editorMode, setEditorMode] = useState('simple'); // 'simple', 'html', or 'builder'
   const [showDragDropBuilder, setShowDragDropBuilder] = useState(false);
   const [builderReady, setBuilderReady] = useState(false);
   
@@ -66,24 +60,23 @@ const EmailTemplatesTab = () => {
     ]
   }), []);
 
-  const fetchTemplates = useCallback(async () => {
+  const fetchTemplates = React.useCallback(async () => {
     setLoading(true);
     try {
       const data = await emailTemplatesApi.getAll();
       setTemplates(data);
     } catch (err) {
       setError('Failed to load email templates');
-      toast({ title: 'Failed to load email templates', variant: 'destructive' });
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     fetchTemplates();
   }, [fetchTemplates]);
 
-  const handleSelectTemplate = useCallback((template) => {
+  const handleSelectTemplate = (template) => {
     setSelectedTemplate(template);
     setEditingTemplate({ ...template });
     setShowPreview(false);
@@ -91,9 +84,9 @@ const EmailTemplatesTab = () => {
     setBuilderReady(false);
     setError('');
     setSuccess('');
-  }, []);
+  };
 
-  const handlePreview = useCallback(async () => {
+  const handlePreview = async () => {
     if (!selectedTemplate) return;
     try {
       const data = await emailTemplatesApi.preview(selectedTemplate.template_id);
@@ -101,11 +94,10 @@ const EmailTemplatesTab = () => {
       setShowPreview(true);
     } catch (err) {
       setError('Failed to generate preview');
-      toast({ title: 'Failed to generate preview', variant: 'destructive' });
     }
-  }, [selectedTemplate, toast]);
+  };
 
-  const handleSave = useCallback(async () => {
+  const handleSave = async () => {
     if (!selectedTemplate || !editingTemplate) return;
     setSaving(true);
     setError('');
@@ -122,13 +114,12 @@ const EmailTemplatesTab = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.message || 'Failed to save template');
-      toast({ title: 'Failed to save template', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
-  }, [selectedTemplate, editingTemplate, toast]);
+  };
 
-  const handleReset = useCallback(async () => {
+  const handleReset = async () => {
     if (!selectedTemplate) return;
     if (!window.confirm('Reset this template to default? Your customisations will be lost.')) return;
     
@@ -143,11 +134,10 @@ const EmailTemplatesTab = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError('Failed to reset template');
-      toast({ title: 'Failed to reset template', variant: 'destructive' });
     }
-  }, [selectedTemplate, toast]);
+  };
 
-  const handleSendTest = useCallback(async () => {
+  const handleSendTest = async () => {
     if (!selectedTemplate || !testEmail) return;
     setSendingTest(true);
     setError('');
@@ -161,52 +151,54 @@ const EmailTemplatesTab = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.message || 'Failed to send test email');
-      toast({ title: 'Failed to send test email', variant: 'destructive' });
     } finally {
       setSendingTest(false);
     }
-  }, [selectedTemplate, testEmail, toast]);
+  };
 
-  const updateField = useCallback((field, value) => {
+  const updateField = (field, value) => {
     setEditingTemplate(prev => ({ ...prev, [field]: value }));
-  }, []);
+  };
 
-  // Drag and drop builder handlers
-  const onEditorLoad = useCallback(() => {
+  // Drag and drop builder functions
+  const onEditorLoad = () => {
     setBuilderReady(true);
+    
+    // Load existing design if available
     if (editingTemplate?.builder_design) {
       try {
         const design = JSON.parse(editingTemplate.builder_design);
         emailEditorRef.current?.editor?.loadDesign(design);
       } catch (e) {
-        // No valid design to load
+        console.log('No valid design to load');
       }
     }
-  }, [editingTemplate?.builder_design]);
+  };
 
-  const onEditorReady = useCallback(() => {
+  const onEditorReady = () => {
     setBuilderReady(true);
-  }, []);
+  };
 
-  const exportHtmlFromBuilder = useCallback(() => {
+  const exportHtmlFromBuilder = () => {
     emailEditorRef.current?.editor?.exportHtml((data) => {
       const { design, html } = data;
+      // Save the design JSON and HTML
       updateField('builder_design', JSON.stringify(design));
       updateField('custom_html', html);
       setSuccess('Design exported! Click Save to keep your changes.');
       setTimeout(() => setSuccess(''), 3000);
     });
-  }, [updateField]);
+  };
 
-  const openDragDropBuilder = useCallback(() => {
+  const openDragDropBuilder = () => {
     setShowDragDropBuilder(true);
     setBuilderReady(false);
-  }, []);
+  };
 
-  const closeDragDropBuilder = useCallback(() => {
+  const closeDragDropBuilder = () => {
     setShowDragDropBuilder(false);
     setBuilderReady(false);
-  }, []);
+  };
 
   if (loading) {
     return (
@@ -219,16 +211,57 @@ const EmailTemplatesTab = () => {
   // Full-screen drag-and-drop builder modal
   if (showDragDropBuilder && selectedTemplate) {
     return (
-      <DragDropBuilder
-        editorRef={emailEditorRef}
-        selectedTemplate={selectedTemplate}
-        builderReady={builderReady}
-        editorOptions={editorOptions}
-        onEditorLoad={onEditorLoad}
-        onEditorReady={onEditorReady}
-        onExport={exportHtmlFromBuilder}
-        onClose={closeDragDropBuilder}
-      />
+      <div className="fixed inset-0 z-50 bg-white" data-testid="email-builder-modal">
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
+          <div className="flex items-center gap-3">
+            <Blocks className="w-5 h-5 text-[#B8860B]" />
+            <span className="font-bold font-sans">Visual email builder</span>
+            <Badge className="bg-amber-100 text-amber-800 text-xs font-sans">
+              {selectedTemplate.name}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={exportHtmlFromBuilder}
+              disabled={!builderReady}
+              className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+              data-testid="export-design-btn"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Export design
+            </Button>
+            <Button
+              variant="outline"
+              onClick={closeDragDropBuilder}
+              className="font-sans"
+              data-testid="close-builder-btn"
+            >
+              <X className="w-4 h-4 mr-2" />
+              Close
+            </Button>
+          </div>
+        </div>
+        
+        {/* Editor */}
+        <div className="h-[calc(100vh-60px)]">
+          {!builderReady && (
+            <div className="flex items-center justify-center h-full">
+              <div className="text-center">
+                <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin mx-auto mb-2" />
+                <p className="text-gray-600 font-sans">Loading visual builder...</p>
+              </div>
+            </div>
+          )}
+          <EmailEditor
+            ref={emailEditorRef}
+            onLoad={onEditorLoad}
+            onReady={onEditorReady}
+            minHeight="calc(100vh - 60px)"
+            options={editorOptions}
+          />
+        </div>
+      </div>
     );
   }
 
@@ -254,11 +287,34 @@ const EmailTemplatesTab = () => {
 
       <div className="grid md:grid-cols-3 gap-6">
         {/* Template List */}
-        <TemplateList
-          templates={templates}
-          selectedTemplate={selectedTemplate}
-          onSelectTemplate={handleSelectTemplate}
-        />
+        <div className="space-y-2">
+          <h3 className="font-bold text-sm text-gray-700 mb-3 font-sans">Available templates</h3>
+          {templates.map((template) => (
+            <button
+              key={template.template_id}
+              onClick={() => handleSelectTemplate(template)}
+              data-testid={`template-${template.template_id}`}
+              className={`w-full text-left p-3 rounded-lg border-2 transition-all ${
+                selectedTemplate?.template_id === template.template_id
+                  ? 'border-[#B8860B] bg-amber-50'
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-gray-500" />
+                  <span className="font-medium font-sans text-sm">{template.name}</span>
+                </div>
+                {template.customized && (
+                  <Badge className="bg-blue-100 text-blue-800 text-xs font-sans">Edited</Badge>
+                )}
+              </div>
+              <p className="text-xs text-gray-500 mt-1 font-sans truncate">
+                {template.description}
+              </p>
+            </button>
+          ))}
+        </div>
 
         {/* Template Editor */}
         <div className="md:col-span-2">
@@ -300,44 +356,277 @@ const EmailTemplatesTab = () => {
                     </TabsTrigger>
                   </TabsList>
 
-                  <TabsContent value="simple" className="mt-4">
-                    <SimpleEditor
-                      template={selectedTemplate}
-                      editingTemplate={editingTemplate}
-                      onFieldUpdate={updateField}
-                    />
+                  {/* Simple Editor */}
+                  <TabsContent value="simple" className="space-y-4 mt-4">
+                    {/* Subject */}
+                    <div>
+                      <Label className="font-sans">Subject line</Label>
+                      <Input
+                        value={editingTemplate.subject || ''}
+                        onChange={(e) => updateField('subject', e.target.value)}
+                        placeholder="Email subject"
+                        className="mt-1 font-sans"
+                        data-testid="email-subject-input"
+                      />
+                      <p className="text-xs text-gray-500 mt-1 font-sans">
+                        Variables: {selectedTemplate.variables?.join(', ')}
+                      </p>
+                    </div>
+
+                    {/* Colors */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="font-sans flex items-center gap-2">
+                          <Palette className="w-4 h-4" />
+                          Header colour
+                        </Label>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Input
+                            type="color"
+                            value={editingTemplate.header_color || '#B8860B'}
+                            onChange={(e) => updateField('header_color', e.target.value)}
+                            className="w-12 h-9 p-1 cursor-pointer"
+                            data-testid="header-color-input"
+                          />
+                          <Input
+                            value={editingTemplate.header_color || '#B8860B'}
+                            onChange={(e) => updateField('header_color', e.target.value)}
+                            className="flex-1 font-mono text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="font-sans flex items-center gap-2">
+                          <Palette className="w-4 h-4" />
+                          Button colour
+                        </Label>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Input
+                            type="color"
+                            value={editingTemplate.button_color || '#B8860B'}
+                            onChange={(e) => updateField('button_color', e.target.value)}
+                            className="w-12 h-9 p-1 cursor-pointer"
+                            data-testid="button-color-input"
+                          />
+                          <Input
+                            value={editingTemplate.button_color || '#B8860B'}
+                            onChange={(e) => updateField('button_color', e.target.value)}
+                            className="flex-1 font-mono text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Button Text */}
+                    <div>
+                      <Label className="font-sans">Button text</Label>
+                      <Input
+                        value={editingTemplate.button_text || ''}
+                        onChange={(e) => updateField('button_text', e.target.value)}
+                        placeholder="Call to action button text"
+                        className="mt-1 font-sans"
+                        data-testid="button-text-input"
+                      />
+                    </div>
+
+                    {/* Footer Text */}
+                    <div>
+                      <Label className="font-sans">Footer text</Label>
+                      <Input
+                        value={editingTemplate.footer_text || ''}
+                        onChange={(e) => updateField('footer_text', e.target.value)}
+                        placeholder="Footer message"
+                        className="mt-1 font-sans"
+                        data-testid="footer-text-input"
+                      />
+                    </div>
                   </TabsContent>
 
+                  {/* Visual Builder Tab */}
                   <TabsContent value="builder" className="mt-4">
-                    <VisualBuilderTab
-                      editingTemplate={editingTemplate}
-                      onOpenBuilder={openDragDropBuilder}
-                    />
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                      <Blocks className="w-12 h-12 text-[#B8860B] mx-auto mb-4" />
+                      <h3 className="font-bold font-sans mb-2">Visual drag-and-drop builder</h3>
+                      <p className="text-gray-600 font-serif mb-6 max-w-md mx-auto">
+                        Design beautiful emails visually by dragging and dropping components. 
+                        No coding required.
+                      </p>
+                      <Button
+                        onClick={openDragDropBuilder}
+                        className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                        data-testid="open-visual-builder-btn"
+                      >
+                        <Blocks className="w-4 h-4 mr-2" />
+                        Open visual builder
+                      </Button>
+                      
+                      {editingTemplate.builder_design && (
+                        <div className="mt-4 p-3 bg-green-50 rounded-lg">
+                          <p className="text-sm text-green-700 font-sans flex items-center justify-center gap-2">
+                            <CheckCircle className="w-4 h-4" />
+                            Visual design saved. Open builder to edit.
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </TabsContent>
 
-                  <TabsContent value="html" className="mt-4">
-                    <HtmlEditor
-                      editingTemplate={editingTemplate}
-                      onFieldUpdate={updateField}
-                    />
+                  {/* HTML Editor */}
+                  <TabsContent value="html" className="space-y-4 mt-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="font-sans flex items-center gap-2">
+                          <Code className="w-4 h-4" />
+                          Custom HTML template
+                        </Label>
+                        {editingTemplate.custom_html && (
+                          <Badge className="bg-purple-100 text-purple-800 text-xs font-sans">Custom HTML active</Badge>
+                        )}
+                      </div>
+                      <Textarea
+                        value={editingTemplate.custom_html || ''}
+                        onChange={(e) => updateField('custom_html', e.target.value)}
+                        placeholder={`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; }
+    .header { background: {header_color}; color: white; padding: 24px; text-align: center; }
+    .body { padding: 32px; }
+    .button { display: inline-block; background: {button_color}; color: white; padding: 14px 28px; border-radius: 6px; text-decoration: none; }
+    .footer { background: #f3f4f6; padding: 24px; text-align: center; color: #6b7280; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>{site_name}</h1>
+    </div>
+    <div class="body">
+      <p>Hello {user_name},</p>
+      <p>Your custom content here...</p>
+      <a href="{site_url}" class="button">{button_text}</a>
+    </div>
+    <div class="footer">
+      <p>{footer_text}</p>
+    </div>
+  </div>
+</body>
+</html>`}
+                        className="mt-1 font-mono text-sm min-h-[400px]"
+                        rows={20}
+                        data-testid="custom-html-textarea"
+                      />
+                      <div className="flex items-center justify-between mt-2">
+                        <p className="text-xs text-gray-500 font-sans">
+                          Available variables: {'{'}site_name{'}'}, {'{'}site_url{'}'}, {'{'}user_name{'}'}, {'{'}header_color{'}'}, {'{'}button_color{'}'}, {'{'}button_text{'}'}, {'{'}footer_text{'}'}
+                        </p>
+                        {editingTemplate.custom_html && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => updateField('custom_html', '')}
+                            className="text-red-600 font-sans text-xs"
+                            data-testid="clear-html-btn"
+                          >
+                            Clear custom HTML
+                          </Button>
+                        )}
+                      </div>
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-3">
+                        <p className="text-sm text-amber-800 font-sans">
+                          <strong>Note:</strong> When custom HTML is set, the simple editor settings (colours, button text, footer) are ignored. 
+                          Clear the custom HTML to use the simple editor again.
+                        </p>
+                      </div>
+                    </div>
                   </TabsContent>
                 </Tabs>
 
                 {/* Actions */}
-                <TemplateActions
-                  selectedTemplate={selectedTemplate}
-                  saving={saving}
-                  sendingTest={sendingTest}
-                  testEmail={testEmail}
-                  onTestEmailChange={setTestEmail}
-                  onSave={handleSave}
-                  onPreview={handlePreview}
-                  onReset={handleReset}
-                  onSendTest={handleSendTest}
-                />
+                <div className="flex flex-wrap gap-2 pt-4 border-t">
+                  <Button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                    data-testid="save-template-btn"
+                  >
+                    {saving ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Save changes
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={handlePreview}
+                    className="font-sans"
+                    data-testid="preview-btn"
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Preview
+                  </Button>
+                  {selectedTemplate.customized && (
+                    <Button
+                      variant="ghost"
+                      onClick={handleReset}
+                      className="font-sans text-gray-600"
+                      data-testid="reset-btn"
+                    >
+                      <RotateCcw className="w-4 h-4 mr-2" />
+                      Reset to default
+                    </Button>
+                  )}
+                </div>
+
+                {/* Test Email */}
+                <div className="pt-4 border-t">
+                  <Label className="font-sans mb-2 block">Send test email</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="email"
+                      value={testEmail}
+                      onChange={(e) => setTestEmail(e.target.value)}
+                      placeholder="your@email.com"
+                      className="flex-1 font-sans"
+                      data-testid="test-email-input"
+                    />
+                    <Button
+                      onClick={handleSendTest}
+                      disabled={sendingTest || !testEmail}
+                      variant="outline"
+                      className="font-sans"
+                      data-testid="send-test-btn"
+                    >
+                      {sendingTest ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4 mr-2" />
+                          Send
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
 
                 {/* Preview */}
-                <EmailPreview showPreview={showPreview} previewHtml={previewHtml} />
+                {showPreview && previewHtml && (
+                  <div className="pt-4 border-t">
+                    <Label className="font-sans mb-2 block">Email preview</Label>
+                    <div className="border rounded-lg overflow-hidden">
+                      <iframe
+                        srcDoc={previewHtml}
+                        title="Email Preview"
+                        className="w-full h-96 bg-gray-50"
+                        data-testid="email-preview-iframe"
+                      />
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ) : (

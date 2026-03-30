@@ -1,12 +1,5 @@
-import React from 'react';
-import { Button } from './ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu';
-import { Heart, MessageCircle, Bookmark, Share2, Twitter, Linkedin, Link2, Check } from 'lucide-react';
+
+
 
 /**
  * Post action buttons (like, comment count, bookmark, share)

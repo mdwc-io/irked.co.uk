@@ -1,9 +1,3 @@
-import React from 'react';
-import { Textarea } from '../../ui/textarea';
-import { Label } from '../../ui/label';
-import { Badge } from '../../ui/badge';
-import { Button } from '../../ui/button';
-import { Code } from 'lucide-react';
 
 const HTML_PLACEHOLDER = `<!DOCTYPE html>
 <html>

@@ -26,7 +26,7 @@ const PaymentsTab = () => {
         setStripeSettings(data);
         setStripeKey(data.stripe_api_key || '');
       } catch (err) {
-        // Error handled silently
+        console.error('Failed to fetch Stripe settings:', err);
       } finally {
         setStripeLoading(false);
       }

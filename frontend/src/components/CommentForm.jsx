@@ -1,8 +1,3 @@
-import React from 'react';
-import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
-import { Button } from './ui/button';
-import { Textarea } from './ui/textarea';
-import { Loader2 } from 'lucide-react';
 
 /**
  * Comment submission form with user avatar

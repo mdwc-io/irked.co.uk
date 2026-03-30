@@ -1,7 +1,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
-import reactRefresh from 'eslint-plugin-react-refresh';
+import babelParser from '@babel/eslint-parser';
 
 export default [
   // Ignore patterns
@@ -25,38 +25,39 @@ export default [
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
+      parser: babelParser,
+      parserOptions: {
+        requireConfigFile: false,
+        babelOptions: {
+          presets: ['@babel/preset-react']
+        },
+        ecmaFeatures: {
+          jsx: true
+        }
+      },
       globals: {
         ...globals.browser,
         ...globals.es2021,
         process: 'readonly',
-        React: 'readonly'  // React is global in CRA
-      },
-      parserOptions: {
-        ecmaFeatures: {
-          jsx: true
-        }
+        React: 'readonly'
       }
     },
     plugins: {
-      'react-hooks': reactHooks,
-      'react-refresh': reactRefresh
+      'react-hooks': reactHooks
     },
     rules: {
       // React Hooks rules (P2 - Hook Dependencies)
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       
-      // React Refresh
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      
       // Error handling (P0 - Empty catch blocks)
       'no-empty': ['error', { allowEmptyCatch: false }],
       
-      // Unused vars - be more lenient for React patterns
-      'no-unused-vars': ['warn', { 
+      // Unused vars - report but don't auto-fix (JSX components cause false positives)
+      'no-unused-vars': ['warn', {
+        varsIgnorePattern: '^_|^React$|^[A-Z]',  // Ignore PascalCase (React components)
         argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_|^React$',
-        caughtErrorsIgnorePattern: '^_|^err$'
+        caughtErrorsIgnorePattern: '^_|^err$|^error$|^e$'
       }],
       
       // Code quality

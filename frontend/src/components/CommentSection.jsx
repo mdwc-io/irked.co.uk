@@ -1,15 +1,5 @@
-import React from 'react';
-import { Card, CardContent } from './ui/card';
-import { Button } from './ui/button';
-import { Textarea } from './ui/textarea';
-import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
-import { Heart, MoreHorizontal, Loader2, Trash2 } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu';
+
+
 
 /**
  * Comment form for authenticated users

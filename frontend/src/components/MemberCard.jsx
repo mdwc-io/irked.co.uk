@@ -1,7 +1,3 @@
-import React from 'react';
-import { Card, CardContent } from './ui/card';
-import { Badge } from './ui/badge';
-import { Crown, Twitter, Linkedin, Globe } from 'lucide-react';
 
 /**
  * Individual member card in the directory

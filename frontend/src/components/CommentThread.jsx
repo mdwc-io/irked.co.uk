@@ -76,7 +76,7 @@ const CommentThread = ({
       setReplyingTo(null);
       setExpandedReplies(prev => ({ ...prev, [parentCommentId]: true }));
     } catch (err) {
-      // Error handled silently
+      console.error('Failed to post reply:', err);
     } finally {
       setSubmitting(false);
     }
@@ -90,7 +90,7 @@ const CommentThread = ({
     try {
       await commentsApi.like(commentId);
     } catch (err) {
-      // Error handled silently
+      console.error('Failed to like:', err);
     }
   };
 

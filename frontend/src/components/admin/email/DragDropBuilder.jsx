@@ -1,8 +1,3 @@
-import React from 'react';
-import EmailEditor from 'react-email-editor';
-import { Button } from '../../ui/button';
-import { Badge } from '../../ui/badge';
-import { Blocks, Save, X, Loader2 } from 'lucide-react';
 
 const DragDropBuilder = ({
   editorRef,

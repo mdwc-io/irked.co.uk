@@ -1,5 +1,3 @@
-import React from 'react';
-import { Label } from '../../ui/label';
 
 const EmailPreview = ({ showPreview, previewHtml }) => {
   if (!showPreview || !previewHtml) return null;

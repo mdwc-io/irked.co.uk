@@ -1,12 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Badge } from '../ui/badge';
+import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '../../hooks/use-toast';
 import { socialApi } from '../../services/api';
-import { CheckCircle, Loader2, Save } from 'lucide-react';
 
 // Social platform credentials form component
 const PlatformCredentialsForm = ({ platform, credentials, onUpdate }) => {
@@ -97,7 +91,6 @@ const SocialMediaTab = () => {
   const [socialCredentials, setSocialCredentials] = useState({});
   const [savingSocial, setSavingSocial] = useState(false);
   const [socialSuccess, setSocialSuccess] = useState('');
-  const [error, setError] = useState('');
 
   const fetchSocialPlatforms = useCallback(async () => {
     setSocialLoading(true);
@@ -126,7 +119,6 @@ const SocialMediaTab = () => {
   const handleSaveCredentials = async () => {
     setSavingSocial(true);
     setSocialSuccess('');
-    setError('');
     try {
       await socialApi.updateCredentials(socialCredentials);
       setSocialSuccess('Credentials saved successfully!');
@@ -134,8 +126,7 @@ const SocialMediaTab = () => {
       const platformsData = await socialApi.getPlatforms();
       setSocialPlatforms(platformsData.platforms || []);
     } catch (err) {
-      setError(err.message || 'Failed to save credentials');
-      toast({ title: 'Failed to save credentials', variant: 'destructive' });
+      toast({ title: err.message || 'Failed to save credentials', variant: 'destructive' });
     } finally {
       setSavingSocial(false);
     }

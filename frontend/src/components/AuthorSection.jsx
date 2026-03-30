@@ -24,7 +24,7 @@ const AuthorSection = () => {
           rants: settingsData.stats?.rants || 0
         });
       } catch (err) {
-        // Error handled silently
+        console.error('Failed to fetch author data:', err);
         // Fallback data
         setAuthor({
           name: "Site Author",
@@ -99,9 +99,9 @@ const AuthorSection = () => {
               </p>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {displayStats.map((stat) => (
+                {displayStats.map((stat, idx) => (
                   <div
-                    key={stat.label}
+                    key={idx}
                     className="bg-white p-4 rounded-lg border-2 hover:border-[#B8860B] transition-colors duration-300 group"
                   >
                     <div className="text-3xl font-bold text-gray-900 group-hover:text-[#B8860B] transition-colors duration-300 mb-1">{stat.value}</div>

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import AnalyticsDashboard from '../components/AnalyticsDashboard';
-import { MembersTab, SiteSettingsTab, PaymentsTab } from '../components/admin';
+import { MembersTab, SiteSettingsTab, PaymentsTab, EmailTemplatesTab, DeploymentTab } from '../components/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -27,7 +27,7 @@ import {
   Plus, FileText, Users, BarChart3, MessageCircle, 
   Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck, Settings, Save,
   UserPlus, ClipboardCheck, Share2, CheckCircle, XCircle, Loader2, Calendar, Clock, CreditCard,
-  Ban, Key, UserX, Shield
+  Ban, Key, UserX, Shield, Mail, Rocket
 } from 'lucide-react';
 
 const AdminPage = () => {
@@ -239,7 +239,9 @@ const AdminPage = () => {
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'social', label: 'Social media', icon: Share2 },
     { id: 'payments', label: 'Payments', icon: CreditCard },
-    { id: 'settings', label: 'Site settings', icon: Settings }
+    { id: 'emails', label: 'Email templates', icon: Mail },
+    { id: 'settings', label: 'Site settings', icon: Settings },
+    { id: 'deployment', label: 'Deployment', icon: Rocket }
   ];
 
   const handleReviewPost = async (postId, action) => {
@@ -916,6 +918,16 @@ const AdminPage = () => {
           {/* Payments Tab */}
           {activeTab === 'payments' && (
             <PaymentsTab />
+          )}
+
+          {/* Email Templates Tab */}
+          {activeTab === 'emails' && (
+            <EmailTemplatesTab />
+          )}
+
+          {/* Deployment Tab */}
+          {activeTab === 'deployment' && (
+            <DeploymentTab />
           )}
         </div>
       </div>

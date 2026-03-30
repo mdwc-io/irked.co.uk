@@ -25,6 +25,10 @@ from additional_endpoints import add_additional_endpoints
 from payment_admin_endpoints import add_payment_admin_endpoints
 from email_service import send_new_post_notification
 from feature_endpoints import add_feature_endpoints
+from routes import (
+    create_auth_router, create_posts_router, create_settings_router,
+    create_deployment_router, create_email_templates_router, DEFAULT_SITE_SETTINGS
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -655,36 +659,13 @@ add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGE
 # Add feature endpoints (authors, polls, analytics, social media, member directory)
 add_feature_endpoints(api_router, db)
 
-# ============================================
-# Site Settings Endpoints
-# ============================================
+# Add modular routes
+api_router.include_router(create_deployment_router(db))
+api_router.include_router(create_email_templates_router(db))
 
-# Default site settings
-DEFAULT_SITE_SETTINGS = {
-    "settings_id": "main",
-    "site_name": "Irked",
-    "tagline": "Sometimes you just need to vent",
-    "description": "A space for honest expression and authentic voices. Share your unfiltered thoughts, frustrations, and observations about the world around us.",
-    "author": {
-        "name": "Site Author",
-        "role": "Founder & Chief Ranter",
-        "image": "",
-        "bio": "Started this blog after getting tired of keeping thoughts bottled up. Believes in honest conversation and isn't afraid to say what everyone else is thinking.",
-        "expertise": ["Social commentary", "Daily observations", "Contrarian takes", "Personal stories"]
-    },
-    "social_links": {
-        "twitter": "",
-        "email": "",
-        "github": ""
-    },
-    "stats": {
-        "posts": 0,
-        "comments": 0,
-        "coffees": 0,
-        "rants": 0
-    },
-    "updated_at": None
-}
+# ============================================
+# Site Settings Endpoints (keeping inline for now)
+# ============================================
 
 @api_router.get("/settings")
 async def get_site_settings():
@@ -692,7 +673,6 @@ async def get_site_settings():
     settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
     
     if not settings:
-        # Return defaults if no settings exist
         return DEFAULT_SITE_SETTINGS
     
     return settings
@@ -707,24 +687,21 @@ async def update_site_settings(
     user = await get_current_user(request, db, session_token)
     await require_admin(user)
     
-    # Get existing settings or defaults
     existing = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
     if not existing:
         existing = DEFAULT_SITE_SETTINGS.copy()
     
-    # Update fields
+    allowed_fields = ["site_name", "tagline", "description", "social_links", "stats", "primary_author_email"]
     for key, value in updates.items():
-        if key in ["site_name", "tagline", "description", "social_links", "stats"]:
+        if key in allowed_fields:
             existing[key] = value
         elif key == "author" and isinstance(value, dict):
-            # Merge author fields
             if "author" not in existing:
                 existing["author"] = {}
             existing["author"].update(value)
     
     existing["updated_at"] = datetime.now(timezone.utc)
     
-    # Upsert the settings
     await db.site_settings.update_one(
         {"settings_id": "main"},
         {"$set": existing},

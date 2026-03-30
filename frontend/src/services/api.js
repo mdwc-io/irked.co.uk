@@ -504,6 +504,61 @@ export const audioApi = {
   },
 };
 
+// Deployment API
+export const deploymentApi = {
+  check: async () => {
+    return fetchWithAuth('/api/deployment/check');
+  },
+  
+  getConfig: async () => {
+    return fetchWithAuth('/api/deployment/config');
+  },
+  
+  prepareProduction: async (config) => {
+    return fetchWithAuth('/api/deployment/prepare-production', {
+      method: 'POST',
+      body: JSON.stringify(config),
+    });
+  },
+};
+
+// Email Templates API
+export const emailTemplatesApi = {
+  getAll: async () => {
+    return fetchWithAuth('/api/email-templates');
+  },
+  
+  get: async (templateId) => {
+    return fetchWithAuth(`/api/email-templates/${templateId}`);
+  },
+  
+  update: async (templateId, updates) => {
+    return fetchWithAuth(`/api/email-templates/${templateId}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
+  },
+  
+  reset: async (templateId) => {
+    return fetchWithAuth(`/api/email-templates/${templateId}/reset`, {
+      method: 'POST',
+    });
+  },
+  
+  preview: async (templateId) => {
+    return fetchWithAuth(`/api/email-templates/${templateId}/preview`, {
+      method: 'POST',
+    });
+  },
+  
+  sendTest: async (templateId, testEmail) => {
+    const params = new URLSearchParams({ test_email: testEmail });
+    return fetchWithAuth(`/api/email-templates/${templateId}/test?${params}`, {
+      method: 'POST',
+    });
+  },
+};
+
 // Static data (categories and hero don't need API)
 export const staticData = {
   hero: {

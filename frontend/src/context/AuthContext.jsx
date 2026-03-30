@@ -18,18 +18,25 @@ export const AuthProvider = ({ children }) => {
 
   const checkAuth = useCallback(async () => {
     try {
+      // Get token from localStorage as backup
+      const storedToken = localStorage.getItem('session_token');
+      const headers = storedToken ? { 'Authorization': `Bearer ${storedToken}` } : {};
+      
       const response = await fetch(`${API_URL}/api/auth/me`, {
-        credentials: 'include'
+        credentials: 'include',
+        headers
       });
       
       if (response.ok) {
         const userData = await response.json();
         setUser(userData);
       } else {
+        // Clear invalid token
+        localStorage.removeItem('session_token');
         setUser(null);
       }
-    } catch (error) {
-      // Error handled silently
+    } catch {
+      // Network error - silently set user to null
       setUser(null);
     } finally {
       setLoading(false);
@@ -54,13 +61,19 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
+      const storedToken = localStorage.getItem('session_token');
+      const headers = storedToken ? { 'Authorization': `Bearer ${storedToken}` } : {};
+      
       await fetch(`${API_URL}/api/auth/logout`, {
         method: 'POST',
-        credentials: 'include'
+        credentials: 'include',
+        headers
       });
-    } catch (error) {
-      // Error handled silently
+    } catch {
+      // Network error - still proceed with local logout
     } finally {
+      // Clear stored token
+      localStorage.removeItem('session_token');
       setUser(null);
       window.location.href = '/';
     }

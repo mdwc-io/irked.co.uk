@@ -847,10 +847,23 @@ async def update_stripe_settings(
 # Include the router in the main app
 app.include_router(api_router)
 
+# Get frontend URL for CORS
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "")
+
+# Build allowed origins list
+allowed_origins = [
+    "http://localhost:3000",
+    "https://localhost:3000",
+]
+if FRONTEND_URL:
+    allowed_origins.append(FRONTEND_URL)
+# Also allow the preview domain pattern
+allowed_origins.append("https://design-hub-290.preview.emergentagent.com")
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

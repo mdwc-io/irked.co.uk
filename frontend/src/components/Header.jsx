@@ -12,7 +12,7 @@ import {
 } from './ui/dropdown-menu';
 import SearchModal from './SearchModal';
 import LoginModal from './LoginModal';
-import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search, Crown, PenLine } from 'lucide-react';
+import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search, Crown, PenLine, Shield } from 'lucide-react';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -167,6 +167,12 @@ const Header = () => {
                     <DropdownMenuItem onClick={() => navigate('/members')} className="cursor-pointer font-sans">
                       <Crown className="w-4 h-4 mr-2 text-amber-500" />
                       Members
+                    </DropdownMenuItem>
+                  )}
+                  {user?.role === 'admin' && (
+                    <DropdownMenuItem onClick={() => navigate('/admin')} className="cursor-pointer font-sans">
+                      <Shield className="w-4 h-4 mr-2 text-red-500" />
+                      Admin panel
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />

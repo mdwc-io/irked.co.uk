@@ -14,9 +14,9 @@ logger = logging.getLogger(__name__)
 def create_authors_router(db):
     """Create author applications router."""
     
-    router = APIRouter(prefix="/authors", tags=["Authors"])
+    router = APIRouter(tags=["Authors"])
     
-    @router.post("/apply")
+    @router.post("/authors/apply")
     async def apply_to_be_author(
         application: AuthorApplicationCreate,
         request: Request,
@@ -66,7 +66,7 @@ def create_authors_router(db):
         
         return {"message": "Application submitted successfully", "application": app_doc}
     
-    @router.get("/applications")
+    @router.get("/authors/applications")
     async def get_author_applications(
         status: Optional[str] = None,
         request: Request = None,
@@ -87,7 +87,22 @@ def create_authors_router(db):
         
         return applications
     
-    @router.post("/applications/{application_id}/review")
+    @router.get("/authors/my-application")
+    async def get_my_application(
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Get current user's author application status."""
+        user = await get_current_user(request, db, session_token)
+        
+        application = await db.author_applications.find_one(
+            {"user_id": user["user_id"]},
+            {"_id": 0}
+        )
+        
+        return application
+    
+    @router.post("/authors/applications/{application_id}/review")
     async def review_application(
         application_id: str,
         action: str,
@@ -135,19 +150,14 @@ def create_authors_router(db):
         
         return {"message": f"Application {new_status}", "status": new_status}
     
-    @router.get("/my-application")
-    async def get_my_application(
-        request: Request,
-        session_token: Optional[str] = Cookie(None)
-    ):
-        """Get current user's author application status."""
-        user = await get_current_user(request, db, session_token)
+    @router.get("/authors")
+    async def get_all_authors():
+        """Get all authors (public endpoint for author listing)."""
+        authors = await db.users.find(
+            {"role": {"$in": ["author", "admin"]}},
+            {"_id": 0, "user_id": 1, "name": 1, "picture": 1, "bio": 1, "role": 1}
+        ).to_list(length=100)
         
-        application = await db.author_applications.find_one(
-            {"user_id": user["user_id"]},
-            {"_id": 0}
-        )
-        
-        return application
+        return authors
     
     return router

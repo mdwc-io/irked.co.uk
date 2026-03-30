@@ -19,10 +19,11 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { 
-  postsApi, adminApi, settingsApi, authorApi, pollsApi, 
-  moderationApi, socialApi, analyticsApi, scheduledApi, stripeSettingsApi,
+  postsApi, adminApi, authorApi, 
+  moderationApi, socialApi, scheduledApi,
   staticData
 } from '../services/api';
+// Note: settingsApi, pollsApi, analyticsApi, stripeSettingsApi are available but not used in this component
 import { 
   Plus, FileText, Users, BarChart3, MessageCircle, 
   Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck, Settings, Save,
@@ -67,7 +68,7 @@ const AdminPage = () => {
   const [socialSuccess, setSocialSuccess] = useState('');
   
   // Scheduled posts state
-  const [scheduledPosts, setScheduledPosts] = useState([]);
+  const [scheduledPosts, setScheduledPosts] = useState([]); // eslint-disable-line no-unused-vars
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || !isAdmin)) {

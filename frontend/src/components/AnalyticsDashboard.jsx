@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 // Simple line chart using CSS
-const MiniChart = ({ data, height = 60 }) => {
+const MiniChart = ({ data, height: _height = 60 }) => {
   if (!data || data.length === 0) {
     return <div className="h-16 flex items-center justify-center text-gray-400 text-sm">No data</div>;
   }
@@ -34,12 +34,12 @@ const MiniChart = ({ data, height = 60 }) => {
   );
 };
 
-const StatCard = ({ icon: Icon, title, value, change, subtitle, color = "text-gray-600" }) => (
+const StatCard = ({ icon: _Icon, title, value, change, subtitle, color = "text-gray-600" }) => (
   <Card className="border-2">
     <CardContent className="pt-4">
       <div className="flex items-center justify-between">
         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${color.replace('text-', 'bg-')}/10`}>
-          <Icon className={`w-5 h-5 ${color}`} />
+          <_Icon className={`w-5 h-5 ${color}`} />
         </div>
         {change !== undefined && (
           <Badge className={`${change >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} font-sans`}>
@@ -56,7 +56,7 @@ const StatCard = ({ icon: Icon, title, value, change, subtitle, color = "text-gr
 );
 
 const AnalyticsDashboard = ({ isAdmin = false }) => {
-  const { user } = useAuth();
+  const { user: _user } = useAuth();
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

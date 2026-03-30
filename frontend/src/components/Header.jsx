@@ -19,7 +19,7 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const { user, login, logout, isAuthenticated, checkAuth } = useAuth();
+  const { user, login: _login, logout, isAuthenticated, checkAuth } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 

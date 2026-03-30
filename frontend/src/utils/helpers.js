@@ -38,7 +38,7 @@ export const shareUrls = {
   twitter: (url, text) => {
     return `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   },
-  linkedin: (url, title) => {
+  linkedin: (url, _title) => {
     return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
   },
   facebook: (url) => {

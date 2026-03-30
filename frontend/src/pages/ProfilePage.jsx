@@ -9,7 +9,8 @@ import { Input } from '../components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
 import { Label } from '../components/ui/label';
-import { postsApi, usersApi, paymentsApi } from '../services/api';
+import { postsApi, paymentsApi } from '../services/api';
+// Note: usersApi is available but not used in this component
 import { 
   User, Mail, Crown, Calendar, FileText, Heart, Bookmark, 
   Settings, CreditCard, Check, ArrowRight

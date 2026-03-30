@@ -59,8 +59,8 @@ const PostPage = () => {
         try {
           const audioData = await audioApi.getInfo(postId);
           setAudioInfo(audioData);
-        } catch (audioErr) {
-          console.log('Audio not available for this post');
+        } catch (_audioErr) {
+          // Audio not available for this post - expected behavior
         }
       } catch (err) {
         console.error('Failed to fetch post:', err);
@@ -100,7 +100,7 @@ const PostPage = () => {
     }
   };
 
-  const handleShare = async () => {
+  const handleShare = async () => { // eslint-disable-line no-unused-vars
     if (navigator.share) {
       await navigator.share({
         title: post.title,
@@ -149,7 +149,7 @@ const PostPage = () => {
     }
   };
 
-  const handleLikeComment = async (commentId) => {
+  const handleLikeComment = async (commentId) => { // eslint-disable-line no-unused-vars
     if (!isAuthenticated) {
       login();
       return;

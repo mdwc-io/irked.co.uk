@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import PollCard from '../components/PollCard';
@@ -8,7 +7,6 @@ import { pollsApi } from '../services/api';
 import { BarChart3, Loader2 } from 'lucide-react';
 
 const PollsPage = () => {
-  const { isAuthenticated, user } = useAuth();
   const [polls, setPolls] = useState([]);
   const [loading, setLoading] = useState(true);
 

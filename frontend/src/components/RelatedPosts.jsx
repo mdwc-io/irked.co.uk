@@ -6,7 +6,7 @@ import { discoverApi } from '../services/api';
 import { calculateReadingTime } from '../utils/helpers';
 import { Sparkles, Clock, ArrowRight } from 'lucide-react';
 
-const RelatedPosts = ({ postId, currentCategory }) => {
+const RelatedPosts = ({ postId, currentCategory: _currentCategory }) => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();

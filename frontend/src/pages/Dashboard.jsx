@@ -12,7 +12,7 @@ import { BookMarked, FileText, Heart, Settings, Crown } from 'lucide-react';
 const Dashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, loading, checkAuth, isAuthenticated } = useAuth();
+  const { user, loading, checkAuth: _checkAuth, isAuthenticated } = useAuth();
   const [dashboardUser, setDashboardUser] = useState(location.state?.user || null);
 
   useEffect(() => {

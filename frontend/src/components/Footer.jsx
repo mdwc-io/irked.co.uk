@@ -1,11 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { newsletterApi } from '../services/api';
+import { newsletterApi, socialApi } from '../services/api';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import LoginModal from './LoginModal';
-import { MessageSquare, Twitter, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss, Mail } from 'lucide-react';
+import { MessageSquare, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss, Mail, Linkedin, Facebook, Instagram } from 'lucide-react';
+
+// X (Twitter) icon component
+const XIcon = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+  </svg>
+);
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -14,6 +21,20 @@ const Footer = () => {
   const [email, setEmail] = useState('');
   const [subStatus, setSubStatus] = useState('idle');
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [socialUrls, setSocialUrls] = useState({});
+
+  // Fetch social URLs on mount
+  useEffect(() => {
+    const fetchSocialUrls = async () => {
+      try {
+        const creds = await socialApi.getCredentials();
+        setSocialUrls(creds || {});
+      } catch (_err) {
+        // Social URLs not configured yet
+      }
+    };
+    fetchSocialUrls();
+  }, []);
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -59,8 +80,11 @@ const Footer = () => {
   ];
 
   const socialLinks = [
-    { icon: Twitter, href: '#', label: 'Twitter' }
-  ];
+    { icon: XIcon, url: socialUrls.x_url, label: 'X' },
+    { icon: Linkedin, url: socialUrls.linkedin_url, label: 'LinkedIn' },
+    { icon: Facebook, url: socialUrls.facebook_url, label: 'Facebook' },
+    { icon: Instagram, url: socialUrls.instagram_url, label: 'Instagram' }
+  ].filter(link => link.url);
 
   const handleLinkClick = (href) => {
     if (href === '#') {
@@ -220,6 +244,27 @@ const Footer = () => {
             </div>
           ))}
         </div>
+
+        {/* Social Links */}
+        {socialLinks.length > 0 && (
+          <div className="flex justify-center gap-4 mb-8">
+            {socialLinks.map((social) => {
+              const Icon = social.icon;
+              return (
+                <a
+                  key={social.label}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center text-gray-400 hover:bg-[#B8860B] hover:text-white transition-colors"
+                  aria-label={social.label}
+                >
+                  <Icon className="w-5 h-5" />
+                </a>
+              );
+            })}
+          </div>
+        )}
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 pt-8">

@@ -142,12 +142,90 @@ const SocialMediaTab = () => {
 
   return (
     <div data-testid="social-tab">
-      <h2 className="text-2xl font-bold mb-6 font-sans">Social media auto-posting</h2>
+      <h2 className="text-2xl font-bold mb-6 font-sans">Social media settings</h2>
       <p className="text-gray-600 mb-6 font-serif">
-        Configure your social media accounts to automatically share new posts when published.
+        Configure your social media links for the website footer and auto-posting credentials.
       </p>
 
+      {/* Social Links for Footer */}
+      <Card className="border-2 mb-8">
+        <CardHeader>
+          <CardTitle className="font-sans">Social links (Footer)</CardTitle>
+          <CardDescription className="font-serif">
+            Add your social media profile URLs. These will appear as icons in the website footer.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label className="font-sans text-sm">X (Twitter) URL</Label>
+              <Input
+                type="url"
+                placeholder="https://x.com/yourusername"
+                value={socialCredentials.x_url || ''}
+                onChange={(e) => handleCredentialUpdate('x_url', e.target.value)}
+                className="mt-1 font-sans"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-sm">LinkedIn URL</Label>
+              <Input
+                type="url"
+                placeholder="https://linkedin.com/company/yourcompany"
+                value={socialCredentials.linkedin_url || ''}
+                onChange={(e) => handleCredentialUpdate('linkedin_url', e.target.value)}
+                className="mt-1 font-sans"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-sm">Facebook URL</Label>
+              <Input
+                type="url"
+                placeholder="https://facebook.com/yourpage"
+                value={socialCredentials.facebook_url || ''}
+                onChange={(e) => handleCredentialUpdate('facebook_url', e.target.value)}
+                className="mt-1 font-sans"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-sm">Instagram URL</Label>
+              <Input
+                type="url"
+                placeholder="https://instagram.com/yourusername"
+                value={socialCredentials.instagram_url || ''}
+                onChange={(e) => handleCredentialUpdate('instagram_url', e.target.value)}
+                className="mt-1 font-sans"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-sm">Bluesky URL</Label>
+              <Input
+                type="url"
+                placeholder="https://bsky.app/profile/you.bsky.social"
+                value={socialCredentials.bluesky_url || ''}
+                onChange={(e) => handleCredentialUpdate('bluesky_url', e.target.value)}
+                className="mt-1 font-sans"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-sm">Mastodon URL</Label>
+              <Input
+                type="url"
+                placeholder="https://mastodon.social/@yourusername"
+                value={socialCredentials.mastodon_url || ''}
+                onChange={(e) => handleCredentialUpdate('mastodon_url', e.target.value)}
+                className="mt-1 font-sans"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Platform Status Cards */}
+      <h3 className="text-xl font-bold mb-4 font-sans">Auto-posting credentials</h3>
+      <p className="text-gray-600 mb-6 font-serif">
+        Configure API credentials to automatically share new posts to your social accounts.
+      </p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         {socialPlatforms.map((platform) => (
           <PlatformStatusCard key={platform.id} platform={platform} />
@@ -188,7 +266,7 @@ const SocialMediaTab = () => {
               className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
             >
               <Save className="w-4 h-4 mr-2" />
-              {savingSocial ? 'Saving...' : 'Save credentials'}
+              {savingSocial ? 'Saving...' : 'Save all settings'}
             </Button>
           </div>
         </CardContent>

@@ -124,7 +124,7 @@ const MembersTab = ({ user }) => {
   };
 
   const openMemberModal = (member) => {
-    setSelectedMember(member);
+    setSelectedMember({ ...member });  // Clone to allow editing
     setEditModalOpen(true);
     setResetPasswordUserId(null);
     setNewPassword('');
@@ -135,6 +135,29 @@ const MembersTab = ({ user }) => {
     setSelectedMember(null);
     setResetPasswordUserId(null);
     setNewPassword('');
+  };
+
+  const handleSaveProfile = async () => {
+    if (!selectedMember) return;
+    setMemberActionLoading(selectedMember.user_id);
+    setError('');
+    try {
+      await adminApi.updateUserProfile(selectedMember.user_id, {
+        name: selectedMember.name,
+        email: selectedMember.email
+      });
+      setMembers(prev => prev.map(m => 
+        m.user_id === selectedMember.user_id 
+          ? { ...m, name: selectedMember.name, email: selectedMember.email } 
+          : m
+      ));
+      setSuccess('Profile updated successfully');
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMemberActionLoading(null);
+    }
   };
 
   if (membersLoading) {
@@ -373,10 +396,38 @@ const MembersTab = ({ user }) => {
           
           {selectedMember && (
             <div className="space-y-6 py-4">
-              {/* Member Info */}
+              {/* Editable Name (for non-Google users) */}
+              <div className="space-y-2">
+                <Label className="font-sans">Name</Label>
+                {selectedMember.auth_provider !== 'google' ? (
+                  <Input
+                    value={selectedMember.name || ''}
+                    onChange={(e) => setSelectedMember(prev => ({ ...prev, name: e.target.value }))}
+                    className="font-sans"
+                    placeholder="User name"
+                  />
+                ) : (
+                  <p className="text-sm text-gray-600 font-sans">{selectedMember.name}</p>
+                )}
+              </div>
+
+              {/* Editable Email (for non-Google users) */}
               <div className="space-y-2">
                 <Label className="font-sans">Email</Label>
-                <p className="text-sm text-gray-600 font-sans">{selectedMember.email}</p>
+                {selectedMember.auth_provider !== 'google' ? (
+                  <Input
+                    type="email"
+                    value={selectedMember.email || ''}
+                    onChange={(e) => setSelectedMember(prev => ({ ...prev, email: e.target.value }))}
+                    className="font-sans"
+                    placeholder="user@example.com"
+                  />
+                ) : (
+                  <p className="text-sm text-gray-600 font-sans">{selectedMember.email}</p>
+                )}
+                {selectedMember.auth_provider === 'google' && (
+                  <p className="text-xs text-gray-400 font-sans">Google users cannot have their email changed</p>
+                )}
               </div>
 
               {/* Role Selector */}
@@ -420,6 +471,18 @@ const MembersTab = ({ user }) => {
 
               {/* Actions */}
               <div className="flex flex-wrap gap-2 pt-4 border-t">
+                {/* Save Profile (for non-Google users) */}
+                {selectedMember.auth_provider !== 'google' && (
+                  <Button
+                    onClick={handleSaveProfile}
+                    disabled={memberActionLoading === selectedMember.user_id}
+                    className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                  >
+                    <Save className="w-4 h-4 mr-2" />
+                    Save profile
+                  </Button>
+                )}
+
                 {/* Reset Password (for non-Google users) */}
                 {selectedMember.auth_provider !== 'google' && (
                   <Button

@@ -269,7 +269,7 @@ const AdminPage = () => {
     <div className="min-h-screen bg-gray-50">
       <Header />
       <div className="pt-24 pb-16 px-6">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {/* Admin Header */}
           <div className="flex items-center gap-4 mb-8">
             <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
@@ -281,26 +281,33 @@ const AdminPage = () => {
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="flex gap-2 mb-8 border-b border-gray-200 overflow-x-auto">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-3 font-sans text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                    activeTab === tab.id
-                      ? 'border-[#B8860B] text-[#B8860B]'
-                      : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {/* Sidebar + Content Layout */}
+          <div className="flex gap-6">
+            {/* Sidebar Navigation */}
+            <div className="w-56 flex-shrink-0">
+              <nav className="bg-white rounded-lg border-2 p-2 sticky top-24">
+                {tabs.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-sans text-sm font-medium transition-colors ${
+                        activeTab === tab.id
+                          ? 'bg-[#B8860B]/10 text-[#B8860B]'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Main Content */}
+            <div className="flex-1 min-w-0">
 
           {/* Stats Tab */}
           {activeTab === 'stats' && (
@@ -930,6 +937,8 @@ const AdminPage = () => {
           {activeTab === 'deployment' && (
             <DeploymentTab />
           )}
+            </div>
+          </div>
         </div>
       </div>
       <Footer />

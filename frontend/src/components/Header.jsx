@@ -163,7 +163,8 @@ const Header = () => {
                     <User className="w-4 h-4 mr-2" />
                     Profile
                   </DropdownMenuItem>
-                  {(user?.membership_tier === 'supporter' || user?.membership_tier === 'premium' || user?.role === 'admin') && (
+                  {/* Members link only for premium non-admins */}
+                  {(user?.membership_tier === 'supporter' || user?.membership_tier === 'premium') && user?.role !== 'admin' && (
                     <DropdownMenuItem onClick={() => navigate('/members')} className="cursor-pointer font-sans">
                       <Crown className="w-4 h-4 mr-2 text-amber-500" />
                       Members

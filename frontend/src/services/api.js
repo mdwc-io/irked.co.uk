@@ -187,6 +187,14 @@ export const adminApi = {
     });
   },
   
+  updateUserProfile: async (userId, data) => {
+    return fetchWithAuth(`/api/admin/users/${userId}/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  },
+  
   suspendUser: async (userId) => {
     return fetchWithAuth(`/api/admin/users/${userId}/suspend`, {
       method: 'PUT',

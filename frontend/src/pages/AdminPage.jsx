@@ -573,6 +573,16 @@ const AdminPage = () => {
                       />
                       <p className="text-xs text-gray-500 mt-1 font-sans">These appear as tags under your name</p>
                     </div>
+                    <div>
+                      <Label className="font-sans">Primary author email</Label>
+                      <Input
+                        value={siteSettings.primary_author_email || ''}
+                        onChange={(e) => setSiteSettings(prev => ({ ...prev, primary_author_email: e.target.value }))}
+                        placeholder="dan@irked.co.uk"
+                        className="mt-1 font-sans"
+                      />
+                      <p className="text-xs text-gray-500 mt-1 font-sans">This author appears on the homepage featured section</p>
+                    </div>
                   </div>
 
                   {/* Social Links */}

@@ -1,4 +1,6 @@
 import uuid
+import secrets
+import bcrypt
 import aiohttp
 from datetime import datetime, timezone, timedelta
 from fastapi import HTTPException, Request, Cookie
@@ -7,6 +9,108 @@ from typing import Optional
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 # REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+
+
+def hash_password(password: str) -> str:
+    """Hash a password using bcrypt."""
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    """Verify a password against its hash."""
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+
+async def authenticate_with_password(email: str, password: str, db: AsyncIOMotorDatabase):
+    """Authenticate user with email and password."""
+    # Find user by email
+    user_doc = await db.users.find_one({"email": email}, {"_id": 0})
+    
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    # Check if user has a password set
+    if not user_doc.get("password_hash"):
+        raise HTTPException(status_code=401, detail="Password login not enabled for this account. Use Google sign-in.")
+    
+    # Verify password
+    if not verify_password(password, user_doc["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    # Create session token
+    session_token = secrets.token_urlsafe(32)
+    session_doc = {
+        "user_id": user_doc["user_id"],
+        "session_token": session_token,
+        "expires_at": datetime.now(timezone.utc) + timedelta(days=7),
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.user_sessions.insert_one(session_doc)
+    
+    # Return user without password_hash, convert datetime to ISO string
+    user_response = {}
+    for k, v in user_doc.items():
+        if k == "password_hash":
+            continue
+        if isinstance(v, datetime):
+            user_response[k] = v.isoformat()
+        else:
+            user_response[k] = v
+    
+    return {
+        "user": user_response,
+        "session_token": session_token
+    }
+
+
+async def create_admin_accounts(db: AsyncIOMotorDatabase):
+    """Create admin accounts if they don't exist."""
+    admin_accounts = [
+        {
+            "email": "dan@irked.co.uk",
+            "password": "ThiccBeef1977&",
+            "name": "Dan",
+            "role": "admin"
+        },
+        {
+            "email": "martin@irked.co.uk", 
+            "password": "Cossins114$",
+            "name": "Martin",
+            "role": "admin"
+        }
+    ]
+    
+    for account in admin_accounts:
+        existing = await db.users.find_one({"email": account["email"]})
+        if not existing:
+            user_id = f"admin_{uuid.uuid4().hex[:8]}"
+            user_doc = {
+                "user_id": user_id,
+                "email": account["email"],
+                "name": account["name"],
+                "picture": f"https://ui-avatars.com/api/?name={account['name']}&background=B8860B&color=fff",
+                "password_hash": hash_password(account["password"]),
+                "role": account["role"],
+                "membership_tier": "premium",
+                "stripe_customer_id": None,
+                "show_in_directory": True,
+                "created_at": datetime.now(timezone.utc),
+                "updated_at": datetime.now(timezone.utc)
+            }
+            await db.users.insert_one(user_doc)
+            print(f"Created admin account: {account['email']}")
+        else:
+            # Update existing account to admin with password
+            await db.users.update_one(
+                {"email": account["email"]},
+                {"$set": {
+                    "role": "admin",
+                    "password_hash": hash_password(account["password"]),
+                    "membership_tier": "premium",
+                    "updated_at": datetime.now(timezone.utc)
+                }}
+            )
+            print(f"Updated admin account: {account['email']}")
 
 async def exchange_session_id(session_id: str, db: AsyncIOMotorDatabase):
     """Exchange session_id for user data and create session."""

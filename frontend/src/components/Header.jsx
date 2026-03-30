@@ -11,13 +11,15 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import SearchModal from './SearchModal';
+import LoginModal from './LoginModal';
 import { MessageSquare, Menu, X, Home, LogIn, User, LogOut, LayoutDashboard, Search, Crown, PenLine } from 'lucide-react';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const { user, login, logout, isAuthenticated } = useAuth();
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const { user, login, logout, isAuthenticated, checkAuth } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -175,7 +177,7 @@ const Header = () => {
               </div>
             ) : (
               <Button
-                onClick={login}
+                onClick={() => setIsLoginOpen(true)}
                 className="bg-gray-600 hover:bg-gray-900 text-white transition-all duration-300 font-sans"
                 data-testid="login-button"
               >
@@ -200,6 +202,16 @@ const Header = () => {
 
         {/* Search Modal */}
         <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+
+        {/* Login Modal */}
+        <LoginModal 
+          isOpen={isLoginOpen} 
+          onClose={() => setIsLoginOpen(false)} 
+          onSuccess={async () => {
+            await checkAuth();
+            navigate('/dashboard');
+          }}
+        />
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
@@ -250,7 +262,7 @@ const Header = () => {
                 </>
               ) : (
                 <Button
-                  onClick={login}
+                  onClick={() => setIsLoginOpen(true)}
                   className="bg-gray-600 hover:bg-gray-900 text-white w-full mt-2 font-sans transition-all duration-300"
                 >
                   <LogIn className="w-4 h-4 mr-2" />

@@ -11,7 +11,10 @@ import uuid
 from typing import Optional, List
 
 from models import *
-from auth import exchange_session_id, get_current_user, require_admin, set_session_cookie
+from auth import (
+    exchange_session_id, get_current_user, require_admin, set_session_cookie,
+    authenticate_with_password, create_admin_accounts
+)
 from emergentintegrations.payments.stripe.checkout import (
     StripeCheckout,
     CheckoutSessionResponse,
@@ -103,6 +106,14 @@ async def logout(
     response = JSONResponse(content={"message": "Logged out successfully"})
     response.delete_cookie("session_token", path="/")
     return response
+
+
+@api_router.post("/auth/login")
+async def login_with_password(credentials: LoginCredentials):
+    """Login with email and password."""
+    result = await authenticate_with_password(credentials.email, credentials.password, db)
+    response = JSONResponse(content=result)
+    return set_session_cookie(response, result["session_token"])
 
 
 # ==================== RSS FEED ====================
@@ -737,6 +748,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.on_event("startup")
+async def startup_event():
+    """Initialize admin accounts on startup."""
+    await create_admin_accounts(db)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

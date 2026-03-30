@@ -38,6 +38,10 @@ class User(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+class LoginCredentials(BaseModel):
+    email: str
+    password: str
+
 class UserSession(BaseModel):
     user_id: str
     session_token: str
@@ -196,6 +200,7 @@ class SiteSettings(BaseModel):
     tagline: str = "Sometimes you just need to vent"
     description: str = "A space for honest expression and authentic voices."
     author: AuthorSettings = AuthorSettings()
+    primary_author_email: str = "dan@irked.co.uk"  # Primary author shown on homepage
     social_links: dict = {}
     social_handles: dict = {}
     social_credentials: dict = {}
@@ -208,6 +213,7 @@ class SiteSettingsUpdate(BaseModel):
     tagline: Optional[str] = None
     description: Optional[str] = None
     author: Optional[dict] = None
+    primary_author_email: Optional[str] = None
     social_links: Optional[dict] = None
     social_handles: Optional[dict] = None
     social_credentials: Optional[dict] = None

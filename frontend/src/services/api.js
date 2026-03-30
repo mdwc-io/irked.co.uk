@@ -472,6 +472,19 @@ export const stripeSettingsApi = {
   },
 };
 
+// Audio Rants (TTS) API
+export const audioApi = {
+  getInfo: async (postId) => {
+    const response = await fetch(`${API_URL}/api/posts/${postId}/audio/info`);
+    if (!response.ok) throw new Error('Failed to get audio info');
+    return response.json();
+  },
+  
+  getAudioUrl: (postId, voice = 'nova', speed = 1.0) => {
+    return `${API_URL}/api/posts/${postId}/audio?voice=${voice}&speed=${speed}`;
+  },
+};
+
 // Static data (categories and hero don't need API)
 export const staticData = {
   hero: {

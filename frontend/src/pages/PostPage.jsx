@@ -7,6 +7,7 @@ import ReadingProgress from '../components/ReadingProgress';
 import RelatedPosts from '../components/RelatedPosts';
 import QuickReactions from '../components/QuickReactions';
 import CommentThread from '../components/CommentThread';
+import AudioPlayer from '../components/AudioPlayer';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -18,7 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
-import { postsApi, commentsApi } from '../services/api';
+import { postsApi, commentsApi, audioApi } from '../services/api';
 import { calculateReadingTime, shareUrls } from '../utils/helpers';
 import { 
   Calendar, MessageCircle, Heart, Bookmark, Share2, 
@@ -41,6 +42,7 @@ const PostPage = () => {
   const [bookmarked, setBookmarked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [audioInfo, setAudioInfo] = useState(null);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -52,6 +54,14 @@ const PostPage = () => {
         
         const commentsData = await commentsApi.getByPost(postId);
         setComments(commentsData);
+        
+        // Fetch audio info
+        try {
+          const audioData = await audioApi.getInfo(postId);
+          setAudioInfo(audioData);
+        } catch (audioErr) {
+          console.log('Audio not available for this post');
+        }
       } catch (err) {
         console.error('Failed to fetch post:', err);
         setError('Post not found');
@@ -280,6 +290,13 @@ const PostPage = () => {
                 {post.content}
               </p>
             </div>
+
+            {/* Audio Player */}
+            {audioInfo?.available && (
+              <div className="mb-8">
+                <AudioPlayer postId={postId} audioInfo={audioInfo} />
+              </div>
+            )}
 
             {/* Tags */}
             {post.tags && post.tags.length > 0 && (

@@ -1,10 +1,11 @@
-# Feature Endpoints - Author Applications, Polls, Analytics, Social Media, Moderation
+# Feature Endpoints - Author Applications, Polls, Analytics, Social Media, Moderation, TTS
 
 import uuid
 import logging
 from datetime import datetime, timezone
 from typing import Optional, List
 from fastapi import APIRouter, HTTPException, Request, Cookie, Query
+from fastapi.responses import Response
 
 from models import *
 from auth import get_current_user, require_admin
@@ -727,3 +728,46 @@ def add_feature_endpoints(api_router: APIRouter, db):
     # ==================== SCHEDULED POSTS ====================
     # Note: /posts/scheduled endpoint is defined in server.py before /posts/{post_id}
     # to ensure proper route matching
+
+    # ==================== AUDIO RANTS (TTS) ====================
+    
+    @api_router.get("/posts/{post_id}/audio/info")
+    async def get_audio_info_endpoint(post_id: str):
+        """Get information about audio availability for a post."""
+        from tts_service import get_audio_info
+        
+        info = await get_audio_info(db, post_id)
+        return info
+    
+    @api_router.get("/posts/{post_id}/audio")
+    async def get_post_audio(
+        post_id: str,
+        voice: str = Query("nova", regex="^(alloy|ash|coral|echo|fable|nova|onyx|sage|shimmer)$"),
+        speed: float = Query(1.0, ge=0.5, le=2.0)
+    ):
+        """
+        Generate and stream audio for a blog post.
+        
+        Args:
+            post_id: The post ID
+            voice: TTS voice (nova, alloy, echo, fable, onyx, shimmer)
+            speed: Playback speed (0.5 to 2.0)
+        
+        Returns:
+            Audio stream in MP3 format
+        """
+        from tts_service import generate_post_audio
+        
+        audio_bytes = await generate_post_audio(db, post_id, voice=voice, speed=speed)
+        
+        if not audio_bytes:
+            raise HTTPException(status_code=404, detail="Audio not available for this post")
+        
+        return Response(
+            content=audio_bytes,
+            media_type="audio/mpeg",
+            headers={
+                "Content-Disposition": f"inline; filename=\"{post_id}.mp3\"",
+                "Cache-Control": "public, max-age=3600"  # Cache for 1 hour
+            }
+        )

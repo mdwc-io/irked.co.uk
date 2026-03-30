@@ -847,26 +847,31 @@ async def update_stripe_settings(
 # Include the router in the main app
 app.include_router(api_router)
 
-# Get frontend URL for CORS
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "")
+# Get CORS configuration from environment
+CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "*")
 
-# Build allowed origins list
-allowed_origins = [
-    "http://localhost:3000",
-    "https://localhost:3000",
-]
-if FRONTEND_URL:
-    allowed_origins.append(FRONTEND_URL)
-# Also allow the preview domain pattern
-allowed_origins.append("https://design-hub-290.preview.emergentagent.com")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=allowed_origins,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Build allowed origins - support comma-separated list or wildcard
+if CORS_ORIGINS == "*":
+    # Use regex pattern to allow all emergentagent.com subdomains and emergent.host
+    app.add_middleware(
+        CORSMiddleware,
+        allow_credentials=True,
+        allow_origin_regex=r"https://.*\.(emergentagent\.com|emergent\.host)|http://localhost:\d+",
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+else:
+    allowed_origins = [origin.strip() for origin in CORS_ORIGINS.split(",")]
+    # Always include localhost for development
+    if "http://localhost:3000" not in allowed_origins:
+        allowed_origins.append("http://localhost:3000")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_credentials=True,
+        allow_origins=allowed_origins,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 @app.on_event("startup")
 async def startup_event():

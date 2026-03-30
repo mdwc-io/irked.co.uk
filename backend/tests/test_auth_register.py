@@ -47,7 +47,7 @@ class TestAuthLogin:
         assert response.status_code == 401, f"Expected 401, got {response.status_code}"
         data = response.json()
         assert "detail" in data
-        print(f"✓ Login correctly rejected with invalid password")
+        print("✓ Login correctly rejected with invalid password")
     
     def test_login_with_nonexistent_email(self):
         """Test login fails with non-existent email"""
@@ -61,7 +61,7 @@ class TestAuthLogin:
         print(f"Non-existent email response: {response.status_code}")
         
         assert response.status_code == 401, f"Expected 401, got {response.status_code}"
-        print(f"✓ Login correctly rejected for non-existent email")
+        print("✓ Login correctly rejected for non-existent email")
 
 
 class TestAuthRegister:
@@ -102,7 +102,7 @@ class TestAuthRegister:
             }
         )
         assert login_response.status_code == 200, "Should be able to login with new account"
-        print(f"✓ Login with new account successful")
+        print("✓ Login with new account successful")
     
     def test_register_duplicate_email(self):
         """Test registration fails with existing email"""
@@ -120,7 +120,7 @@ class TestAuthRegister:
         data = response.json()
         assert "detail" in data
         assert "already exists" in data["detail"].lower()
-        print(f"✓ Registration correctly rejected for duplicate email")
+        print("✓ Registration correctly rejected for duplicate email")
     
     def test_register_short_password(self):
         """Test registration fails with password < 8 characters"""
@@ -140,7 +140,7 @@ class TestAuthRegister:
         data = response.json()
         assert "detail" in data
         assert "8 characters" in data["detail"].lower()
-        print(f"✓ Registration correctly rejected for short password")
+        print("✓ Registration correctly rejected for short password")
 
 
 class TestAuthSession:
@@ -169,7 +169,7 @@ class TestAuthSession:
         assert me_response.status_code == 200
         data = me_response.json()
         assert data["email"] == "martin@irked.co.uk"
-        print(f"✓ Session token works correctly")
+        print("✓ Session token works correctly")
     
     def test_get_me_without_session(self):
         """Test /api/auth/me fails without session"""
@@ -177,7 +177,7 @@ class TestAuthSession:
         print(f"Get me without session: {response.status_code}")
         
         assert response.status_code == 401
-        print(f"✓ Correctly requires authentication")
+        print("✓ Correctly requires authentication")
 
 
 if __name__ == "__main__":

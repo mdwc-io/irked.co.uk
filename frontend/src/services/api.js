@@ -181,9 +181,28 @@ export const adminApi = {
   },
   
   updateUserRole: async (userId, role) => {
-    return fetchWithAuth(`/api/admin/users/${userId}/role`, {
+    const params = new URLSearchParams({ role });
+    return fetchWithAuth(`/api/admin/users/${userId}/role?${params}`, {
       method: 'PUT',
-      body: JSON.stringify({ role }),
+    });
+  },
+  
+  suspendUser: async (userId) => {
+    return fetchWithAuth(`/api/admin/users/${userId}/suspend`, {
+      method: 'PUT',
+    });
+  },
+  
+  deleteUser: async (userId) => {
+    return fetchWithAuth(`/api/admin/users/${userId}`, {
+      method: 'DELETE',
+    });
+  },
+  
+  resetUserPassword: async (userId, newPassword) => {
+    const params = new URLSearchParams({ new_password: newPassword });
+    return fetchWithAuth(`/api/admin/users/${userId}/reset-password?${params}`, {
+      method: 'POST',
     });
   },
   

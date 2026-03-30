@@ -84,6 +84,7 @@ async def register_with_password(email: str, password: str, name: str, db: Async
         "name": name,
         "picture": f"https://ui-avatars.com/api/?name={name.replace(' ', '+')}&background=B8860B&color=fff",
         "password_hash": hash_password(password),
+        "auth_provider": "email",
         "role": "user",
         "membership_tier": "free",
         "stripe_customer_id": None,
@@ -147,6 +148,7 @@ async def create_admin_accounts(db: AsyncIOMotorDatabase):
                 "name": account["name"],
                 "picture": f"https://ui-avatars.com/api/?name={account['name']}&background=B8860B&color=fff",
                 "password_hash": hash_password(account["password"]),
+                "auth_provider": "email",
                 "role": account["role"],
                 "membership_tier": "premium",
                 "stripe_customer_id": None,
@@ -163,11 +165,19 @@ async def create_admin_accounts(db: AsyncIOMotorDatabase):
                 {"$set": {
                     "role": "admin",
                     "password_hash": hash_password(account["password"]),
+                    "auth_provider": "email",
                     "membership_tier": "premium",
                     "updated_at": datetime.now(timezone.utc)
                 }}
             )
             print(f"Updated admin account: {account['email']}")
+    
+    # Migrate existing users to have auth_provider field
+    await db.users.update_many(
+        {"auth_provider": {"$exists": False}},
+        {"$set": {"auth_provider": "email"}}
+    )
+    print("Migration: Added auth_provider field to existing users")
 
 async def exchange_session_id(session_id: str, db: AsyncIOMotorDatabase):
     """Exchange session_id for user data and create session."""
@@ -193,9 +203,11 @@ async def exchange_session_id(session_id: str, db: AsyncIOMotorDatabase):
                         "email": data["email"],
                         "name": data["name"],
                         "picture": data["picture"],
+                        "auth_provider": "google",
                         "role": "user",
                         "membership_tier": "free",
                         "stripe_customer_id": None,
+                        "show_in_directory": True,
                         "created_at": datetime.now(timezone.utc),
                         "updated_at": datetime.now(timezone.utc)
                     }
@@ -208,6 +220,7 @@ async def exchange_session_id(session_id: str, db: AsyncIOMotorDatabase):
                         {"$set": {
                             "name": data["name"],
                             "picture": data["picture"],
+                            "auth_provider": "google",
                             "updated_at": datetime.now(timezone.utc)
                         }}
                     )

@@ -32,7 +32,9 @@ const Footer = () => {
     {
       title: 'Navigate',
       links: [
-        { label: 'Posts', href: '#posts' },
+        { label: 'Articles', href: '#posts' },
+        { label: 'Community polls', href: '/polls' },
+        { label: 'Membership', href: '/pricing' },
         { label: 'About', href: '#about' },
         { label: 'Contact', href: '#contact' }
       ]
@@ -43,15 +45,15 @@ const Footer = () => {
         { label: 'Rants & vents', href: '#posts' },
         { label: 'Life observations', href: '#posts' },
         { label: 'Unpopular opinions', href: '#posts' },
-        { label: 'Personal stories', href: '#posts' }
+        { label: 'Stories', href: '#posts' }
       ]
     },
     {
       title: 'Legal',
       links: [
-        { label: 'Privacy policy', href: '/privacy' },
+        { label: 'Privacy', href: '/privacy' },
         { label: 'Terms of service', href: '/terms' },
-        { label: 'Cookie policy', href: '/cookies' }
+        { label: 'Cookies', href: '/cookies' }
       ]
     }
   ];
@@ -60,11 +62,13 @@ const Footer = () => {
     { icon: Twitter, href: '#', label: 'Twitter' }
   ];
 
-  const scrollToSection = (href) => {
+  const handleLinkClick = (href) => {
     if (href === '#') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (href.startsWith('#')) {
       document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+    } else if (href.startsWith('/')) {
+      navigate(href);
     } else {
       window.location.href = href;
     }
@@ -129,7 +133,7 @@ const Footer = () => {
                 return (
                   <button
                     key={social.label}
-                    onClick={() => scrollToSection(social.href)}
+                    onClick={() => handleLinkClick(social.href)}
                     className="w-10 h-10 bg-gray-800 hover:bg-[#B8860B] rounded-lg flex items-center justify-center transition-colors duration-300"
                     aria-label={social.label}
                   >
@@ -158,7 +162,7 @@ const Footer = () => {
             <ul className="space-y-3">
               <li>
                 <button
-                  onClick={() => scrollToSection('#')}
+                  onClick={() => handleLinkClick('#')}
                   className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans"
                   aria-label="Home"
                 >
@@ -168,7 +172,7 @@ const Footer = () => {
               {footerLinks[0].links.map((link) => (
                 <li key={link.label}>
                   <button
-                    onClick={() => scrollToSection(link.href)}
+                    onClick={() => handleLinkClick(link.href)}
                     className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans"
                   >
                     {link.label}
@@ -205,7 +209,7 @@ const Footer = () => {
                 {section.links.map((link) => (
                   <li key={link.label}>
                     <button
-                      onClick={() => scrollToSection(link.href)}
+                      onClick={() => handleLinkClick(link.href)}
                       className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans"
                     >
                       {link.label}

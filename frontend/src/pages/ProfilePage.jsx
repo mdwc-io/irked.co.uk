@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -17,10 +17,19 @@ import {
 
 const ProfilePage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const [savedPosts, setSavedPosts] = useState([]);
   const [paymentHistory, setPaymentHistory] = useState([]);
-  const [activeTab, setActiveTab] = useState('profile');
+  
+  // Map URL params to tab names
+  const getInitialTab = () => {
+    const param = searchParams.get('tab');
+    if (param === 'saved') return 'saved_posts';
+    return param || 'profile';
+  };
+  
+  const [activeTab, setActiveTab] = useState(getInitialTab());
   const [loadingData, setLoadingData] = useState(false);
 
   useEffect(() => {
@@ -72,12 +81,12 @@ const ProfilePage = () => {
       price: '£0',
       period: 'forever',
       features: ['Read all posts', 'Comment on posts', 'Like and bookmark'],
-      current: user.membership_tier === 'free'
+      current: user.membership_tier === 'free' || !user.membership_tier
     },
     {
       id: 'supporter',
       name: 'Supporter',
-      price: '£4.99',
+      price: '£3',
       period: 'month',
       features: ['All Free features', 'Ad-free experience', 'Early access to posts', 'Supporter badge'],
       current: user.membership_tier === 'supporter',
@@ -86,12 +95,15 @@ const ProfilePage = () => {
     {
       id: 'premium',
       name: 'Premium',
-      price: '£9.99',
+      price: '£7',
       period: 'month',
       features: ['All Supporter features', 'Exclusive content', 'Direct author access', 'Premium badge'],
       current: user.membership_tier === 'premium'
     }
   ];
+
+  // Admin users automatically have premium access
+  const isAdmin = user.role === 'admin';
 
   const handleUpgrade = async (tier) => {
     try {
@@ -176,7 +188,9 @@ const ProfilePage = () => {
               <CardHeader>
                 <CardTitle className="font-sans">Profile information</CardTitle>
                 <CardDescription className="font-serif">
-                  Your account details from Google sign-in
+                  {user.auth_provider === 'google' 
+                    ? 'Your account details from Google sign-in'
+                    : 'Your account details'}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -187,6 +201,14 @@ const ProfilePage = () => {
                 <div>
                   <Label className="font-sans">Email address</Label>
                   <Input value={user.email} disabled className="mt-1 font-sans" />
+                </div>
+                <div>
+                  <Label className="font-sans">Sign-in method</Label>
+                  <Input 
+                    value={user.auth_provider === 'google' ? 'Google account' : 'Email and password'} 
+                    disabled 
+                    className="mt-1 font-sans" 
+                  />
                 </div>
                 <div>
                   <Label className="font-sans">Member since</Label>
@@ -239,55 +261,80 @@ const ProfilePage = () => {
           )}
 
           {activeTab === 'membership' && (
-            <div className="grid md:grid-cols-3 gap-6">
-              {membershipTiers.map((tier) => (
-                <Card 
-                  key={tier.id} 
-                  className={`border-2 relative ${
-                    tier.recommended ? 'border-[#B8860B]' : ''
-                  } ${tier.current ? 'bg-gray-50' : ''}`}
-                >
-                  {tier.recommended && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                      <Badge className="bg-[#B8860B] text-white font-sans">Recommended</Badge>
+            <div>
+              {/* Admin notice */}
+              {isAdmin && (
+                <Card className="border-2 border-green-200 bg-green-50 mb-6">
+                  <CardContent className="py-4">
+                    <div className="flex items-center gap-3">
+                      <Crown className="w-6 h-6 text-green-600" />
+                      <div>
+                        <p className="font-bold text-green-800 font-sans">Admin privileges active</p>
+                        <p className="text-sm text-green-700 font-sans">As an admin, you have full access to all premium features without requiring a subscription.</p>
+                      </div>
                     </div>
-                  )}
-                  <CardHeader className="text-center">
-                    <CardTitle className="font-sans">{tier.name}</CardTitle>
-                    <div className="mt-2">
-                      <span className="text-3xl font-bold text-gray-900">{tier.price}</span>
-                      <span className="text-gray-600 font-sans">/{tier.period}</span>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-3 mb-6">
-                      {tier.features.map((feature, index) => (
-                        <li key={index} className="flex items-center gap-2 text-sm font-sans">
-                          <Check className="w-4 h-4 text-green-500" />
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                    {tier.current ? (
-                      <Button disabled className="w-full font-sans">
-                        Current plan
-                      </Button>
-                    ) : tier.id === 'free' ? (
-                      <Button variant="outline" disabled className="w-full font-sans">
-                        Basic plan
-                      </Button>
-                    ) : (
-                      <Button 
-                        onClick={() => handleUpgrade(tier.id)}
-                        className="w-full bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
-                      >
-                        Upgrade
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    )}
                   </CardContent>
                 </Card>
-              ))}
+              )}
+              
+              <div className="grid md:grid-cols-3 gap-6">
+                {membershipTiers.map((tier) => (
+                  <Card 
+                    key={tier.id} 
+                    className={`border-2 relative ${
+                      tier.recommended && !isAdmin ? 'border-[#B8860B]' : ''
+                    } ${tier.current || (isAdmin && tier.id === 'premium') ? 'bg-gray-50' : ''}`}
+                  >
+                    {tier.recommended && !isAdmin && (
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <Badge className="bg-[#B8860B] text-white font-sans">Recommended</Badge>
+                      </div>
+                    )}
+                    <CardHeader className="text-center">
+                      <CardTitle className="font-sans">{tier.name}</CardTitle>
+                      <div className="mt-2">
+                        <span className="text-3xl font-bold text-gray-900">{tier.price}</span>
+                        <span className="text-gray-600 font-sans">/{tier.period}</span>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-3 mb-6">
+                        {tier.features.map((feature, index) => (
+                          <li key={index} className="flex items-center gap-2 text-sm font-sans">
+                            <Check className="w-4 h-4 text-green-500" />
+                            {feature}
+                          </li>
+                        ))}
+                      </ul>
+                      {isAdmin && tier.id === 'premium' ? (
+                        <Button disabled className="w-full font-sans bg-green-600">
+                          Admin access
+                        </Button>
+                      ) : tier.current ? (
+                        <Button disabled className="w-full font-sans">
+                          Current plan
+                        </Button>
+                      ) : tier.id === 'free' ? (
+                        <Button variant="outline" disabled className="w-full font-sans">
+                          Basic plan
+                        </Button>
+                      ) : isAdmin ? (
+                        <Button variant="outline" disabled className="w-full font-sans">
+                          Not required
+                        </Button>
+                      ) : (
+                        <Button 
+                          onClick={() => handleUpgrade(tier.id)}
+                          className="w-full bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                        >
+                          Upgrade
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
           )}
 

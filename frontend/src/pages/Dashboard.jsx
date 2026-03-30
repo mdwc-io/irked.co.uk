@@ -163,13 +163,17 @@ const Dashboard = () => {
                   <Button 
                     variant="outline" 
                     className="w-full justify-start border-2 font-sans hover:bg-[#B8860B] hover:text-white hover:border-[#B8860B]"
+                    onClick={() => navigate('/rant')}
+                    data-testid="quick-action-write-post"
                   >
                     <FileText className="w-4 h-4 mr-2" />
-                    Write a post
+                    Write a rant
                   </Button>
                   <Button 
                     variant="outline" 
                     className="w-full justify-start border-2 font-sans hover:bg-[#B8860B] hover:text-white hover:border-[#B8860B]"
+                    onClick={() => navigate('/profile?tab=saved')}
+                    data-testid="quick-action-saved-posts"
                   >
                     <BookMarked className="w-4 h-4 mr-2" />
                     View saved posts
@@ -177,6 +181,8 @@ const Dashboard = () => {
                   <Button 
                     variant="outline" 
                     className="w-full justify-start border-2 font-sans hover:bg-[#B8860B] hover:text-white hover:border-[#B8860B]"
+                    onClick={() => navigate('/profile')}
+                    data-testid="quick-action-settings"
                   >
                     <Settings className="w-4 h-4 mr-2" />
                     Account settings

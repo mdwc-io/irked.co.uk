@@ -355,7 +355,7 @@ class TestFeatureIntegration:
         
         if test_user:
             assert test_user.get('show_in_directory') == True
-            print(f"✓ Member directory integration test passed - user found with correct settings")
+            print("✓ Member directory integration test passed - user found with correct settings")
         else:
             print(f"✓ Member directory integration test passed - {len(members)} members in directory")
 

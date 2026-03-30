@@ -288,7 +288,7 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         user = await get_current_user(request, db, session_token)
         await require_admin(user)
         
-        if role not in ["user", "admin"]:
+        if role not in ["user", "author", "admin"]:
             raise HTTPException(status_code=400, detail="Invalid role")
         
         await db.users.update_one(
@@ -297,6 +297,116 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         )
         
         return {"message": f"User role updated to {role}"}
+    
+    
+    @api_router.put("/admin/users/{user_id}/suspend")
+    async def suspend_user(
+        user_id: str,
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Suspend a user (admin only)."""
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        # Prevent self-suspension
+        if user["user_id"] == user_id:
+            raise HTTPException(status_code=400, detail="Cannot suspend yourself")
+        
+        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Toggle suspension
+        is_suspended = not target_user.get("is_suspended", False)
+        
+        await db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {"is_suspended": is_suspended, "updated_at": datetime.now(timezone.utc)}}
+        )
+        
+        # Invalidate user sessions if suspending
+        if is_suspended:
+            await db.user_sessions.delete_many({"user_id": user_id})
+        
+        return {"message": f"User {'suspended' if is_suspended else 'unsuspended'}", "is_suspended": is_suspended}
+    
+    
+    @api_router.delete("/admin/users/{user_id}")
+    async def delete_user(
+        user_id: str,
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Delete a user (admin only)."""
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        # Prevent self-deletion
+        if user["user_id"] == user_id:
+            raise HTTPException(status_code=400, detail="Cannot delete yourself")
+        
+        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Prevent deleting other admins
+        if target_user.get("role") == "admin":
+            raise HTTPException(status_code=400, detail="Cannot delete other administrators")
+        
+        # Delete user and related data
+        await db.users.delete_one({"user_id": user_id})
+        await db.user_sessions.delete_many({"user_id": user_id})
+        await db.bookmarks.delete_many({"user_id": user_id})
+        await db.post_likes.delete_many({"user_id": user_id})
+        
+        # Anonymize comments instead of deleting
+        await db.comments.update_many(
+            {"author_id": user_id},
+            {"$set": {"author_id": "deleted", "author_name": "Deleted User"}}
+        )
+        
+        return {"message": "User deleted successfully"}
+    
+    
+    @api_router.post("/admin/users/{user_id}/reset-password")
+    async def admin_reset_password(
+        user_id: str,
+        new_password: str,
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Reset a user's password (admin only). Only works for JWT users."""
+        from passlib.context import CryptContext
+        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Check if user uses password auth
+        if target_user.get("auth_provider") == "google":
+            raise HTTPException(status_code=400, detail="Cannot reset password for Google sign-in users")
+        
+        # Validate new password
+        if len(new_password) < 8:
+            raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+        
+        # Hash and update password
+        hashed_password = pwd_context.hash(new_password)
+        
+        await db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {"password_hash": hashed_password, "updated_at": datetime.now(timezone.utc)}}
+        )
+        
+        # Invalidate existing sessions to force re-login
+        await db.user_sessions.delete_many({"user_id": user_id})
+        
+        return {"message": "Password reset successfully"}
     
     
     @api_router.get("/admin/stats")

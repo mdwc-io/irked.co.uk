@@ -42,12 +42,12 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 
 ## Implementation Status
 
-### Completed ✅ (28 March 2025)
+### Completed ✅ (30 March 2025)
 
 **Core Features:**
 - [x] Full frontend-backend integration
 - [x] Google OAuth via Emergent Platform
-- [x] JWT username/password login for admins
+- [x] JWT username/password login for admins & users
 - [x] Stripe payments (subscriptions + tips)
 - [x] Post CRUD with rich text editing
 - [x] Comments (threaded/nested replies)
@@ -109,6 +109,22 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Public bio and interests fields
 - [x] Social links display
 
+**Admin Member Management (NEW - 30 March 2025):**
+- [x] Members tab in Admin dashboard
+- [x] View all members with stats (total, admins, authors, paid)
+- [x] Role management (User/Author/Admin dropdown)
+- [x] Suspend/unsuspend users
+- [x] Delete users (with comment anonymization)
+- [x] Password reset for JWT users (not Google OAuth)
+- [x] Auth provider badge (Google/Email)
+
+**Profile Improvements (NEW - 30 March 2025):**
+- [x] Dynamic auth method text (Google vs Email/Password)
+- [x] Sign-in method field display
+- [x] Correct pricing display (£0/£3/£7)
+- [x] Admin privilege notice on Membership tab
+- [x] Admin bypass for subscription requirements
+
 **UI/UX Enhancements:**
 - [x] Trending posts sidebar
 - [x] Rant of the Week featured card
@@ -120,6 +136,8 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Pricing page with tier badges (Free/Supporter/Premium)
 - [x] Clickable category boxes for filtering
 - [x] Compact search icon in navbar
+- [x] Dashboard Quick actions (Write a rant, View saved, Account settings)
+- [x] Footer navigation cleanup (no P-word overload)
 
 **Audio Rants (TTS) - NEW:**
 - [x] Text-to-speech using OpenAI TTS (via Emergent Key)
@@ -191,6 +209,7 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 ```
 
 ## Test Reports
+- `/app/test_reports/iteration_13.json` - 13/13 tests passing (100%) - Admin member management, Profile improvements, Quick actions, Footer links
 - `/app/test_reports/iteration_8.json` - 15/15 tests passing (100%) - Audio Rants TTS
 - `/app/test_reports/iteration_7.json` - 15/15 tests passing (100%) - Favicon + Stripe settings
 - `/app/test_reports/iteration_6.json` - 19/19 tests passing (100%) - AI moderation, scheduled posts, member directory

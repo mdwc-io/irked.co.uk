@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
@@ -44,36 +44,36 @@ const PostPage = () => {
   const [linkCopied, setLinkCopied] = useState(false);
   const [audioInfo, setAudioInfo] = useState(null);
 
-  useEffect(() => {
-    const fetchPost = async () => {
+  const fetchPostData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const postData = await postsApi.getById(postId);
+      setPost(postData);
+      setLikeCount(postData.like_count || 0);
+      
+      const commentsData = await commentsApi.getByPost(postId);
+      setComments(commentsData);
+      
+      // Fetch audio info
       try {
-        setLoading(true);
-        const postData = await postsApi.getById(postId);
-        setPost(postData);
-        setLikeCount(postData.like_count || 0);
-        
-        const commentsData = await commentsApi.getByPost(postId);
-        setComments(commentsData);
-        
-        // Fetch audio info
-        try {
-          const audioData = await audioApi.getInfo(postId);
-          setAudioInfo(audioData);
-        } catch (audioErr) {
-          console.log('Audio not available for this post');
-        }
-      } catch (err) {
-        console.error('Failed to fetch post:', err);
-        setError('Post not found');
-      } finally {
-        setLoading(false);
+        const audioData = await audioApi.getInfo(postId);
+        setAudioInfo(audioData);
+      } catch {
+        // Audio not available for this post - that's fine
       }
-    };
-
-    fetchPost();
+    } catch (err) {
+      console.error('Failed to fetch post:', err);
+      setError('Post not found');
+    } finally {
+      setLoading(false);
+    }
   }, [postId]);
 
-  const handleLike = async () => {
+  useEffect(() => {
+    fetchPostData();
+  }, [fetchPostData]);
+
+  const handleLike = useCallback(async () => {
     if (!isAuthenticated) {
       login();
       return;
@@ -85,9 +85,9 @@ const PostPage = () => {
     } catch (err) {
       console.error('Failed to toggle like:', err);
     }
-  };
+  }, [postId, isAuthenticated, login]);
 
-  const handleBookmark = async () => {
+  const handleBookmark = useCallback(async () => {
     if (!isAuthenticated) {
       login();
       return;
@@ -98,10 +98,16 @@ const PostPage = () => {
     } catch (err) {
       console.error('Failed to toggle bookmark:', err);
     }
-  };
+  }, [postId, isAuthenticated, login]);
 
-  const handleShare = async () => {
-    if (navigator.share) {
+  const handleCopyLink = useCallback(() => {
+    navigator.clipboard.writeText(window.location.href);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
+  }, []);
+
+  const handleShare = useCallback(async () => {
+    if (navigator.share && post) {
       await navigator.share({
         title: post.title,
         text: post.excerpt,
@@ -110,25 +116,21 @@ const PostPage = () => {
     } else {
       handleCopyLink();
     }
-  };
+  }, [post, handleCopyLink]);
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2000);
-  };
-
-  const handleShareTwitter = () => {
+  const handleShareTwitter = useCallback(() => {
+    if (!post) return;
     const url = shareUrls.twitter(window.location.href, `${post.title} - Check out this post on Irked!`);
     window.open(url, '_blank', 'width=550,height=420');
-  };
+  }, [post]);
 
-  const handleShareLinkedIn = () => {
+  const handleShareLinkedIn = useCallback(() => {
+    if (!post) return;
     const url = shareUrls.linkedin(window.location.href, post.title);
     window.open(url, '_blank', 'width=550,height=420');
-  };
+  }, [post]);
 
-  const handleSubmitComment = async (e) => {
+  const handleSubmitComment = useCallback(async (e) => {
     e.preventDefault();
     if (!newComment.trim()) return;
     
@@ -140,23 +142,23 @@ const PostPage = () => {
     try {
       setSubmitting(true);
       const comment = await commentsApi.create(postId, newComment);
-      setComments([...comments, comment]);
+      setComments(prev => [...prev, comment]);
       setNewComment('');
     } catch (err) {
       console.error('Failed to post comment:', err);
     } finally {
       setSubmitting(false);
     }
-  };
+  }, [postId, newComment, isAuthenticated, login]);
 
-  const handleLikeComment = async (commentId) => {
+  const handleLikeComment = useCallback(async (commentId) => {
     if (!isAuthenticated) {
       login();
       return;
     }
     try {
       const result = await commentsApi.toggleLike(commentId);
-      setComments(comments.map(c => 
+      setComments(prev => prev.map(c => 
         c.comment_id === commentId 
           ? { ...c, like_count: result.like_count, liked: result.liked }
           : c
@@ -164,17 +166,17 @@ const PostPage = () => {
     } catch (err) {
       console.error('Failed to like comment:', err);
     }
-  };
+  }, [isAuthenticated, login]);
 
-  const handleDeleteComment = async (commentId) => {
+  const handleDeleteComment = useCallback(async (commentId) => {
     if (!window.confirm('Delete this comment?')) return;
     try {
       await commentsApi.delete(commentId);
-      setComments(comments.filter(c => c.comment_id !== commentId));
+      setComments(prev => prev.filter(c => c.comment_id !== commentId));
     } catch (err) {
       console.error('Failed to delete comment:', err);
     }
-  };
+  }, []);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);

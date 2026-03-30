@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
@@ -69,6 +69,73 @@ const AdminPage = () => {
   // Scheduled posts state
   const [scheduledPosts, setScheduledPosts] = useState([]);
 
+  // Data fetch callbacks
+  const fetchAdminData = useCallback(async () => {
+    if (!isAdmin) return;
+    setLoading(true);
+    try {
+      const [postsData, statsData] = await Promise.all([
+        postsApi.getAll(null, 0, 100).catch(() => []),
+        adminApi.getStats().catch(() => null)
+      ]);
+      setPosts(postsData);
+      setStats(statsData);
+    } catch (err) {
+      console.error('Failed to fetch admin data:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [isAdmin]);
+
+  const fetchModerationQueue = useCallback(async () => {
+    setModerationLoading(true);
+    try {
+      const data = await moderationApi.getQueue();
+      setModerationQueue(data);
+    } catch (err) {
+      console.error('Failed to fetch moderation queue:', err);
+    } finally {
+      setModerationLoading(false);
+    }
+  }, []);
+
+  const fetchAuthorApplications = useCallback(async () => {
+    setApplicationsLoading(true);
+    try {
+      const data = await authorApi.getApplications('pending');
+      setAuthorApplications(data);
+    } catch (err) {
+      console.error('Failed to fetch applications:', err);
+    } finally {
+      setApplicationsLoading(false);
+    }
+  }, []);
+
+  const fetchSocialPlatforms = useCallback(async () => {
+    setSocialLoading(true);
+    try {
+      const [platformsData, credsData] = await Promise.all([
+        socialApi.getPlatforms(),
+        socialApi.getCredentials()
+      ]);
+      setSocialPlatforms(platformsData.platforms || []);
+      setSocialCredentials(credsData || {});
+    } catch (err) {
+      console.error('Failed to fetch platforms:', err);
+    } finally {
+      setSocialLoading(false);
+    }
+  }, []);
+
+  const fetchScheduledPosts = useCallback(async () => {
+    try {
+      const data = await scheduledApi.getScheduled();
+      setScheduledPosts(data || []);
+    } catch (err) {
+      console.error('Failed to fetch scheduled posts:', err);
+    }
+  }, []);
+
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || !isAdmin)) {
       navigate('/', { replace: true });
@@ -76,97 +143,36 @@ const AdminPage = () => {
   }, [authLoading, isAuthenticated, isAdmin, navigate]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      if (!isAdmin) return;
-      setLoading(true);
-      try {
-        const [postsData, statsData] = await Promise.all([
-          postsApi.getAll(null, 0, 100).catch(() => []),
-          adminApi.getStats().catch(() => null)
-        ]);
-        setPosts(postsData);
-        setStats(statsData);
-      } catch (err) {
-        console.error('Failed to fetch admin data:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, [isAdmin]);
+    fetchAdminData();
+  }, [fetchAdminData]);
 
   // Fetch moderation queue when tab changes
   useEffect(() => {
     if (activeTab === 'moderation' && isAdmin) {
-      const fetchQueue = async () => {
-        setModerationLoading(true);
-        try {
-          const data = await moderationApi.getQueue();
-          setModerationQueue(data);
-        } catch (err) {
-          console.error('Failed to fetch moderation queue:', err);
-        } finally {
-          setModerationLoading(false);
-        }
-      };
-      fetchQueue();
+      fetchModerationQueue();
     }
-  }, [activeTab, isAdmin]);
+  }, [activeTab, isAdmin, fetchModerationQueue]);
 
   // Fetch author applications when tab changes
   useEffect(() => {
     if (activeTab === 'authors' && isAdmin) {
-      const fetchApplications = async () => {
-        setApplicationsLoading(true);
-        try {
-          const data = await authorApi.getApplications('pending');
-          setAuthorApplications(data);
-        } catch (err) {
-          console.error('Failed to fetch applications:', err);
-        } finally {
-          setApplicationsLoading(false);
-        }
-      };
-      fetchApplications();
+      fetchAuthorApplications();
     }
-  }, [activeTab, isAdmin]);
+  }, [activeTab, isAdmin, fetchAuthorApplications]);
 
   // Fetch social platforms when tab changes
   useEffect(() => {
     if (activeTab === 'social' && isAdmin) {
-      const fetchPlatforms = async () => {
-        setSocialLoading(true);
-        try {
-          const [platformsData, credsData] = await Promise.all([
-            socialApi.getPlatforms(),
-            socialApi.getCredentials()
-          ]);
-          setSocialPlatforms(platformsData.platforms || []);
-          setSocialCredentials(credsData || {});
-        } catch (err) {
-          console.error('Failed to fetch platforms:', err);
-        } finally {
-          setSocialLoading(false);
-        }
-      };
-      fetchPlatforms();
+      fetchSocialPlatforms();
     }
-  }, [activeTab, isAdmin]);
+  }, [activeTab, isAdmin, fetchSocialPlatforms]);
 
   // Fetch scheduled posts
   useEffect(() => {
     if (activeTab === 'create' && isAdmin) {
-      const fetchScheduled = async () => {
-        try {
-          const data = await scheduledApi.getScheduled();
-          setScheduledPosts(data || []);
-        } catch (err) {
-          console.error('Failed to fetch scheduled posts:', err);
-        }
-      };
-      fetchScheduled();
+      fetchScheduledPosts();
     }
-  }, [activeTab, isAdmin]);
+  }, [activeTab, isAdmin, fetchScheduledPosts]);
 
   const handleCreatePost = async (e) => {
     e.preventDefault();

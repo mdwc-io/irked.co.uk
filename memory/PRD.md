@@ -207,7 +207,13 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Fixed array index as key in 5 components (ProfilePage, PostPage, MemberDirectory, CategoriesSection, AnalyticsDashboard)
 - [x] Extracted inline options object in EmailTemplatesTab.jsx to useMemo
 - [x] Removed unused variable in social_service.py
-- [x] No download option (GDPR compliant)
+- [x] **Full hook dependencies refactor (30 March 2025):**
+  - AdminPage.jsx: Extracted 5 fetch functions to useCallback with proper dependencies
+  - ProfilePage.jsx: Extracted fetchUserData to useCallback
+  - PostPage.jsx: Extracted fetchPostData and 8 handler functions to useCallback
+  - RantPage.jsx: Extracted handleSubmit to useCallback
+- [x] Created reusable custom hooks: `/app/frontend/src/hooks/usePostActions.js`
+- [x] Created shared components: ShareMenu.jsx, PostMetadata.jsx, CommentForm.jsx
 
 ### Future/Backlog 📦
 - All core features implemented! 🎉

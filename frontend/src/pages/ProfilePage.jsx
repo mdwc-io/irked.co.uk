@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
@@ -32,6 +32,23 @@ const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState(getInitialTab());
   const [loadingData, setLoadingData] = useState(false);
 
+  const fetchUserData = useCallback(async () => {
+    if (!user) return;
+    setLoadingData(true);
+    try {
+      const [bookmarks, payments] = await Promise.all([
+        postsApi.getBookmarks().catch(() => []),
+        paymentsApi.getHistory().catch(() => [])
+      ]);
+      setSavedPosts(bookmarks);
+      setPaymentHistory(payments);
+    } catch (err) {
+      console.error('Failed to fetch data:', err);
+    } finally {
+      setLoadingData(false);
+    }
+  }, [user]);
+
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       navigate('/', { replace: true });
@@ -39,24 +56,8 @@ const ProfilePage = () => {
   }, [authLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      if (!user) return;
-      setLoadingData(true);
-      try {
-        const [bookmarks, payments] = await Promise.all([
-          postsApi.getBookmarks().catch(() => []),
-          paymentsApi.getHistory().catch(() => [])
-        ]);
-        setSavedPosts(bookmarks);
-        setPaymentHistory(payments);
-      } catch (err) {
-        console.error('Failed to fetch data:', err);
-      } finally {
-        setLoadingData(false);
-      }
-    };
-    fetchData();
-  }, [user]);
+    fetchUserData();
+  }, [fetchUserData]);
 
   if (authLoading || !user) {
     return (

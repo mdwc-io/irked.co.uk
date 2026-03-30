@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
@@ -52,7 +52,7 @@ const RantPage = () => {
     setWordCount(content.trim() ? content.trim().split(/\s+/).length : 0);
   }, [content]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
@@ -117,7 +117,7 @@ const RantPage = () => {
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }, [title, content, category, tags, saveAsDraft, user?.role, navigate]);
 
   // Show login prompt if not authenticated
   if (!authLoading && !isAuthenticated) {

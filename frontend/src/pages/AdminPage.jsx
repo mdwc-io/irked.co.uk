@@ -19,13 +19,13 @@ import {
 } from '../components/ui/select';
 import { 
   postsApi, adminApi, settingsApi, authorApi, pollsApi, 
-  moderationApi, socialApi, analyticsApi, scheduledApi 
+  moderationApi, socialApi, analyticsApi, scheduledApi, stripeSettingsApi 
 } from '../services/api';
 import { staticData } from '../services/api';
 import { 
   Plus, FileText, Users, BarChart3, MessageCircle, 
   Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck, Settings, Save,
-  UserPlus, ClipboardCheck, Share2, CheckCircle, XCircle, Loader2, Calendar, Clock
+  UserPlus, ClipboardCheck, Share2, CheckCircle, XCircle, Loader2, Calendar, Clock, CreditCard
 } from 'lucide-react';
 
 const AdminPage = () => {
@@ -93,6 +93,14 @@ const AdminPage = () => {
   
   // Scheduled posts state
   const [scheduledPosts, setScheduledPosts] = useState([]);
+  
+  // Stripe settings state
+  const [stripeSettings, setStripeSettings] = useState({ stripe_api_key: '', is_configured: false, is_live: false });
+  const [stripeKey, setStripeKey] = useState('');
+  const [stripeLoading, setStripeLoading] = useState(false);
+  const [stripeSaving, setStripeSaving] = useState(false);
+  const [stripeSuccess, setStripeSuccess] = useState('');
+  const [stripeError, setStripeError] = useState('');
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || !isAdmin)) {
@@ -198,6 +206,25 @@ const AdminPage = () => {
     }
   }, [activeTab, isAdmin]);
 
+  // Fetch Stripe settings
+  useEffect(() => {
+    if (activeTab === 'payments' && isAdmin) {
+      const fetchStripeSettings = async () => {
+        setStripeLoading(true);
+        try {
+          const data = await stripeSettingsApi.get();
+          setStripeSettings(data);
+          setStripeKey(data.stripe_api_key || '');
+        } catch (err) {
+          console.error('Failed to fetch Stripe settings:', err);
+        } finally {
+          setStripeLoading(false);
+        }
+      };
+      fetchStripeSettings();
+    }
+  }, [activeTab, isAdmin]);
+
   const handleCreatePost = async (e) => {
     e.preventDefault();
     setError('');
@@ -267,6 +294,7 @@ const AdminPage = () => {
     { id: 'authors', label: 'Authors', icon: UserPlus },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'social', label: 'Social media', icon: Share2 },
+    { id: 'payments', label: 'Payments', icon: CreditCard },
     { id: 'settings', label: 'Site settings', icon: Settings }
   ];
 
@@ -1155,6 +1183,155 @@ const AdminPage = () => {
                     </CardContent>
                   </Card>
                 </>
+              )}
+            </div>
+          )}
+
+          {/* Payments Tab */}
+          {activeTab === 'payments' && (
+            <div data-testid="payments-tab">
+              <h2 className="text-2xl font-bold mb-6 font-sans">Payment settings</h2>
+              <p className="text-gray-600 mb-6 font-serif">
+                Configure your Stripe API key to accept payments for memberships and tips.
+              </p>
+              
+              {stripeLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin" />
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {/* Current Status */}
+                  <Card className={`border-2 ${stripeSettings.is_configured ? 'border-green-200 bg-green-50' : 'border-amber-200 bg-amber-50'}`}>
+                    <CardContent className="pt-6">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <CreditCard className={`w-8 h-8 ${stripeSettings.is_configured ? 'text-green-600' : 'text-amber-600'}`} />
+                          <div>
+                            <h3 className="font-bold font-sans">
+                              {stripeSettings.is_configured ? 'Stripe connected' : 'Stripe not configured'}
+                            </h3>
+                            <p className="text-sm text-gray-600 font-sans">
+                              {stripeSettings.is_configured 
+                                ? `Using ${stripeSettings.is_live ? 'LIVE' : 'TEST'} mode` 
+                                : 'Add your API key to accept payments'}
+                            </p>
+                          </div>
+                        </div>
+                        <Badge className={`${stripeSettings.is_configured 
+                          ? (stripeSettings.is_live ? 'bg-green-600 text-white' : 'bg-amber-500 text-white') 
+                          : 'bg-gray-200 text-gray-600'} font-sans`}>
+                          {stripeSettings.is_configured 
+                            ? (stripeSettings.is_live ? 'Live' : 'Test mode') 
+                            : 'Not set'}
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Stripe API Key Form */}
+                  <Card className="border-2">
+                    <CardHeader>
+                      <CardTitle className="font-sans">Stripe API key</CardTitle>
+                      <CardDescription className="font-serif">
+                        Enter your Stripe secret key. You can find this in your{' '}
+                        <a 
+                          href="https://dashboard.stripe.com/apikeys" 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-[#B8860B] underline"
+                        >
+                          Stripe Dashboard
+                        </a>.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {stripeSuccess && (
+                        <div className="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-lg mb-4">
+                          <CheckCircle className="w-5 h-5" />
+                          <span className="font-sans text-sm">{stripeSuccess}</span>
+                        </div>
+                      )}
+                      {stripeError && (
+                        <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-lg mb-4">
+                          <AlertCircle className="w-5 h-5" />
+                          <span className="font-sans text-sm">{stripeError}</span>
+                        </div>
+                      )}
+
+                      <div className="space-y-4">
+                        <div>
+                          <Label className="font-sans">Secret key</Label>
+                          <Input
+                            type="password"
+                            value={stripeKey}
+                            onChange={(e) => setStripeKey(e.target.value)}
+                            placeholder={stripeSettings.stripe_api_key || "sk_test_... or sk_live_..."}
+                            className="mt-1 font-mono"
+                          />
+                          <p className="text-xs text-gray-500 mt-1 font-sans">
+                            Starts with <code className="bg-gray-100 px-1 rounded">sk_test_</code> for test mode or <code className="bg-gray-100 px-1 rounded">sk_live_</code> for production
+                          </p>
+                        </div>
+
+                        <div className="flex justify-end">
+                          <Button
+                            onClick={async () => {
+                              setStripeSaving(true);
+                              setStripeSuccess('');
+                              setStripeError('');
+                              try {
+                                const result = await stripeSettingsApi.update(stripeKey);
+                                if (result.updated) {
+                                  setStripeSuccess(result.message);
+                                  // Refresh settings
+                                  const data = await stripeSettingsApi.get();
+                                  setStripeSettings(data);
+                                  setStripeKey(data.stripe_api_key || '');
+                                } else {
+                                  setStripeError('No changes made');
+                                }
+                              } catch (err) {
+                                setStripeError(err.message || 'Failed to save Stripe key');
+                              } finally {
+                                setStripeSaving(false);
+                              }
+                            }}
+                            disabled={stripeSaving || !stripeKey || stripeKey.includes('••••')}
+                            className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                          >
+                            <Save className="w-4 h-4 mr-2" />
+                            {stripeSaving ? 'Saving...' : 'Save API key'}
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Membership Tiers Info */}
+                  <Card className="border-2">
+                    <CardHeader>
+                      <CardTitle className="font-sans">Membership tiers</CardTitle>
+                      <CardDescription className="font-serif">
+                        Current pricing for your membership plans
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                          <h4 className="font-bold text-blue-900 font-sans">Supporter</h4>
+                          <p className="text-2xl font-bold text-blue-700 mt-1">£3<span className="text-sm font-normal">/month</span></p>
+                          <p className="text-sm text-blue-600 mt-2 font-sans">Access to premium content</p>
+                        </div>
+                        <div className="p-4 bg-amber-50 rounded-lg border border-amber-200">
+                          <h4 className="font-bold text-amber-900 font-sans">Premium</h4>
+                          <p className="text-2xl font-bold text-amber-700 mt-1">£8<span className="text-sm font-normal">/month</span></p>
+                          <p className="text-sm text-amber-600 mt-2 font-sans">All features + member directory</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
               )}
             </div>
           )}

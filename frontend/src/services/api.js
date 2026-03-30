@@ -458,6 +458,20 @@ export const scheduledApi = {
   },
 };
 
+// Stripe Settings API
+export const stripeSettingsApi = {
+  get: async () => {
+    return fetchWithAuth('/api/settings/stripe');
+  },
+  
+  update: async (stripeApiKey) => {
+    const params = new URLSearchParams({ stripe_api_key: stripeApiKey });
+    return fetchWithAuth(`/api/settings/stripe?${params}`, {
+      method: 'PUT',
+    });
+  },
+};
+
 // Static data (categories and hero don't need API)
 export const staticData = {
   hero: {

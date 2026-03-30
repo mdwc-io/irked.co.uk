@@ -659,6 +659,71 @@ def add_feature_endpoints(api_router: APIRouter, db):
         
         return {"message": "Social credentials updated", "updated_keys": [k for k, v in credentials.items() if v and not v.startswith("••••")]}
 
+    # ==================== STRIPE API KEY ====================
+    
+    @api_router.get("/settings/stripe")
+    async def get_stripe_settings(
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Get masked Stripe API key (admin only)."""
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+        stripe_key = settings.get("stripe_api_key", "") if settings else ""
+        
+        # Mask the key - show only last 4 chars
+        if stripe_key and len(stripe_key) > 8:
+            masked_key = "sk_••••" + stripe_key[-4:]
+        elif stripe_key:
+            masked_key = "sk_••••"
+        else:
+            masked_key = ""
+        
+        return {
+            "stripe_api_key": masked_key,
+            "is_configured": bool(stripe_key),
+            "is_live": stripe_key.startswith("sk_live_") if stripe_key else False
+        }
+    
+    @api_router.put("/settings/stripe")
+    async def update_stripe_settings(
+        stripe_api_key: str,
+        request: Request = None,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Update Stripe API key (admin only)."""
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        # Validate the key format
+        if not stripe_api_key.startswith("sk_"):
+            raise HTTPException(status_code=400, detail="Invalid Stripe API key format. Key should start with 'sk_'")
+        
+        # Don't update if it's a masked value
+        if "••••" in stripe_api_key:
+            return {"message": "No changes made", "updated": False}
+        
+        # Store in site settings
+        await db.site_settings.update_one(
+            {"settings_id": "main"},
+            {"$set": {"stripe_api_key": stripe_api_key}},
+            upsert=True
+        )
+        
+        # Also update the environment variable for current session
+        import os
+        os.environ["STRIPE_API_KEY"] = stripe_api_key
+        
+        is_live = stripe_api_key.startswith("sk_live_")
+        
+        return {
+            "message": f"Stripe {'live' if is_live else 'test'} key updated successfully",
+            "updated": True,
+            "is_live": is_live
+        }
+
     # ==================== SCHEDULED POSTS ====================
     # Note: /posts/scheduled endpoint is defined in server.py before /posts/{post_id}
     # to ensure proper route matching

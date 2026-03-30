@@ -1,6 +1,7 @@
 # Analytics routes
 from fastapi import APIRouter, HTTPException, Request, Cookie
 from typing import Optional
+import uuid
 import logging
 
 from auth import get_current_user, require_admin
@@ -18,7 +19,7 @@ def create_analytics_router(db):
     
     router = APIRouter(prefix="/analytics", tags=["Analytics"])
     
-    @router.post("/track/view")
+    @router.post("/track/view/{post_id}")
     async def track_page_view(
         post_id: str,
         request: Request,
@@ -32,10 +33,13 @@ def create_analytics_router(db):
         except Exception:
             pass
         
-        await track_view(db, post_id, user_id)
+        # Get session ID from headers or generate
+        session_id = request.headers.get("X-Session-ID", str(uuid.uuid4()))
+        
+        await track_view(db, post_id, user_id, session_id)
         return {"tracked": True}
     
-    @router.post("/track/share")
+    @router.post("/track/share/{post_id}")
     async def track_share_action(
         post_id: str,
         platform: str,

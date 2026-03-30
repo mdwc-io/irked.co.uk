@@ -39,17 +39,18 @@ def create_social_router(db):
             "configured_count": len(configured)
         }
     
-    @router.get("/status")
+    @router.get("/status/{post_id}")
     async def get_social_status_endpoint(
+        post_id: str,
         request: Request,
         session_token: Optional[str] = Cookie(None)
     ):
-        """Get social media posting status (admin only)."""
+        """Get social media posting status for a post (admin only)."""
         user = await get_current_user(request, db, session_token)
         await require_admin(user)
         
-        status = await get_social_status(db)
-        return status
+        status = await get_social_status(db, post_id)
+        return {"post_id": post_id, "social_posts": status}
     
     @router.post("/post/{post_id}")
     async def post_to_social(

@@ -5,7 +5,7 @@ from typing import Optional
 import logging
 
 from auth import get_current_user, require_admin
-from models import PollCreate
+from models import PollCreate, PollVote
 
 logger = logging.getLogger(__name__)
 
@@ -18,9 +18,9 @@ def create_polls_router(db):
         vote, close_poll, delete_poll
     )
     
-    router = APIRouter(prefix="/polls", tags=["Polls"])
+    router = APIRouter(tags=["Polls"])
     
-    @router.post("")
+    @router.post("/polls")
     async def create_new_poll(
         poll_data: PollCreate,
         request: Request,
@@ -46,7 +46,7 @@ def create_polls_router(db):
         
         return poll
     
-    @router.get("")
+    @router.get("/polls")
     async def list_polls(
         standalone_only: bool = True,
         active_only: bool = True,
@@ -54,101 +54,84 @@ def create_polls_router(db):
         limit: int = 20
     ):
         """Get all standalone polls."""
-        polls = await get_polls(db, standalone_only, active_only, skip, limit)
+        polls = await get_polls(db, standalone_only, active_only, limit, skip)
         return polls
     
-    @router.get("/{poll_id}")
-    async def get_single_poll(poll_id: str):
-        """Get a specific poll."""
-        poll = await get_poll(db, poll_id)
+    @router.get("/polls/{poll_id}")
+    async def get_single_poll(
+        poll_id: str,
+        request: Request = None,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Get a single poll with vote status."""
+        user_id = None
+        try:
+            user = await get_current_user(request, db, session_token)
+            user_id = user.get("user_id")
+        except:
+            pass
+        
+        poll = await get_poll(db, poll_id, user_id)
         if not poll:
             raise HTTPException(status_code=404, detail="Poll not found")
         return poll
     
-    @router.get("/post/{post_id}")
-    async def get_poll_for_post(post_id: str):
-        """Get poll associated with a post."""
-        poll = await get_poll_by_post(db, post_id)
-        return poll
-    
-    @router.post("/{poll_id}/vote")
-    async def vote_on_poll(
-        poll_id: str,
-        option_ids: list[str],
-        request: Request,
+    @router.get("/posts/{post_id}/poll")
+    async def get_post_poll(
+        post_id: str,
+        request: Request = None,
         session_token: Optional[str] = Cookie(None)
     ):
-        """Vote on a poll."""
+        """Get poll embedded in a post."""
+        user_id = None
+        try:
+            user = await get_current_user(request, db, session_token)
+            user_id = user.get("user_id")
+        except:
+            pass
+        
+        poll = await get_poll_by_post(db, post_id, user_id)
+        return poll
+    
+    @router.post("/polls/{poll_id}/vote")
+    async def vote_on_poll(
+        poll_id: str,
+        vote_data: PollVote,
+        request: Request = None,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Vote on a poll (registered users only)."""
         user = await get_current_user(request, db, session_token)
         
-        result = await vote(db, poll_id, user["user_id"], option_ids)
+        result = await vote(db, poll_id, user["user_id"], vote_data.option_ids)
         if "error" in result:
             raise HTTPException(status_code=400, detail=result["error"])
-        
         return result
     
-    @router.post("/{poll_id}/close")
+    @router.post("/polls/{poll_id}/close")
     async def close_poll_endpoint(
         poll_id: str,
         request: Request,
         session_token: Optional[str] = Cookie(None)
     ):
-        """Close a poll (creator or admin only)."""
+        """Close a poll."""
         user = await get_current_user(request, db, session_token)
-        
-        poll = await get_poll(db, poll_id)
-        if not poll:
-            raise HTTPException(status_code=404, detail="Poll not found")
-        
-        if poll["created_by"] != user["user_id"] and user.get("role") != "admin":
-            raise HTTPException(status_code=403, detail="Access denied")
-        
-        result = await close_poll(db, poll_id)
+        result = await close_poll(db, poll_id, user["user_id"])
+        if "error" in result:
+            raise HTTPException(status_code=400, detail=result["error"])
         return result
     
-    @router.delete("/{poll_id}")
+    @router.delete("/polls/{poll_id}")
     async def delete_poll_endpoint(
         poll_id: str,
         request: Request,
         session_token: Optional[str] = Cookie(None)
     ):
-        """Delete a poll (creator or admin only)."""
+        """Delete a poll."""
         user = await get_current_user(request, db, session_token)
-        
-        poll = await get_poll(db, poll_id)
-        if not poll:
-            raise HTTPException(status_code=404, detail="Poll not found")
-        
-        if poll["created_by"] != user["user_id"] and user.get("role") != "admin":
-            raise HTTPException(status_code=403, detail="Access denied")
-        
-        result = await delete_poll(db, poll_id)
+        result = await delete_poll(db, poll_id, user["user_id"])
+        if "error" in result:
+            raise HTTPException(status_code=400, detail=result["error"])
         return result
-    
-    @router.get("/{poll_id}/results")
-    async def get_poll_results(poll_id: str):
-        """Get poll results with percentages."""
-        poll = await get_poll(db, poll_id)
-        if not poll:
-            raise HTTPException(status_code=404, detail="Poll not found")
-        
-        total_votes = poll.get("total_votes", 0)
-        options_with_percentages = []
-        
-        for option in poll.get("options", []):
-            votes = option.get("votes", 0)
-            percentage = (votes / total_votes * 100) if total_votes > 0 else 0
-            options_with_percentages.append({
-                **option,
-                "percentage": round(percentage, 1)
-            })
-        
-        return {
-            "poll_id": poll_id,
-            "title": poll.get("title"),
-            "total_votes": total_votes,
-            "is_active": poll.get("is_active", True),
-            "options": options_with_percentages
-        }
     
     return router

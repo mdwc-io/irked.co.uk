@@ -182,7 +182,7 @@ def create_email_templates_router(db):
         # Fields that can be updated
         allowed_fields = [
             "subject", "header_color", "button_text", "button_color",
-            "footer_text", "enabled", "custom_html"
+            "footer_text", "enabled", "custom_html", "builder_design"
         ]
         
         update_data = {

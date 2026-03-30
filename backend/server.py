@@ -24,7 +24,6 @@ from emergentintegrations.payments.stripe.checkout import (
 from additional_endpoints import add_additional_endpoints
 from payment_admin_endpoints import add_payment_admin_endpoints
 from email_service import send_new_post_notification
-from feature_endpoints import add_feature_endpoints
 from routes import (
     create_auth_router, create_posts_router, create_settings_router,
     create_deployment_router, create_email_templates_router,
@@ -659,12 +658,16 @@ add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, 
 # Add payment and admin endpoints
 add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger)
 
-# Add feature endpoints (authors, polls, analytics, social media, member directory)
-add_feature_endpoints(api_router, db)
-
-# Add modular routes
+# Add modular routes (replacing feature_endpoints)
 api_router.include_router(create_deployment_router(db))
 api_router.include_router(create_email_templates_router(db))
+api_router.include_router(create_authors_router(db))
+api_router.include_router(create_polls_router(db))
+api_router.include_router(create_analytics_router(db))
+api_router.include_router(create_social_router(db))
+api_router.include_router(create_moderation_router(db))
+api_router.include_router(create_directory_router(db))
+api_router.include_router(create_audio_router(db))
 
 # ============================================
 # Site Settings Endpoints (keeping inline for now)
@@ -724,6 +727,119 @@ async def get_dynamic_stats():
         "posts": post_count,
         "comments": comment_count,
         "users": user_count
+    }
+
+@api_router.get("/settings/social-credentials")
+async def get_social_credentials(
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Get masked social media credentials (admin only)."""
+    user = await get_current_user(request, db, session_token)
+    await require_admin(user)
+    
+    settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+    creds = settings.get("social_credentials", {}) if settings else {}
+    
+    # Mask credentials - show only last 4 chars
+    masked = {}
+    for key, value in creds.items():
+        if value and len(value) > 4:
+            masked[key] = "••••" + value[-4:]
+        elif value:
+            masked[key] = "••••"
+        else:
+            masked[key] = ""
+    
+    return masked
+
+@api_router.put("/settings/social-credentials")
+async def update_social_credentials(
+    credentials: dict,
+    request: Request = None,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Update social media credentials (admin only). Only non-empty values are updated."""
+    user = await get_current_user(request, db, session_token)
+    await require_admin(user)
+    
+    # Get existing settings
+    settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+    existing_creds = settings.get("social_credentials", {}) if settings else {}
+    
+    # Only update non-empty values (to avoid accidentally clearing)
+    for key, value in credentials.items():
+        if value and not value.startswith("••••"):
+            existing_creds[key] = value
+    
+    await db.site_settings.update_one(
+        {"settings_id": "main"},
+        {"$set": {"social_credentials": existing_creds}},
+        upsert=True
+    )
+    
+    return {"message": "Social credentials updated", "updated_keys": [k for k, v in credentials.items() if v and not v.startswith("••••")]}
+
+@api_router.get("/settings/stripe")
+async def get_stripe_settings(
+    request: Request,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Get masked Stripe API key (admin only)."""
+    user = await get_current_user(request, db, session_token)
+    await require_admin(user)
+    
+    settings = await db.site_settings.find_one({"settings_id": "main"}, {"_id": 0})
+    stripe_key = settings.get("stripe_api_key", "") if settings else ""
+    
+    # Mask the key - show only last 4 chars
+    if stripe_key and len(stripe_key) > 8:
+        masked_key = "sk_••••" + stripe_key[-4:]
+    elif stripe_key:
+        masked_key = "sk_••••"
+    else:
+        masked_key = ""
+    
+    return {
+        "stripe_api_key": masked_key,
+        "is_configured": bool(stripe_key),
+        "is_live": stripe_key.startswith("sk_live_") if stripe_key else False
+    }
+
+@api_router.put("/settings/stripe")
+async def update_stripe_settings(
+    stripe_api_key: str,
+    request: Request = None,
+    session_token: Optional[str] = Cookie(None)
+):
+    """Update Stripe API key (admin only)."""
+    user = await get_current_user(request, db, session_token)
+    await require_admin(user)
+    
+    # Validate the key format
+    if not stripe_api_key.startswith("sk_"):
+        raise HTTPException(status_code=400, detail="Invalid Stripe API key format. Key should start with 'sk_'")
+    
+    # Don't update if it's a masked value
+    if "••••" in stripe_api_key:
+        return {"message": "No changes made", "updated": False}
+    
+    # Store in site settings
+    await db.site_settings.update_one(
+        {"settings_id": "main"},
+        {"$set": {"stripe_api_key": stripe_api_key}},
+        upsert=True
+    )
+    
+    # Also update the environment variable for current session
+    os.environ["STRIPE_API_KEY"] = stripe_api_key
+    
+    is_live = stripe_api_key.startswith("sk_live_")
+    
+    return {
+        "message": f"Stripe {'live' if is_live else 'test'} key updated successfully",
+        "updated": True,
+        "is_live": is_live
     }
 
 # Include the router in the main app

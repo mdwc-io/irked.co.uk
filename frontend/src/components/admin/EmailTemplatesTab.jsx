@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import EmailEditor from 'react-email-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -9,7 +10,7 @@ import { Textarea } from '../ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { emailTemplatesApi } from '../../services/api';
 import { 
-  Mail, AlertCircle, CheckCircle, Loader2, Eye, RotateCcw, Send, Save, Palette, Code
+  Mail, AlertCircle, CheckCircle, Loader2, Eye, RotateCcw, Send, Save, Palette, Code, Blocks, X
 } from 'lucide-react';
 
 const EmailTemplatesTab = () => {
@@ -24,7 +25,11 @@ const EmailTemplatesTab = () => {
   const [sendingTest, setSendingTest] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [editorMode, setEditorMode] = useState('simple'); // 'simple' or 'html'
+  const [editorMode, setEditorMode] = useState('simple'); // 'simple', 'html', or 'builder'
+  const [showDragDropBuilder, setShowDragDropBuilder] = useState(false);
+  const [builderReady, setBuilderReady] = useState(false);
+  
+  const emailEditorRef = useRef(null);
 
   useEffect(() => {
     fetchTemplates();
@@ -46,6 +51,8 @@ const EmailTemplatesTab = () => {
     setSelectedTemplate(template);
     setEditingTemplate({ ...template });
     setShowPreview(false);
+    setShowDragDropBuilder(false);
+    setBuilderReady(false);
     setError('');
     setSuccess('');
   };
@@ -85,7 +92,7 @@ const EmailTemplatesTab = () => {
 
   const handleReset = async () => {
     if (!selectedTemplate) return;
-    if (!window.confirm('Reset this template to default? Your customizations will be lost.')) return;
+    if (!window.confirm('Reset this template to default? Your customisations will be lost.')) return;
     
     try {
       const data = await emailTemplatesApi.reset(selectedTemplate.template_id);
@@ -124,10 +131,133 @@ const EmailTemplatesTab = () => {
     setEditingTemplate(prev => ({ ...prev, [field]: value }));
   };
 
+  // Drag and drop builder functions
+  const onEditorLoad = () => {
+    setBuilderReady(true);
+    
+    // Load existing design if available
+    if (editingTemplate?.builder_design) {
+      try {
+        const design = JSON.parse(editingTemplate.builder_design);
+        emailEditorRef.current?.editor?.loadDesign(design);
+      } catch (e) {
+        console.log('No valid design to load');
+      }
+    }
+  };
+
+  const onEditorReady = () => {
+    setBuilderReady(true);
+  };
+
+  const exportHtmlFromBuilder = () => {
+    emailEditorRef.current?.editor?.exportHtml((data) => {
+      const { design, html } = data;
+      // Save the design JSON and HTML
+      updateField('builder_design', JSON.stringify(design));
+      updateField('custom_html', html);
+      setSuccess('Design exported! Click Save to keep your changes.');
+      setTimeout(() => setSuccess(''), 3000);
+    });
+  };
+
+  const openDragDropBuilder = () => {
+    setShowDragDropBuilder(true);
+    setBuilderReady(false);
+  };
+
+  const closeDragDropBuilder = () => {
+    setShowDragDropBuilder(false);
+    setBuilderReady(false);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
         <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin" />
+      </div>
+    );
+  }
+
+  // Full-screen drag-and-drop builder modal
+  if (showDragDropBuilder && selectedTemplate) {
+    return (
+      <div className="fixed inset-0 z-50 bg-white" data-testid="email-builder-modal">
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
+          <div className="flex items-center gap-3">
+            <Blocks className="w-5 h-5 text-[#B8860B]" />
+            <span className="font-bold font-sans">Visual email builder</span>
+            <Badge className="bg-amber-100 text-amber-800 text-xs font-sans">
+              {selectedTemplate.name}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={exportHtmlFromBuilder}
+              disabled={!builderReady}
+              className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+              data-testid="export-design-btn"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              Export design
+            </Button>
+            <Button
+              variant="outline"
+              onClick={closeDragDropBuilder}
+              className="font-sans"
+              data-testid="close-builder-btn"
+            >
+              <X className="w-4 h-4 mr-2" />
+              Close
+            </Button>
+          </div>
+        </div>
+        
+        {/* Editor */}
+        <div className="h-[calc(100vh-60px)]">
+          {!builderReady && (
+            <div className="flex items-center justify-center h-full">
+              <div className="text-center">
+                <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin mx-auto mb-2" />
+                <p className="text-gray-600 font-sans">Loading visual builder...</p>
+              </div>
+            </div>
+          )}
+          <EmailEditor
+            ref={emailEditorRef}
+            onLoad={onEditorLoad}
+            onReady={onEditorReady}
+            minHeight="calc(100vh - 60px)"
+            options={{
+              displayMode: 'email',
+              features: {
+                textEditor: {
+                  spellChecker: true
+                }
+              },
+              appearance: {
+                theme: 'light',
+                panels: {
+                  tools: {
+                    dock: 'left'
+                  }
+                }
+              },
+              tools: {
+                image: {
+                  enabled: true
+                }
+              },
+              mergeTags: [
+                { name: 'Site name', value: '{site_name}' },
+                { name: 'User name', value: '{user_name}' },
+                { name: 'Site URL', value: '{site_url}' },
+                { name: 'Button text', value: '{button_text}' }
+              ]
+            }}
+          />
+        </div>
       </div>
     );
   }
@@ -160,6 +290,7 @@ const EmailTemplatesTab = () => {
             <button
               key={template.template_id}
               onClick={() => handleSelectTemplate(template)}
+              data-testid={`template-${template.template_id}`}
               className={`w-full text-left p-3 rounded-lg border-2 transition-all ${
                 selectedTemplate?.template_id === template.template_id
                   ? 'border-[#B8860B] bg-amber-50'
@@ -199,6 +330,7 @@ const EmailTemplatesTab = () => {
                     <Switch
                       checked={editingTemplate.enabled}
                       onCheckedChange={(checked) => updateField('enabled', checked)}
+                      data-testid="template-enabled-switch"
                     />
                   </div>
                 </div>
@@ -206,14 +338,18 @@ const EmailTemplatesTab = () => {
               <CardContent className="space-y-4">
                 {/* Editor Mode Tabs */}
                 <Tabs value={editorMode} onValueChange={setEditorMode} className="w-full">
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="simple" className="font-sans">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="simple" className="font-sans" data-testid="simple-editor-tab">
                       <Palette className="w-4 h-4 mr-2" />
-                      Simple editor
+                      Simple
                     </TabsTrigger>
-                    <TabsTrigger value="html" className="font-sans">
+                    <TabsTrigger value="builder" className="font-sans" data-testid="builder-tab">
+                      <Blocks className="w-4 h-4 mr-2" />
+                      Visual builder
+                    </TabsTrigger>
+                    <TabsTrigger value="html" className="font-sans" data-testid="html-editor-tab">
                       <Code className="w-4 h-4 mr-2" />
-                      HTML editor
+                      HTML
                     </TabsTrigger>
                   </TabsList>
 
@@ -227,6 +363,7 @@ const EmailTemplatesTab = () => {
                         onChange={(e) => updateField('subject', e.target.value)}
                         placeholder="Email subject"
                         className="mt-1 font-sans"
+                        data-testid="email-subject-input"
                       />
                       <p className="text-xs text-gray-500 mt-1 font-sans">
                         Variables: {selectedTemplate.variables?.join(', ')}
@@ -246,6 +383,7 @@ const EmailTemplatesTab = () => {
                             value={editingTemplate.header_color || '#B8860B'}
                             onChange={(e) => updateField('header_color', e.target.value)}
                             className="w-12 h-9 p-1 cursor-pointer"
+                            data-testid="header-color-input"
                           />
                           <Input
                             value={editingTemplate.header_color || '#B8860B'}
@@ -265,6 +403,7 @@ const EmailTemplatesTab = () => {
                             value={editingTemplate.button_color || '#B8860B'}
                             onChange={(e) => updateField('button_color', e.target.value)}
                             className="w-12 h-9 p-1 cursor-pointer"
+                            data-testid="button-color-input"
                           />
                           <Input
                             value={editingTemplate.button_color || '#B8860B'}
@@ -283,6 +422,7 @@ const EmailTemplatesTab = () => {
                         onChange={(e) => updateField('button_text', e.target.value)}
                         placeholder="Call to action button text"
                         className="mt-1 font-sans"
+                        data-testid="button-text-input"
                       />
                     </div>
 
@@ -294,7 +434,37 @@ const EmailTemplatesTab = () => {
                         onChange={(e) => updateField('footer_text', e.target.value)}
                         placeholder="Footer message"
                         className="mt-1 font-sans"
+                        data-testid="footer-text-input"
                       />
+                    </div>
+                  </TabsContent>
+
+                  {/* Visual Builder Tab */}
+                  <TabsContent value="builder" className="mt-4">
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                      <Blocks className="w-12 h-12 text-[#B8860B] mx-auto mb-4" />
+                      <h3 className="font-bold font-sans mb-2">Visual drag-and-drop builder</h3>
+                      <p className="text-gray-600 font-serif mb-6 max-w-md mx-auto">
+                        Design beautiful emails visually by dragging and dropping components. 
+                        No coding required.
+                      </p>
+                      <Button
+                        onClick={openDragDropBuilder}
+                        className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                        data-testid="open-visual-builder-btn"
+                      >
+                        <Blocks className="w-4 h-4 mr-2" />
+                        Open visual builder
+                      </Button>
+                      
+                      {editingTemplate.builder_design && (
+                        <div className="mt-4 p-3 bg-green-50 rounded-lg">
+                          <p className="text-sm text-green-700 font-sans flex items-center justify-center gap-2">
+                            <CheckCircle className="w-4 h-4" />
+                            Visual design saved. Open builder to edit.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </TabsContent>
 
@@ -344,6 +514,7 @@ const EmailTemplatesTab = () => {
 </html>`}
                         className="mt-1 font-mono text-sm min-h-[400px]"
                         rows={20}
+                        data-testid="custom-html-textarea"
                       />
                       <div className="flex items-center justify-between mt-2">
                         <p className="text-xs text-gray-500 font-sans">
@@ -355,6 +526,7 @@ const EmailTemplatesTab = () => {
                             size="sm"
                             onClick={() => updateField('custom_html', '')}
                             className="text-red-600 font-sans text-xs"
+                            data-testid="clear-html-btn"
                           >
                             Clear custom HTML
                           </Button>
@@ -376,6 +548,7 @@ const EmailTemplatesTab = () => {
                     onClick={handleSave}
                     disabled={saving}
                     className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                    data-testid="save-template-btn"
                   >
                     {saving ? (
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -388,6 +561,7 @@ const EmailTemplatesTab = () => {
                     variant="outline"
                     onClick={handlePreview}
                     className="font-sans"
+                    data-testid="preview-btn"
                   >
                     <Eye className="w-4 h-4 mr-2" />
                     Preview
@@ -397,6 +571,7 @@ const EmailTemplatesTab = () => {
                       variant="ghost"
                       onClick={handleReset}
                       className="font-sans text-gray-600"
+                      data-testid="reset-btn"
                     >
                       <RotateCcw className="w-4 h-4 mr-2" />
                       Reset to default
@@ -414,12 +589,14 @@ const EmailTemplatesTab = () => {
                       onChange={(e) => setTestEmail(e.target.value)}
                       placeholder="your@email.com"
                       className="flex-1 font-sans"
+                      data-testid="test-email-input"
                     />
                     <Button
                       onClick={handleSendTest}
                       disabled={sendingTest || !testEmail}
                       variant="outline"
                       className="font-sans"
+                      data-testid="send-test-btn"
                     >
                       {sendingTest ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -442,6 +619,7 @@ const EmailTemplatesTab = () => {
                         srcDoc={previewHtml}
                         title="Email Preview"
                         className="w-full h-96 bg-gray-50"
+                        data-testid="email-preview-iframe"
                       />
                     </div>
                   </div>

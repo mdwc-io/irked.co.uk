@@ -47,6 +47,7 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 **Core Features:**
 - [x] Full frontend-backend integration
 - [x] Google OAuth via Emergent Platform
+- [x] JWT username/password login for admins
 - [x] Stripe payments (subscriptions + tips)
 - [x] Post CRUD with rich text editing
 - [x] Comments (threaded/nested replies)

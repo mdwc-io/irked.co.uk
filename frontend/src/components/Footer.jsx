@@ -4,14 +4,16 @@ import { useAuth } from '../context/AuthContext';
 import { newsletterApi } from '../services/api';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { MessageSquare, Twitter, Mail, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss } from 'lucide-react';
+import LoginModal from './LoginModal';
+import { MessageSquare, Twitter, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss, Mail } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const navigate = useNavigate();
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, checkAuth } = useAuth();
   const [email, setEmail] = useState('');
   const [subStatus, setSubStatus] = useState('idle');
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -184,7 +186,7 @@ const Footer = () => {
                   </button>
                 ) : (
                   <button
-                    onClick={login}
+                    onClick={() => setIsLoginOpen(true)}
                     className="text-gray-400 hover:text-[#B8860B] transition-colors duration-200 font-sans flex items-center gap-2"
                     data-testid="footer-login-button"
                   >
@@ -227,6 +229,16 @@ const Footer = () => {
           </div>
         </div>
       </div>
+
+      {/* Login Modal */}
+      <LoginModal 
+        isOpen={isLoginOpen} 
+        onClose={() => setIsLoginOpen(false)} 
+        onSuccess={async () => {
+          await checkAuth();
+          navigate('/dashboard');
+        }}
+      />
     </footer>
   );
 };

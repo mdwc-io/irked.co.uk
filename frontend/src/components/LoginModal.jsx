@@ -66,15 +66,20 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
           body: JSON.stringify({ email, password, name: name.trim() }),
         });
 
-        const data = await response.json();
-
         if (!response.ok) {
-          throw new Error(data.detail || 'Registration failed');
+          let errorMsg = 'Registration failed';
+          try {
+            const data = await response.json();
+            errorMsg = data.detail || errorMsg;
+          } catch (e) {
+            // Ignore JSON parse errors
+          }
+          throw new Error(errorMsg);
         }
 
         // Auto-login after registration
         if (onSuccess) {
-          onSuccess();
+          await onSuccess();
         }
         onClose();
       } else {
@@ -88,29 +93,26 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
           body: JSON.stringify({ email, password }),
         });
 
-        let data;
-        try {
-          data = await response.json();
-        } catch (jsonError) {
-          throw new Error('Invalid email or password');
-        }
-
         if (!response.ok) {
-          throw new Error(data.detail || 'Invalid email or password');
+          let errorMsg = 'Invalid email or password';
+          try {
+            const data = await response.json();
+            errorMsg = data.detail || errorMsg;
+          } catch (e) {
+            // Ignore JSON parse errors
+          }
+          throw new Error(errorMsg);
         }
 
         // Success - refresh auth state
         if (onSuccess) {
-          onSuccess();
+          await onSuccess();
         }
         onClose();
       }
     } catch (err) {
-      if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
-        setError('Network error. Please try again.');
-      } else {
-        setError(err.message || 'Something went wrong');
-      }
+      console.error('Auth error:', err);
+      setError(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }

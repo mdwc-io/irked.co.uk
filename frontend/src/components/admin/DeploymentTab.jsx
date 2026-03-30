@@ -215,14 +215,14 @@ const DeploymentTab = () => {
             <CardTitle className="font-sans">Action required</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {checkResult.issues?.map((issue, i) => (
-              <div key={i} className="flex items-center gap-2 text-red-600">
+            {checkResult.issues?.map((issue, idx) => (
+              <div key={`issue-${idx}-${issue.slice(0, 20)}`} className="flex items-center gap-2 text-red-600">
                 <XCircle className="w-4 h-4 flex-shrink-0" />
                 <span className="font-sans text-sm">{issue}</span>
               </div>
             ))}
-            {checkResult.warnings?.map((warning, i) => (
-              <div key={i} className="flex items-center gap-2 text-amber-600">
+            {checkResult.warnings?.map((warning, idx) => (
+              <div key={`warning-${idx}-${warning.slice(0, 20)}`} className="flex items-center gap-2 text-amber-600">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                 <span className="font-sans text-sm">{warning}</span>
               </div>

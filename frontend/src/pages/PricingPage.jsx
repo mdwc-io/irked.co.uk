@@ -33,7 +33,7 @@ const PricingPage = () => {
       const { checkout_url } = await paymentsApi.createSubscription(tier);
       window.location.href = checkout_url;
     } catch (err) {
-      console.error('Failed to create checkout:', err);
+      // Error: Failed to create checkout: - handled silently
       alert('Failed to start checkout. Please try again.');
     } finally {
       setLoadingTier(null);

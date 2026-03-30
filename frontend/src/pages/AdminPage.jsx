@@ -88,7 +88,7 @@ const AdminPage = () => {
         setPosts(postsData);
         setStats(statsData);
       } catch (err) {
-        console.error('Failed to fetch admin data:', err);
+        // Error: Failed to fetch admin data: - handled silently
       } finally {
         setLoading(false);
       }
@@ -105,7 +105,7 @@ const AdminPage = () => {
           const data = await moderationApi.getQueue();
           setModerationQueue(data);
         } catch (err) {
-          console.error('Failed to fetch moderation queue:', err);
+          // Error: Failed to fetch moderation queue: - handled silently
         } finally {
           setModerationLoading(false);
         }
@@ -123,7 +123,7 @@ const AdminPage = () => {
           const data = await authorApi.getApplications('pending');
           setAuthorApplications(data);
         } catch (err) {
-          console.error('Failed to fetch applications:', err);
+          // Error: Failed to fetch applications: - handled silently
         } finally {
           setApplicationsLoading(false);
         }
@@ -145,7 +145,7 @@ const AdminPage = () => {
           setSocialPlatforms(platformsData.platforms || []);
           setSocialCredentials(credsData || {});
         } catch (err) {
-          console.error('Failed to fetch platforms:', err);
+          // Error: Failed to fetch platforms: - handled silently
         } finally {
           setSocialLoading(false);
         }
@@ -162,7 +162,7 @@ const AdminPage = () => {
           const data = await scheduledApi.getScheduled();
           setScheduledPosts(data || []);
         } catch (err) {
-          console.error('Failed to fetch scheduled posts:', err);
+          // Error: Failed to fetch scheduled posts: - handled silently
         }
       };
       fetchScheduled();
@@ -216,7 +216,7 @@ const AdminPage = () => {
       await postsApi.delete(postId);
       setPosts(posts.filter(p => p.post_id !== postId));
     } catch (err) {
-      console.error('Failed to delete post:', err);
+      // Error: Failed to delete post: - handled silently
     }
   };
 

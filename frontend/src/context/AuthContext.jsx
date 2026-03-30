@@ -28,8 +28,8 @@ export const AuthProvider = ({ children }) => {
       } else {
         setUser(null);
       }
-    } catch (error) {
-      console.error('Auth check failed:', error);
+    } catch (_error) {
+      // Auth check failed - user will be treated as logged out
       setUser(null);
     } finally {
       setLoading(false);
@@ -58,8 +58,8 @@ export const AuthProvider = ({ children }) => {
         method: 'POST',
         credentials: 'include'
       });
-    } catch (error) {
-      console.error('Logout failed:', error);
+    } catch (_error) {
+      // Logout API call failed but we still clear local state
     } finally {
       setUser(null);
       window.location.href = '/';

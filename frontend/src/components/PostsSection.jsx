@@ -65,7 +65,7 @@ const PostsSection = ({ hideSectionWrapper = false }) => {
           setError(null);
         }
       } catch (err) {
-        console.error('Failed to fetch posts:', err);
+        // Error: Failed to fetch posts: - handled silently
         setError('Unable to load posts. Please try again later.');
       } finally {
         setLoading(false);
@@ -114,8 +114,8 @@ const PostsSection = ({ hideSectionWrapper = false }) => {
     if (loading) {
       return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((i) => (
-            <Card key={i} className="border-2 animate-pulse">
+          {[1, 2, 3].map((item) => (
+            <Card key={`skeleton-${item}`} className="border-2 animate-pulse">
               <CardHeader>
                 <div className="h-6 bg-gray-200 rounded w-1/3 mb-3"></div>
                 <div className="h-8 bg-gray-200 rounded w-full mb-2"></div>

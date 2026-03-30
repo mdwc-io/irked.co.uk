@@ -48,7 +48,7 @@ export default [
     rules: {
       // React Hooks rules (P2 - Hook Dependencies)
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/exhaustive-deps': 'error',  // Changed to error to catch all missing dependencies
       
       // Error handling (P0 - Empty catch blocks)
       'no-empty': ['error', { allowEmptyCatch: false }],

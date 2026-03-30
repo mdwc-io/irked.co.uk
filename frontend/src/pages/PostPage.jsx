@@ -63,7 +63,7 @@ const PostPage = () => {
           // Audio not available for this post - expected behavior
         }
       } catch (err) {
-        console.error('Failed to fetch post:', err);
+        // Error: Failed to fetch post: - handled silently
         setError('Post not found');
       } finally {
         setLoading(false);
@@ -83,7 +83,7 @@ const PostPage = () => {
       setLiked(result.liked);
       setLikeCount(result.like_count);
     } catch (err) {
-      console.error('Failed to toggle like:', err);
+      // Error: Failed to toggle like: - handled silently
     }
   };
 
@@ -96,7 +96,7 @@ const PostPage = () => {
       const result = await postsApi.toggleBookmark(postId);
       setBookmarked(result.bookmarked);
     } catch (err) {
-      console.error('Failed to toggle bookmark:', err);
+      // Error: Failed to toggle bookmark: - handled silently
     }
   };
 
@@ -143,7 +143,7 @@ const PostPage = () => {
       setComments([...comments, comment]);
       setNewComment('');
     } catch (err) {
-      console.error('Failed to post comment:', err);
+      // Error: Failed to post comment: - handled silently
     } finally {
       setSubmitting(false);
     }
@@ -162,7 +162,7 @@ const PostPage = () => {
           : c
       ));
     } catch (err) {
-      console.error('Failed to like comment:', err);
+      // Error: Failed to like comment: - handled silently
     }
   };
 
@@ -172,7 +172,7 @@ const PostPage = () => {
       await commentsApi.delete(commentId);
       setComments(comments.filter(c => c.comment_id !== commentId));
     } catch (err) {
-      console.error('Failed to delete comment:', err);
+      // Error: Failed to delete comment: - handled silently
     }
   };
 

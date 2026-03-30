@@ -111,7 +111,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
         onClose();
       }
     } catch (err) {
-      console.error('Auth error:', err);
+      // Error: Auth error: - handled silently
       setError(err.message || 'Something went wrong');
     } finally {
       setLoading(false);

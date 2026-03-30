@@ -38,7 +38,7 @@ const SearchModal = ({ isOpen, onClose }) => {
           const data = await postsApi.search(query);
           setResults(data);
         } catch (err) {
-          console.error('Search failed:', err);
+          // Error: Search failed: - handled silently
           setResults([]);
         } finally {
           setLoading(false);

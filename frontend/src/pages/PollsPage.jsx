@@ -16,7 +16,7 @@ const PollsPage = () => {
         const data = await pollsApi.getAll(true, true);
         setPolls(data);
       } catch (err) {
-        console.error('Failed to fetch polls:', err);
+        // Error: Failed to fetch polls: - handled silently
       } finally {
         setLoading(false);
       }

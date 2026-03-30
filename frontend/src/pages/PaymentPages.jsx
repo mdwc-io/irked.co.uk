@@ -26,7 +26,7 @@ const PaymentSuccess = () => {
         setPaymentDetails(result);
         setStatus(result.status === 'complete' ? 'success' : 'pending');
       } catch (err) {
-        console.error('Payment verification failed:', err);
+        // Error: Payment verification failed: - handled silently
         setStatus('error');
       }
     };

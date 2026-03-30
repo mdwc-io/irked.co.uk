@@ -52,9 +52,9 @@ const CategoriesSection = ({ categories }) => {
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
-                    {category.tags.map((tag, idx) => (
+                    {category.tags.map((tag) => (
                       <Badge
-                        key={idx}
+                        key={tag}
                         variant="secondary"
                         className="bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-200 font-sans"
                       >

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import EmailEditor from 'react-email-editor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { Button } from '../ui/button';
@@ -31,11 +31,36 @@ const EmailTemplatesTab = () => {
   
   const emailEditorRef = useRef(null);
 
-  useEffect(() => {
-    fetchTemplates();
-  }, []);
+  // Memoize editor options to avoid recreating on each render
+  const editorOptions = useMemo(() => ({
+    displayMode: 'email',
+    features: {
+      textEditor: {
+        spellChecker: true
+      }
+    },
+    appearance: {
+      theme: 'light',
+      panels: {
+        tools: {
+          dock: 'left'
+        }
+      }
+    },
+    tools: {
+      image: {
+        enabled: true
+      }
+    },
+    mergeTags: [
+      { name: 'Site name', value: '{site_name}' },
+      { name: 'User name', value: '{user_name}' },
+      { name: 'Site URL', value: '{site_url}' },
+      { name: 'Button text', value: '{button_text}' }
+    ]
+  }), []);
 
-  const fetchTemplates = async () => {
+  const fetchTemplates = React.useCallback(async () => {
     setLoading(true);
     try {
       const data = await emailTemplatesApi.getAll();
@@ -45,7 +70,11 @@ const EmailTemplatesTab = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchTemplates();
+  }, [fetchTemplates]);
 
   const handleSelectTemplate = (template) => {
     setSelectedTemplate(template);
@@ -229,33 +258,7 @@ const EmailTemplatesTab = () => {
             onLoad={onEditorLoad}
             onReady={onEditorReady}
             minHeight="calc(100vh - 60px)"
-            options={{
-              displayMode: 'email',
-              features: {
-                textEditor: {
-                  spellChecker: true
-                }
-              },
-              appearance: {
-                theme: 'light',
-                panels: {
-                  tools: {
-                    dock: 'left'
-                  }
-                }
-              },
-              tools: {
-                image: {
-                  enabled: true
-                }
-              },
-              mergeTags: [
-                { name: 'Site name', value: '{site_name}' },
-                { name: 'User name', value: '{user_name}' },
-                { name: 'Site URL', value: '{site_url}' },
-                { name: 'Button text', value: '{button_text}' }
-              ]
-            }}
+            options={editorOptions}
           />
         </div>
       </div>

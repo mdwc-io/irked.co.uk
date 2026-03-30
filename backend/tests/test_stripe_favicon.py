@@ -10,9 +10,9 @@ from datetime import datetime
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://design-hub-290.preview.emergentagent.com')
 
-# Use the admin session created for this test iteration
-ADMIN_SESSION_TOKEN = "test_session_admin_stripe_1774866002399"
-USER_SESSION_TOKEN = "test_session_user_stripe_1774866002417"
+# Test session tokens - should be created by test setup or use env vars
+ADMIN_SESSION_TOKEN = os.environ.get('TEST_ADMIN_SESSION_TOKEN', '')
+USER_SESSION_TOKEN = os.environ.get('TEST_USER_SESSION_TOKEN', '')
 
 
 class TestFavicon:

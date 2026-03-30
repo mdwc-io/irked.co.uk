@@ -224,9 +224,9 @@ const MemberDirectory = () => {
                         
                         {member.interests && member.interests.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-3">
-                            {member.interests.slice(0, 4).map((interest, idx) => (
+                            {member.interests.slice(0, 4).map((interest) => (
                               <span 
-                                key={idx} 
+                                key={interest} 
                                 className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full font-sans"
                               >
                                 {interest}

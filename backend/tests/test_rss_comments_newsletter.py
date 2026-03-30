@@ -8,8 +8,8 @@ import xml.etree.ElementTree as ET
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
-# Test session token created for admin user
-TEST_SESSION_TOKEN = "test_session_1774735083838"
+# Test session token - should be created by test setup or use env vars
+TEST_SESSION_TOKEN = os.environ.get('TEST_SESSION_TOKEN', '')
 
 
 class TestRSSFeed:

@@ -134,7 +134,7 @@ async def post_to_twitter(post: dict) -> dict:
             "oauth_token": creds["access_token"],
             "oauth_signature_method": "HMAC-SHA1",
             "oauth_timestamp": str(int(time.time())),
-            "oauth_nonce": hashlib.md5(str(time.time()).encode()).hexdigest(),
+            "oauth_nonce": hashlib.sha256(str(time.time()).encode()).hexdigest()[:32],
             "oauth_version": "1.0"
         }
         
@@ -372,7 +372,7 @@ async def post_to_threads(post: dict) -> dict:
     
     try:
         text = format_post_text(post, "threads")
-        post_url = f"{SITE_URL}/post/{post.get('post_id', '')}"
+        # post_url could be used for link posts in future
         
         # Threads API (via Instagram Graph API)
         url = f"https://graph.threads.net/v1.0/{creds['user_id']}/threads"

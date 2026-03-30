@@ -5,9 +5,9 @@ import os
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
-# Admin credentials from test_credentials.md
-ADMIN_EMAIL = "martin@irked.co.uk"
-ADMIN_PASSWORD = "Cossins114$"
+# Admin credentials - use environment variables for security
+ADMIN_EMAIL = os.environ.get('TEST_ADMIN_EMAIL', '')
+ADMIN_PASSWORD = os.environ.get('TEST_ADMIN_PASSWORD', '')
 
 
 class TestDeploymentAPI:

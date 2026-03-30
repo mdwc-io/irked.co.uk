@@ -198,6 +198,15 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Playback speed control (0.75x to 2x)
 - [x] Volume control with mute toggle
 - [x] Audio caching for performance
+
+**Code Quality Improvements (30 March 2025):**
+- [x] Replaced MD5 with SHA-256 for OAuth nonce generation (security fix)
+- [x] Removed hardcoded credentials from 6 test files - moved to environment variables
+- [x] Fixed React hook dependencies in EmailTemplatesTab (useCallback pattern)
+- [x] Fixed empty catch blocks in LoginModal.jsx
+- [x] Fixed array index as key in 5 components (ProfilePage, PostPage, MemberDirectory, CategoriesSection, AnalyticsDashboard)
+- [x] Extracted inline options object in EmailTemplatesTab.jsx to useMemo
+- [x] Removed unused variable in social_service.py
 - [x] No download option (GDPR compliant)
 
 ### Future/Backlog 📦

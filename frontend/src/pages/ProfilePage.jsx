@@ -299,8 +299,8 @@ const ProfilePage = () => {
                     </CardHeader>
                     <CardContent>
                       <ul className="space-y-3 mb-6">
-                        {tier.features.map((feature, index) => (
-                          <li key={index} className="flex items-center gap-2 text-sm font-sans">
+                        {tier.features.map((feature) => (
+                          <li key={feature} className="flex items-center gap-2 text-sm font-sans">
                             <Check className="w-4 h-4 text-green-500" />
                             {feature}
                           </li>

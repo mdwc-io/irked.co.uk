@@ -18,12 +18,12 @@ const MiniChart = ({ data, height = 60 }) => {
   
   return (
     <div className="flex items-end gap-1 h-16">
-      {data.slice(-14).map((item, i) => {
+      {data.slice(-14).map((item) => {
         const value = item.views || item.count || 0;
         const heightPercent = (value / maxValue) * 100;
         return (
           <div
-            key={i}
+            key={item.date || `${item.views}-${item.count}`}
             className="flex-1 bg-[#B8860B]/20 hover:bg-[#B8860B]/40 rounded-t transition-colors"
             style={{ height: `${Math.max(heightPercent, 5)}%` }}
             title={`${item.date}: ${value} views`}

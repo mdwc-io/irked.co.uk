@@ -13,11 +13,11 @@ from datetime import datetime, timedelta
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
-# Test credentials created in MongoDB
-ADMIN_SESSION_TOKEN = "test_session_premium_1774740752675"
-ADMIN_USER_ID = "test-admin-premium-1774740752675"
-AUTHOR_SESSION_TOKEN = "test_session_author_1774740752686"
-AUTHOR_USER_ID = "test-author-1774740752686"
+# Test credentials - use environment variables for security
+ADMIN_SESSION_TOKEN = os.environ.get('TEST_ADMIN_SESSION_TOKEN', '')
+ADMIN_USER_ID = os.environ.get('TEST_ADMIN_USER_ID', '')
+AUTHOR_SESSION_TOKEN = os.environ.get('TEST_AUTHOR_SESSION_TOKEN', '')
+AUTHOR_USER_ID = os.environ.get('TEST_AUTHOR_USER_ID', '')
 
 
 @pytest.fixture

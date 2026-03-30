@@ -71,8 +71,8 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
           try {
             const data = await response.json();
             errorMsg = data.detail || errorMsg;
-          } catch (e) {
-            // Ignore JSON parse errors
+          } catch {
+            // Ignore JSON parse errors - use default message
           }
           throw new Error(errorMsg);
         }
@@ -98,8 +98,8 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
           try {
             const data = await response.json();
             errorMsg = data.detail || errorMsg;
-          } catch (e) {
-            // Ignore JSON parse errors
+          } catch {
+            // Ignore JSON parse errors - use default message
           }
           throw new Error(errorMsg);
         }

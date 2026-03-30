@@ -301,8 +301,8 @@ const PostPage = () => {
             {/* Tags */}
             {post.tags && post.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-8">
-                {post.tags.map((tag, index) => (
-                  <Badge key={index} variant="outline" className="font-sans">
+                {post.tags.map((tag) => (
+                  <Badge key={tag} variant="outline" className="font-sans">
                     {tag}
                   </Badge>
                 ))}

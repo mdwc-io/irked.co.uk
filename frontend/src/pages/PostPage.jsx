@@ -13,6 +13,7 @@ import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
+import { useToast } from '../hooks/use-toast';
 import { postsApi, commentsApi, audioApi } from '../services/api';
 import { calculateReadingTime, shareUrls } from '../utils/helpers';
 import { Calendar, ArrowLeft, AlertCircle, Clock } from 'lucide-react';
@@ -21,6 +22,7 @@ const PostPage = () => {
   const { postId } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated, login } = useAuth();
+  const { toast } = useToast();
   
   const [post, setPost] = useState(null);
   const [comments, setComments] = useState([]);
@@ -72,10 +74,10 @@ const PostPage = () => {
       const result = await postsApi.toggleLike(postId);
       setLiked(result.liked);
       setLikeCount(result.like_count);
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Unable to like post', variant: 'destructive' });
     }
-  }, [postId, isAuthenticated, login]);
+  }, [postId, isAuthenticated, login, toast]);
 
   const handleBookmark = useCallback(async () => {
     if (!isAuthenticated) {
@@ -85,10 +87,10 @@ const PostPage = () => {
     try {
       const result = await postsApi.toggleBookmark(postId);
       setBookmarked(result.bookmarked);
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Unable to save post', variant: 'destructive' });
     }
-  }, [postId, isAuthenticated, login]);
+  }, [postId, isAuthenticated, login, toast]);
 
   const handleCopyLink = useCallback(() => {
     navigator.clipboard.writeText(window.location.href);
@@ -134,12 +136,12 @@ const PostPage = () => {
       const comment = await commentsApi.create(postId, newComment);
       setComments(prev => [...prev, comment]);
       setNewComment('');
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Unable to post comment', variant: 'destructive' });
     } finally {
       setSubmitting(false);
     }
-  }, [postId, newComment, isAuthenticated, login]);
+  }, [postId, newComment, isAuthenticated, login, toast]);
 
   const handleLikeComment = useCallback(async (commentId) => {
     if (!isAuthenticated) {
@@ -153,20 +155,20 @@ const PostPage = () => {
           ? { ...c, like_count: result.like_count, liked: result.liked }
           : c
       ));
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Unable to like comment', variant: 'destructive' });
     }
-  }, [isAuthenticated, login]);
+  }, [isAuthenticated, login, toast]);
 
   const handleDeleteComment = useCallback(async (commentId) => {
     if (!window.confirm('Delete this comment?')) return;
     try {
       await commentsApi.delete(commentId);
       setComments(prev => prev.filter(c => c.comment_id !== commentId));
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Unable to delete comment', variant: 'destructive' });
     }
-  }, []);
+  }, [toast]);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);

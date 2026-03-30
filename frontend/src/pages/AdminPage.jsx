@@ -11,6 +11,7 @@ import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
 import { Badge } from '../components/ui/badge';
+import { useToast } from '../hooks/use-toast';
 import { 
   Select,
   SelectContent,
@@ -33,6 +34,7 @@ import {
 const AdminPage = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading, isAuthenticated, isAdmin } = useAuth();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('posts');
   const [posts, setPosts] = useState([]);
   const [stats, setStats] = useState(null);
@@ -80,36 +82,36 @@ const AdminPage = () => {
       ]);
       setPosts(postsData);
       setStats(statsData);
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Failed to load admin data', variant: 'destructive' });
     } finally {
       setLoading(false);
     }
-  }, [isAdmin]);
+  }, [isAdmin, toast]);
 
   const fetchModerationQueue = useCallback(async () => {
     setModerationLoading(true);
     try {
       const data = await moderationApi.getQueue();
       setModerationQueue(data);
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Failed to load moderation queue', variant: 'destructive' });
     } finally {
       setModerationLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   const fetchAuthorApplications = useCallback(async () => {
     setApplicationsLoading(true);
     try {
       const data = await authorApi.getApplications('pending');
       setAuthorApplications(data);
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Failed to load applications', variant: 'destructive' });
     } finally {
       setApplicationsLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   const fetchSocialPlatforms = useCallback(async () => {
     setSocialLoading(true);
@@ -120,21 +122,21 @@ const AdminPage = () => {
       ]);
       setSocialPlatforms(platformsData.platforms || []);
       setSocialCredentials(credsData || {});
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Failed to load social settings', variant: 'destructive' });
     } finally {
       setSocialLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   const fetchScheduledPosts = useCallback(async () => {
     try {
       const data = await scheduledApi.getScheduled();
       setScheduledPosts(data || []);
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Failed to load scheduled posts', variant: 'destructive' });
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || !isAdmin)) {

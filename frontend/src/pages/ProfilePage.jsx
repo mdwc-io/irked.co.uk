@@ -9,6 +9,7 @@ import { Input } from '../components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
 import { Label } from '../components/ui/label';
+import { useToast } from '../hooks/use-toast';
 import { postsApi, usersApi, paymentsApi } from '../services/api';
 import { 
   User, Mail, Crown, Calendar, FileText, Heart, Bookmark, 
@@ -19,6 +20,7 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, loading: authLoading, isAuthenticated } = useAuth();
+  const { toast } = useToast();
   const [savedPosts, setSavedPosts] = useState([]);
   const [paymentHistory, setPaymentHistory] = useState([]);
   
@@ -42,12 +44,12 @@ const ProfilePage = () => {
       ]);
       setSavedPosts(bookmarks);
       setPaymentHistory(payments);
-    } catch (err) {
-      // Error handled silently
+    } catch {
+      toast({ title: 'Failed to load profile data', variant: 'destructive' });
     } finally {
       setLoadingData(false);
     }
-  }, [user]);
+  }, [user, toast]);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {

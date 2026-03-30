@@ -13,7 +13,7 @@ import { postsApi, paymentsApi } from '../services/api';
 // Note: usersApi is available but not used in this component
 import { 
   User, Mail, Crown, Calendar, FileText, Heart, Bookmark, 
-  Settings, CreditCard, Check, ArrowRight
+  Settings, CreditCard, Check, ArrowRight, Shield
 } from 'lucide-react';
 
 const ProfilePage = () => {
@@ -129,8 +129,19 @@ const ProfilePage = () => {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'saved', label: 'Saved posts', icon: Bookmark },
     { id: 'membership', label: 'Membership', icon: Crown },
-    { id: 'payments', label: 'Payment history', icon: CreditCard }
+    { id: 'payments', label: 'Payment history', icon: CreditCard },
+    // Show Admin panel link for admin users
+    ...(user?.role === 'admin' ? [{ id: 'admin', label: 'Admin panel', icon: Shield }] : [])
   ];
+
+  // Handle admin panel tab click - redirect to admin page
+  const handleTabClick = (tabId) => {
+    if (tabId === 'admin') {
+      navigate('/admin');
+    } else {
+      setActiveTab(tabId);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -169,7 +180,7 @@ const ProfilePage = () => {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleTabClick(tab.id)}
                   className={`flex items-center gap-2 px-4 py-3 font-sans text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'border-[#B8860B] text-[#B8860B]'

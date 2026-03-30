@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent } from '../ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
+import { Label } from '../ui/label';
 import { Badge } from '../ui/badge';
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '../ui/dialog';
 import { 
   Select,
   SelectContent,
@@ -12,7 +20,7 @@ import {
 } from '../ui/select';
 import { adminApi } from '../../services/api';
 import { 
-  Users, AlertCircle, CheckCircle, Loader2, Ban, Key, UserX, Shield
+  Users, AlertCircle, CheckCircle, Loader2, Ban, Key, UserX, Shield, Edit, X, Save
 } from 'lucide-react';
 
 const MembersTab = ({ user }) => {
@@ -23,6 +31,8 @@ const MembersTab = ({ user }) => {
   const [memberActionLoading, setMemberActionLoading] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchMembers = async () => {
@@ -101,6 +111,9 @@ const MembersTab = ({ user }) => {
       setMembers(prev => prev.map(m => 
         m.user_id === userId ? { ...m, role: newRole } : m
       ));
+      if (selectedMember?.user_id === userId) {
+        setSelectedMember(prev => ({ ...prev, role: newRole }));
+      }
       setSuccess(`User role updated to ${newRole}`);
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
@@ -108,6 +121,20 @@ const MembersTab = ({ user }) => {
     } finally {
       setMemberActionLoading(null);
     }
+  };
+
+  const openMemberModal = (member) => {
+    setSelectedMember(member);
+    setEditModalOpen(true);
+    setResetPasswordUserId(null);
+    setNewPassword('');
+  };
+
+  const closeMemberModal = () => {
+    setEditModalOpen(false);
+    setSelectedMember(null);
+    setResetPasswordUserId(null);
+    setNewPassword('');
   };
 
   if (membersLoading) {
@@ -180,7 +207,8 @@ const MembersTab = ({ user }) => {
           {members.map((member) => (
             <Card 
               key={member.user_id} 
-              className={`border-2 ${member.is_suspended ? 'border-red-200 bg-red-50' : ''}`}
+              className={`border-2 cursor-pointer transition-all hover:shadow-md ${member.is_suspended ? 'border-red-200 bg-red-50' : 'hover:border-[#B8860B]/50'}`}
+              onClick={() => openMemberModal(member)}
             >
               <CardContent className="pt-6">
                 <div className="flex justify-between items-start">
@@ -194,6 +222,7 @@ const MembersTab = ({ user }) => {
                         {member.is_suspended && (
                           <Badge className="bg-red-100 text-red-800 font-sans">Suspended</Badge>
                         )}
+                        <Edit className="w-4 h-4 text-gray-400" />
                       </div>
                       <p className="text-gray-500 text-sm font-sans">{member.email}</p>
                       <div className="flex items-center gap-2 mt-1">
@@ -326,6 +355,152 @@ const MembersTab = ({ user }) => {
           ))}
         </div>
       )}
+
+      {/* Member Edit Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="font-sans flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[#B8860B] flex items-center justify-center text-white font-bold">
+                {selectedMember?.name?.charAt(0) || '?'}
+              </div>
+              Edit member
+            </DialogTitle>
+            <DialogDescription className="font-serif">
+              Manage {selectedMember?.name}'s account settings
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedMember && (
+            <div className="space-y-6 py-4">
+              {/* Member Info */}
+              <div className="space-y-2">
+                <Label className="font-sans">Email</Label>
+                <p className="text-sm text-gray-600 font-sans">{selectedMember.email}</p>
+              </div>
+
+              {/* Role Selector */}
+              <div className="space-y-2">
+                <Label className="font-sans">Role</Label>
+                <Select
+                  value={selectedMember.role || 'user'}
+                  onValueChange={(value) => handleUpdateUserRole(selectedMember.user_id, value)}
+                  disabled={selectedMember.user_id === user.user_id || memberActionLoading === selectedMember.user_id}
+                >
+                  <SelectTrigger className="font-sans">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="user" className="font-sans">User</SelectItem>
+                    <SelectItem value="author" className="font-sans">Author</SelectItem>
+                    <SelectItem value="admin" className="font-sans">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Membership Info */}
+              <div className="space-y-2">
+                <Label className="font-sans">Membership</Label>
+                <Badge className={`font-sans ${
+                  selectedMember.membership_tier === 'premium' ? 'bg-amber-100 text-amber-800' :
+                  selectedMember.membership_tier === 'supporter' ? 'bg-blue-100 text-blue-800' :
+                  'bg-gray-100 text-gray-600'
+                }`}>
+                  {selectedMember.membership_tier || 'Free'}
+                </Badge>
+              </div>
+
+              {/* Auth Provider */}
+              <div className="space-y-2">
+                <Label className="font-sans">Sign-in method</Label>
+                <p className="text-sm text-gray-600 font-sans capitalize">
+                  {selectedMember.auth_provider || 'Email/Password'}
+                </p>
+              </div>
+
+              {/* Actions */}
+              <div className="flex flex-wrap gap-2 pt-4 border-t">
+                {/* Reset Password (for non-Google users) */}
+                {selectedMember.auth_provider !== 'google' && (
+                  <Button
+                    variant="outline"
+                    onClick={() => setResetPasswordUserId(selectedMember.user_id)}
+                    disabled={memberActionLoading === selectedMember.user_id}
+                    className="font-sans"
+                  >
+                    <Key className="w-4 h-4 mr-2" />
+                    Reset password
+                  </Button>
+                )}
+
+                {/* Suspend/Unsuspend */}
+                <Button
+                  variant={selectedMember.is_suspended ? 'default' : 'outline'}
+                  onClick={() => {
+                    handleSuspendUser(selectedMember.user_id);
+                    setSelectedMember(prev => ({ ...prev, is_suspended: !prev.is_suspended }));
+                  }}
+                  disabled={selectedMember.user_id === user.user_id || memberActionLoading === selectedMember.user_id}
+                  className={`font-sans ${selectedMember.is_suspended ? 'bg-green-600 hover:bg-green-700' : ''}`}
+                >
+                  {selectedMember.is_suspended ? (
+                    <>
+                      <Shield className="w-4 h-4 mr-2" />
+                      Unsuspend
+                    </>
+                  ) : (
+                    <>
+                      <Ban className="w-4 h-4 mr-2" />
+                      Suspend
+                    </>
+                  )}
+                </Button>
+
+                {/* Delete */}
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    handleDeleteUser(selectedMember.user_id, selectedMember.name);
+                    closeMemberModal();
+                  }}
+                  disabled={selectedMember.user_id === user.user_id || selectedMember.role === 'admin' || memberActionLoading === selectedMember.user_id}
+                  className="font-sans"
+                >
+                  <UserX className="w-4 h-4 mr-2" />
+                  Delete user
+                </Button>
+              </div>
+
+              {/* Password Reset Form */}
+              {resetPasswordUserId === selectedMember.user_id && (
+                <div className="p-4 bg-gray-50 rounded-lg border">
+                  <h4 className="font-medium text-sm mb-2 font-sans">Set new password</h4>
+                  <div className="flex gap-2">
+                    <Input
+                      type="password"
+                      placeholder="New password (min 8 characters)"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="flex-1 font-sans"
+                    />
+                    <Button
+                      onClick={() => {
+                        handleResetPassword(selectedMember.user_id);
+                        setSelectedMember(prev => prev);
+                      }}
+                      disabled={!newPassword || newPassword.length < 8}
+                      className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
+                    >
+                      <Save className="w-4 h-4 mr-2" />
+                      Save
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

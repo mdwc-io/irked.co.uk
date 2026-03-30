@@ -17,7 +17,7 @@ const AuthCallback = () => {
       const sessionIdMatch = hash.match(/session_id=([^&]+)/);
       
       if (!sessionIdMatch) {
-        console.error('No session_id found in URL');
+        // Error handled silently
         navigate('/', { replace: true });
         return;
       }
@@ -42,7 +42,7 @@ const AuthCallback = () => {
         // Navigate to dashboard
         navigate('/dashboard', { replace: true });
       } catch (error) {
-        console.error('Auth callback error:', error);
+        // Error handled silently
         navigate('/', { replace: true });
       }
     };

@@ -64,7 +64,7 @@ const MemberDirectory = () => {
           setInterests((currentMember.interests || []).join(', '));
         }
       } catch (err) {
-        console.error('Failed to fetch members:', err);
+        // Error handled silently
       } finally {
         setLoading(false);
       }

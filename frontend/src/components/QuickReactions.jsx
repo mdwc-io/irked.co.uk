@@ -28,7 +28,7 @@ const QuickReactions = ({ postId }) => {
           setMyReactions(mine);
         }
       } catch (err) {
-        console.error('Failed to fetch reactions:', err);
+        // Error handled silently
       } finally {
         setLoading(false);
       }
@@ -53,7 +53,7 @@ const QuickReactions = ({ postId }) => {
         setMyReactions(myReactions.filter(r => r !== type));
       }
     } catch (err) {
-      console.error('Failed to toggle reaction:', err);
+      // Error handled silently
     } finally {
       setToggling(null);
     }

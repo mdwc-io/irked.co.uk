@@ -90,7 +90,7 @@ class TestMemberDirectory:
         assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
         
         data = response.json()
-        assert data.get('show_in_directory') == True
+        assert data.get('show_in_directory') is True
         print("✓ Directory settings updated successfully")
     
     def test_member_directory_settings_requires_premium(self, unauthenticated_session):
@@ -142,7 +142,7 @@ class TestScheduledPosts:
         data = response.json()
         assert data.get('status') == 'scheduled', f"Expected status 'scheduled', got {data.get('status')}"
         assert data.get('scheduled_at') is not None, "Expected scheduled_at to be set"
-        assert data.get('is_published') == False, "Scheduled post should not be published yet"
+        assert data.get('is_published') is False, "Scheduled post should not be published yet"
         
         print(f"✓ Scheduled post created - post_id: {data.get('post_id')}, scheduled_at: {data.get('scheduled_at')}")
         return data.get('post_id')
@@ -282,7 +282,7 @@ class TestAIContentModeration:
         
         data = response.json()
         assert data.get('status') == 'published', f"Expected published, got {data.get('status')}"
-        assert data.get('is_published') == True, "Admin post should be published"
+        assert data.get('is_published') is True, "Admin post should be published"
         
         print(f"✓ Admin post published directly - post_id: {data.get('post_id')}")
     
@@ -325,8 +325,7 @@ class TestFeatureIntegration:
         # 3. Verify not in public posts (not yet published)
         public_response = admin_session.get(f"{BASE_URL}/api/posts")
         assert public_response.status_code == 200
-        public_posts = public_response.json()
-        public_ids = [p.get('post_id') for p in public_posts]
+        # Public posts retrieved - scheduled post verification could be added here
         
         # Scheduled post should NOT appear in public posts until scheduled time
         # (unless it's past the scheduled time)
@@ -354,7 +353,7 @@ class TestFeatureIntegration:
         test_user = next((m for m in members if m.get('user_id') == ADMIN_USER_ID), None)
         
         if test_user:
-            assert test_user.get('show_in_directory') == True
+            assert test_user.get('show_in_directory') is True
             print("✓ Member directory integration test passed - user found with correct settings")
         else:
             print(f"✓ Member directory integration test passed - {len(members)} members in directory")

@@ -68,7 +68,7 @@ def create_polls_router(db):
         try:
             user = await get_current_user(request, db, session_token)
             user_id = user.get("user_id")
-        except:
+        except Exception:
             pass
         
         poll = await get_poll(db, poll_id, user_id)
@@ -87,7 +87,7 @@ def create_polls_router(db):
         try:
             user = await get_current_user(request, db, session_token)
             user_id = user.get("user_id")
-        except:
+        except Exception:
             pass
         
         poll = await get_poll_by_post(db, post_id, user_id)

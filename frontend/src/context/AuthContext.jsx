@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
       }
     } catch (error) {
-      console.error('Auth check failed:', error);
+      // Error handled silently
       setUser(null);
     } finally {
       setLoading(false);
@@ -59,7 +59,7 @@ export const AuthProvider = ({ children }) => {
         credentials: 'include'
       });
     } catch (error) {
-      console.error('Logout failed:', error);
+      // Error handled silently
     } finally {
       setUser(null);
       window.location.href = '/';

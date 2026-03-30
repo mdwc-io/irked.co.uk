@@ -192,7 +192,7 @@ class TestEmailTemplatesAPI:
             cookies=self.cookies
         )
         assert original_response.status_code == 200
-        original = original_response.json()
+        # Original template retrieved successfully
         
         # Update the template
         new_subject = "TEST: Welcome to {site_name}!"
@@ -206,7 +206,7 @@ class TestEmailTemplatesAPI:
         
         updated = update_response.json()
         assert updated["subject"] == new_subject
-        assert updated.get("customized") == True
+        assert updated.get("customized") is True
         
         # Reset the template back to default
         reset_response = self.session.post(

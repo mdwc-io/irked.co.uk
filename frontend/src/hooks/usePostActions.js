@@ -20,8 +20,8 @@ export const usePostActions = (postId, isAuthenticated, login) => {
       const result = await postsApi.toggleLike(postId);
       setLiked(result.liked);
       setLikeCount(result.like_count);
-    } catch (err) {
-      console.error('Failed to toggle like:', err);
+    } catch {
+      // Silent fail - UI state unchanged
     }
   }, [postId, isAuthenticated, login]);
 
@@ -33,8 +33,8 @@ export const usePostActions = (postId, isAuthenticated, login) => {
     try {
       const result = await postsApi.toggleBookmark(postId);
       setBookmarked(result.bookmarked);
-    } catch (err) {
-      console.error('Failed to toggle bookmark:', err);
+    } catch {
+      // Silent fail - UI state unchanged
     }
   }, [postId, isAuthenticated, login]);
 
@@ -97,8 +97,8 @@ export const useCommentActions = (postId, isAuthenticated, login) => {
     try {
       const data = await commentsApi.getByPost(postId);
       setComments(data);
-    } catch (err) {
-      console.error('Failed to fetch comments:', err);
+    } catch {
+      // Silent fail
     }
   }, [postId]);
 
@@ -116,8 +116,8 @@ export const useCommentActions = (postId, isAuthenticated, login) => {
       const comment = await commentsApi.create(postId, newComment);
       setComments(prev => [...prev, comment]);
       setNewComment('');
-    } catch (err) {
-      console.error('Failed to post comment:', err);
+    } catch {
+      // Silent fail - form remains active for retry
     } finally {
       setSubmitting(false);
     }
@@ -135,8 +135,8 @@ export const useCommentActions = (postId, isAuthenticated, login) => {
           ? { ...c, like_count: result.like_count, liked: result.liked }
           : c
       ));
-    } catch (err) {
-      console.error('Failed to like comment:', err);
+    } catch {
+      // Silent fail
     }
   }, [isAuthenticated, login]);
 
@@ -145,8 +145,8 @@ export const useCommentActions = (postId, isAuthenticated, login) => {
     try {
       await commentsApi.delete(commentId);
       setComments(prev => prev.filter(c => c.comment_id !== commentId));
-    } catch (err) {
-      console.error('Failed to delete comment:', err);
+    } catch {
+      // Silent fail
     }
   }, []);
 

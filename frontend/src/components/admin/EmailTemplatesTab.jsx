@@ -170,7 +170,7 @@ const EmailTemplatesTab = () => {
         const design = JSON.parse(editingTemplate.builder_design);
         emailEditorRef.current?.editor?.loadDesign(design);
       } catch (e) {
-        console.log('No valid design to load');
+        // No valid design to load
       }
     }
   };

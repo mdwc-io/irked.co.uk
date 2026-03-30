@@ -45,7 +45,7 @@ const SiteSettingsTab = () => {
           setExpertiseInput(data.author?.expertise?.join(', ') || '');
         }
       } catch (err) {
-        console.error('Failed to fetch settings:', err);
+        // Error handled silently
       } finally {
         setInitialLoad(false);
       }

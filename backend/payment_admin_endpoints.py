@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Request, Cookie
 from datetime import datetime, timezone
 import uuid
 from typing import Optional
-from models import *
+from models import SubscriptionCheckout, TipCheckout, StatsResponse
 from auth import get_current_user, require_admin
 from email_service import send_admin_action_notification
 from emergentintegrations.payments.stripe.checkout import (

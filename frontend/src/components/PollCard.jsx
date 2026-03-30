@@ -49,7 +49,7 @@ const PollCard = ({ poll: initialPoll, embedded = false }) => {
       setPoll(updatedPoll);
       setHasVoted(true);
     } catch (err) {
-      console.error('Vote failed:', err);
+      // Error handled silently
     } finally {
       setVoting(false);
     }

@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Request, Cookie
 from datetime import datetime, timezone
 import uuid
 from typing import Optional
-from models import *
+from models import Comment, CommentCreate, CommentUpdate, ContactSubmission, UserProfile
 from auth import get_current_user, require_admin
 from emergentintegrations.payments.stripe.checkout import (
     StripeCheckout,

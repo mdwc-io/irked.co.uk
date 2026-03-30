@@ -198,7 +198,7 @@ class TestAnalyticsPublic:
         response = requests.post(f"{BASE_URL}/api/analytics/track/view/{post_id}")
         assert response.status_code == 200
         data = response.json()
-        assert data.get("tracked") == True
+        assert data.get("tracked") is True
         print(f"✓ View tracked for post: {post_id}")
     
     def test_track_share_works(self):
@@ -213,7 +213,7 @@ class TestAnalyticsPublic:
         response = requests.post(f"{BASE_URL}/api/analytics/track/share/{post_id}?platform=twitter")
         assert response.status_code == 200
         data = response.json()
-        assert data.get("tracked") == True
+        assert data.get("tracked") is True
         print(f"✓ Share tracked for post: {post_id} on twitter")
 
 

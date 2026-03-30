@@ -110,8 +110,8 @@ class TestStripeSettingsAPI:
         )
         assert response.status_code == 200, f"Expected 200, got {response.status_code}"
         data = response.json()
-        assert data.get("updated") == True, f"Expected updated=True, got: {data}"
-        assert data.get("is_live") == False, f"Expected is_live=False for test key, got: {data}"
+        assert data.get("updated") is True, f"Expected updated=True, got: {data}"
+        assert data.get("is_live") is False, f"Expected is_live=False for test key, got: {data}"
         print(f"✓ PUT /api/settings/stripe with valid test key: {data}")
     
     def test_put_stripe_settings_valid_live_key(self):
@@ -123,8 +123,8 @@ class TestStripeSettingsAPI:
         )
         assert response.status_code == 200, f"Expected 200, got {response.status_code}"
         data = response.json()
-        assert data.get("updated") == True, f"Expected updated=True, got: {data}"
-        assert data.get("is_live") == True, f"Expected is_live=True for live key, got: {data}"
+        assert data.get("updated") is True, f"Expected updated=True, got: {data}"
+        assert data.get("is_live") is True, f"Expected is_live=True for live key, got: {data}"
         print(f"✓ PUT /api/settings/stripe with valid live key: {data}")
     
     def test_stripe_key_masked_in_response(self):

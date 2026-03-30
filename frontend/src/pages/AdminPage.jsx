@@ -81,7 +81,7 @@ const AdminPage = () => {
       setPosts(postsData);
       setStats(statsData);
     } catch (err) {
-      console.error('Failed to fetch admin data:', err);
+      // Error handled silently
     } finally {
       setLoading(false);
     }
@@ -93,7 +93,7 @@ const AdminPage = () => {
       const data = await moderationApi.getQueue();
       setModerationQueue(data);
     } catch (err) {
-      console.error('Failed to fetch moderation queue:', err);
+      // Error handled silently
     } finally {
       setModerationLoading(false);
     }
@@ -105,7 +105,7 @@ const AdminPage = () => {
       const data = await authorApi.getApplications('pending');
       setAuthorApplications(data);
     } catch (err) {
-      console.error('Failed to fetch applications:', err);
+      // Error handled silently
     } finally {
       setApplicationsLoading(false);
     }
@@ -121,7 +121,7 @@ const AdminPage = () => {
       setSocialPlatforms(platformsData.platforms || []);
       setSocialCredentials(credsData || {});
     } catch (err) {
-      console.error('Failed to fetch platforms:', err);
+      // Error handled silently
     } finally {
       setSocialLoading(false);
     }
@@ -132,7 +132,7 @@ const AdminPage = () => {
       const data = await scheduledApi.getScheduled();
       setScheduledPosts(data || []);
     } catch (err) {
-      console.error('Failed to fetch scheduled posts:', err);
+      // Error handled silently
     }
   }, []);
 
@@ -221,7 +221,7 @@ const AdminPage = () => {
       await postsApi.delete(postId);
       setPosts(posts.filter(p => p.post_id !== postId));
     } catch (err) {
-      console.error('Failed to delete post:', err);
+      // Error handled silently
     }
   };
 

@@ -10,7 +10,9 @@ from datetime import datetime, timezone
 import uuid
 from typing import Optional, List
 
-from models import *
+from models import (
+    LoginCredentials, RegisterCredentials, Post, PostCreate, PostUpdate, UserProfile
+)
 from auth import (
     exchange_session_id, get_current_user, require_admin, set_session_cookie,
     authenticate_with_password, create_admin_accounts, register_with_password

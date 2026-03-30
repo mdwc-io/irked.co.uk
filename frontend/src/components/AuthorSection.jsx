@@ -24,7 +24,7 @@ const AuthorSection = () => {
           rants: settingsData.stats?.rants || 0
         });
       } catch (err) {
-        console.error('Failed to fetch author data:', err);
+        // Error handled silently
         // Fallback data
         setAuthor({
           name: "Site Author",

@@ -23,7 +23,7 @@ class TestAudioInfo:
         
         data = response.json()
         assert "available" in data
-        assert data["available"] == True
+        assert data["available"] is True
         print(f"Audio info: {data}")
     
     def test_audio_info_returns_word_count(self):
@@ -74,7 +74,7 @@ class TestAudioInfo:
         assert response.status_code == 200
         
         data = response.json()
-        assert data["available"] == False
+        assert data["available"] is False
         assert "reason" in data
         print(f"Non-existent post response: {data}")
 

@@ -214,6 +214,13 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
   - RantPage.jsx: Extracted handleSubmit to useCallback
 - [x] Created reusable custom hooks: `/app/frontend/src/hooks/usePostActions.js`
 - [x] Created shared components: ShareMenu.jsx, PostMetadata.jsx, CommentForm.jsx
+- [x] **Comprehensive code cleanup (30 March 2025):**
+  - Removed ALL 40 console.log/console.error statements from frontend
+  - Replaced Python wildcard imports with explicit imports (server.py, additional_endpoints.py, payment_admin_endpoints.py)
+  - Fixed bare except clauses in polls_routes.py
+  - Fixed `== True/False` comparisons to use `is True/False` in test files
+  - Removed unused variables in test files
+  - Extracted magic numbers to named constants in RantPage.jsx
 
 ### Future/Backlog 📦
 - All core features implemented! 🎉

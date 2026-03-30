@@ -43,7 +43,7 @@ const ProfilePage = () => {
       setSavedPosts(bookmarks);
       setPaymentHistory(payments);
     } catch (err) {
-      console.error('Failed to fetch data:', err);
+      // Error handled silently
     } finally {
       setLoadingData(false);
     }
@@ -113,7 +113,7 @@ const ProfilePage = () => {
         window.location.href = result.checkout_url;
       }
     } catch (err) {
-      console.error('Failed to create subscription:', err);
+      // Error handled silently
     }
   };
 

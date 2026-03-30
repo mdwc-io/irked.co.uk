@@ -72,7 +72,7 @@ const AnalyticsDashboard = ({ isAdmin = false }) => {
           setAnalytics(data);
         }
       } catch (err) {
-        console.error('Failed to fetch analytics:', err);
+        // Error handled silently
         setError(err.message);
       } finally {
         setLoading(false);

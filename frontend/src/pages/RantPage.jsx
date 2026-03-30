@@ -22,6 +22,11 @@ import {
   FileText, Clock, Eye, EyeOff
 } from 'lucide-react';
 
+// Constants
+const REDIRECT_DELAY_SHORT = 1500;
+const REDIRECT_DELAY_LONG = 2000;
+const MIN_CONTENT_LENGTH = 50;
+
 const RantPage = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, loading: authLoading, login } = useAuth();
@@ -67,7 +72,7 @@ const RantPage = () => {
       return;
     }
 
-    if (content.trim().length < 50) {
+    if (content.trim().length < MIN_CONTENT_LENGTH) {
       setError('Come on, rant a bit more! (minimum 50 characters)');
       return;
     }
@@ -94,17 +99,17 @@ const RantPage = () => {
       
       if (user?.role === 'admin') {
         setSuccess('Rant published! Redirecting...');
-        setTimeout(() => navigate(`/post/${created.post_id}`), 1500);
+        setTimeout(() => navigate(`/post/${created.post_id}`), REDIRECT_DELAY_SHORT);
       } else if (user?.role === 'author') {
         if (saveAsDraft) {
           setSuccess('Saved as draft! You can find it in your dashboard.');
         } else {
           setSuccess('Rant submitted for review! We\'ll notify you when it\'s live.');
         }
-        setTimeout(() => navigate('/dashboard'), 2000);
+        setTimeout(() => navigate('/dashboard'), REDIRECT_DELAY_LONG);
       } else {
         setSuccess('Rant submitted! Once approved, it\'ll be live for everyone to see.');
-        setTimeout(() => navigate('/'), 2000);
+        setTimeout(() => navigate('/'), REDIRECT_DELAY_LONG);
       }
     } catch (err) {
       const errorMessage = err.message || 'Failed to submit rant. Try again?';

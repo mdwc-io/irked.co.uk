@@ -17,7 +17,7 @@ const TrendingPosts = () => {
         const data = await discoverApi.getTrending(5);
         setPosts(data);
       } catch (err) {
-        console.error('Failed to fetch trending posts:', err);
+        // Error handled silently
       } finally {
         setLoading(false);
       }

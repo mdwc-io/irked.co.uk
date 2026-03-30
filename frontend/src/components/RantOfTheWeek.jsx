@@ -18,7 +18,7 @@ const RantOfTheWeek = () => {
         const data = await discoverApi.getRantOfTheWeek();
         setPost(data);
       } catch (err) {
-        console.error('Failed to fetch rant of the week:', err);
+        // Error handled silently
       } finally {
         setLoading(false);
       }

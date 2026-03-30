@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { newsletterApi } from '../services/api';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { MessageSquare, Twitter, Mail, Github, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss } from 'lucide-react';
+import { MessageSquare, Twitter, Mail, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -55,9 +55,7 @@ const Footer = () => {
   ];
 
   const socialLinks = [
-    { icon: Twitter, href: '#', label: 'Twitter' },
-    { icon: Mail, href: '#contact', label: 'Email' },
-    { icon: Github, href: '#', label: 'GitHub' }
+    { icon: Twitter, href: '#', label: 'Twitter' }
   ];
 
   const scrollToSection = (href) => {
@@ -144,6 +142,7 @@ const Footer = () => {
                 rel="noopener noreferrer"
                 className="w-10 h-10 bg-gray-800 hover:bg-[#B8860B] rounded-lg flex items-center justify-center transition-colors duration-300"
                 aria-label="RSS Feed"
+                title="Subscribe via RSS feed reader"
                 data-testid="rss-feed-link"
               >
                 <Rss className="w-5 h-5" />

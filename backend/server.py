@@ -13,7 +13,7 @@ from typing import Optional, List
 from models import *
 from auth import (
     exchange_session_id, get_current_user, require_admin, set_session_cookie,
-    authenticate_with_password, create_admin_accounts
+    authenticate_with_password, create_admin_accounts, register_with_password
 )
 from emergentintegrations.payments.stripe.checkout import (
     StripeCheckout,
@@ -112,6 +112,14 @@ async def logout(
 async def login_with_password(credentials: LoginCredentials):
     """Login with email and password."""
     result = await authenticate_with_password(credentials.email, credentials.password, db)
+    response = JSONResponse(content=result)
+    return set_session_cookie(response, result["session_token"])
+
+
+@api_router.post("/auth/register")
+async def register_with_email(credentials: RegisterCredentials):
+    """Register a new user with email and password."""
+    result = await register_with_password(credentials.email, credentials.password, credentials.name, db)
     response = JSONResponse(content=result)
     return set_session_cookie(response, result["session_token"])
 

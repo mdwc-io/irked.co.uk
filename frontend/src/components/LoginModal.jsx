@@ -9,53 +9,107 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
-import { Mail, Lock, Loader2, AlertCircle, LogIn } from 'lucide-react';
+import { Mail, Lock, Loader2, AlertCircle, LogIn, UserPlus, User } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const LoginModal = ({ isOpen, onClose, onSuccess }) => {
+  const [mode, setMode] = useState('login'); // 'login' or 'signup'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const resetForm = () => {
+    setEmail('');
+    setPassword('');
+    setConfirmPassword('');
+    setName('');
+    setError('');
+    setSuccess('');
+  };
+
+  const handleModeSwitch = (newMode) => {
+    setMode(newMode);
+    resetForm();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccess('');
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({ email, password }),
-      });
+      if (mode === 'signup') {
+        // Validate passwords match
+        if (password !== confirmPassword) {
+          throw new Error('Passwords do not match');
+        }
+        if (password.length < 8) {
+          throw new Error('Password must be at least 8 characters');
+        }
+        if (!name.trim()) {
+          throw new Error('Please enter your name');
+        }
 
-      let data;
-      try {
-        data = await response.json();
-      } catch (jsonError) {
-        throw new Error('Invalid email or password');
-      }
+        // Register
+        const response = await fetch(`${API_URL}/api/auth/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ email, password, name: name.trim() }),
+        });
 
-      if (!response.ok) {
-        throw new Error(data.detail || 'Invalid email or password');
-      }
+        const data = await response.json();
 
-      // Success - refresh auth state
-      if (onSuccess) {
-        onSuccess();
+        if (!response.ok) {
+          throw new Error(data.detail || 'Registration failed');
+        }
+
+        // Auto-login after registration
+        if (onSuccess) {
+          onSuccess();
+        }
+        onClose();
+      } else {
+        // Login
+        const response = await fetch(`${API_URL}/api/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ email, password }),
+        });
+
+        let data;
+        try {
+          data = await response.json();
+        } catch (jsonError) {
+          throw new Error('Invalid email or password');
+        }
+
+        if (!response.ok) {
+          throw new Error(data.detail || 'Invalid email or password');
+        }
+
+        // Success - refresh auth state
+        if (onSuccess) {
+          onSuccess();
+        }
+        onClose();
       }
-      onClose();
     } catch (err) {
-      // Handle network errors and other issues
       if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
         setError('Network error. Please try again.');
       } else {
-        setError(err.message || 'Invalid email or password');
+        setError(err.message || 'Something went wrong');
       }
     } finally {
       setLoading(false);
@@ -71,9 +125,13 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-sans text-xl">Sign in</DialogTitle>
+          <DialogTitle className="font-sans text-xl">
+            {mode === 'login' ? 'Sign in' : 'Create account'}
+          </DialogTitle>
           <DialogDescription className="font-serif">
-            Sign in to your account to continue
+            {mode === 'login' 
+              ? 'Sign in to your account to continue' 
+              : 'Join the community and start ranting'}
           </DialogDescription>
         </DialogHeader>
 
@@ -123,6 +181,29 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
                 <span className="text-sm font-sans">{error}</span>
               </div>
             )}
+            {success && (
+              <div className="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-lg">
+                <span className="text-sm font-sans">{success}</span>
+              </div>
+            )}
+
+            {mode === 'signup' && (
+              <div>
+                <Label className="font-sans">Name</Label>
+                <div className="relative mt-1">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="pl-10 font-sans"
+                    required
+                    data-testid="signup-name-input"
+                  />
+                </div>
+              </div>
+            )}
 
             <div>
               <Label className="font-sans">Email</Label>
@@ -154,7 +235,28 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
                   data-testid="login-password-input"
                 />
               </div>
+              {mode === 'signup' && (
+                <p className="text-xs text-gray-500 mt-1 font-sans">Minimum 8 characters</p>
+              )}
             </div>
+
+            {mode === 'signup' && (
+              <div>
+                <Label className="font-sans">Confirm password</Label>
+                <div className="relative mt-1">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="pl-10 font-sans"
+                    required
+                    data-testid="signup-confirm-password-input"
+                  />
+                </div>
+              </div>
+            )}
 
             <Button
               type="submit"
@@ -165,22 +267,51 @@ const LoginModal = ({ isOpen, onClose, onSuccess }) => {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Signing in...
+                  {mode === 'login' ? 'Signing in...' : 'Creating account...'}
                 </>
               ) : (
                 <>
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Sign in
+                  {mode === 'login' ? (
+                    <>
+                      <LogIn className="w-4 h-4 mr-2" />
+                      Sign in
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Create account
+                    </>
+                  )}
                 </>
               )}
             </Button>
           </form>
 
-          <p className="text-xs text-center text-gray-500 font-sans">
-            Email login is available for admin accounts only.
-            <br />
-            Other users please use Google sign-in.
-          </p>
+          <div className="text-center">
+            {mode === 'login' ? (
+              <p className="text-sm text-gray-600 font-sans">
+                Don't have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch('signup')}
+                  className="text-[#B8860B] hover:text-[#8B6914] font-semibold"
+                >
+                  Sign up
+                </button>
+              </p>
+            ) : (
+              <p className="text-sm text-gray-600 font-sans">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch('login')}
+                  className="text-[#B8860B] hover:text-[#8B6914] font-semibold"
+                >
+                  Sign in
+                </button>
+              </p>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>

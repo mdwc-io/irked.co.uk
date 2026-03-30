@@ -42,6 +42,11 @@ class LoginCredentials(BaseModel):
     email: str
     password: str
 
+class RegisterCredentials(BaseModel):
+    email: str
+    password: str
+    name: str
+
 class UserSession(BaseModel):
     user_id: str
     session_token: str

@@ -54,6 +54,8 @@ const Header = () => {
   const scrollToSection = (href) => {
     if (href.startsWith('/')) {
       navigate(href);
+      // Scroll to top when navigating to a new page
+      window.scrollTo({ top: 0, behavior: 'instant' });
       setIsMobileMenuOpen(false);
       return;
     }

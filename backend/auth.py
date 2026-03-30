@@ -63,6 +63,63 @@ async def authenticate_with_password(email: str, password: str, db: AsyncIOMotor
     }
 
 
+async def register_with_password(email: str, password: str, name: str, db: AsyncIOMotorDatabase):
+    """Register a new user with email and password."""
+    # Check if user already exists
+    existing = await db.users.find_one({"email": email})
+    if existing:
+        raise HTTPException(status_code=400, detail="An account with this email already exists")
+    
+    # Validate password strength
+    if len(password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+    
+    # Create user
+    user_id = f"user_{uuid.uuid4().hex[:12]}"
+    now = datetime.now(timezone.utc)
+    
+    user_doc = {
+        "user_id": user_id,
+        "email": email,
+        "name": name,
+        "picture": f"https://ui-avatars.com/api/?name={name.replace(' ', '+')}&background=B8860B&color=fff",
+        "password_hash": hash_password(password),
+        "role": "user",
+        "membership_tier": "free",
+        "stripe_customer_id": None,
+        "show_in_directory": True,
+        "created_at": now,
+        "updated_at": now
+    }
+    
+    await db.users.insert_one(user_doc)
+    
+    # Create session token
+    session_token = secrets.token_urlsafe(32)
+    session_doc = {
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": now + timedelta(days=7),
+        "created_at": now
+    }
+    await db.user_sessions.insert_one(session_doc)
+    
+    # Return user without password_hash and _id, convert datetime to ISO string
+    user_response = {}
+    for k, v in user_doc.items():
+        if k == "password_hash" or k == "_id":
+            continue
+        if isinstance(v, datetime):
+            user_response[k] = v.isoformat()
+        else:
+            user_response[k] = v
+    
+    return {
+        "user": user_response,
+        "session_token": session_token
+    }
+
+
 async def create_admin_accounts(db: AsyncIOMotorDatabase):
     """Create admin accounts if they don't exist."""
     admin_accounts = [

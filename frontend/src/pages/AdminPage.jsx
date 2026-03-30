@@ -1142,7 +1142,7 @@ const AdminPage = () => {
                         </div>
 
                         {/* Mastodon */}
-                        <div>
+                        <div className="border-b pb-6">
                           <h4 className="font-bold text-gray-900 mb-4 font-sans">Mastodon</h4>
                           <div className="grid md:grid-cols-2 gap-4">
                             <div>
@@ -1163,6 +1163,31 @@ const AdminPage = () => {
                               />
                             </div>
                           </div>
+                        </div>
+
+                        {/* Instagram */}
+                        <div>
+                          <h4 className="font-bold text-gray-900 mb-4 font-sans">Instagram</h4>
+                          <div className="grid md:grid-cols-2 gap-4">
+                            <div>
+                              <Label className="font-sans text-sm">Access Token</Label>
+                              <Input
+                                type="password"
+                                placeholder={socialCredentials.instagram_access_token || "Enter access token"}
+                                onChange={(e) => setSocialCredentials(prev => ({...prev, instagram_access_token: e.target.value}))}
+                                className="mt-1 font-sans"
+                              />
+                            </div>
+                            <div>
+                              <Label className="font-sans text-sm">Business Account ID</Label>
+                              <Input
+                                placeholder={socialCredentials.instagram_business_id || "Enter business account ID"}
+                                onChange={(e) => setSocialCredentials(prev => ({...prev, instagram_business_id: e.target.value}))}
+                                className="mt-1 font-sans"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-xs text-gray-500 mt-2 font-sans">Requires a Facebook Business account connected to Instagram</p>
                         </div>
                       </div>
 

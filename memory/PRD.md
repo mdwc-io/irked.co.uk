@@ -115,6 +115,7 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] Reading progress bar
 - [x] Dynamic author persona (Site Settings)
 - [x] Custom favicon (MessageSquare icon)
+- [x] Quick /rant page for fast post creation
 
 **Audio Rants (TTS) - NEW:**
 - [x] Text-to-speech using OpenAI TTS (via Emergent Key)

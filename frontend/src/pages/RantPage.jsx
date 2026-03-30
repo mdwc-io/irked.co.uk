@@ -87,7 +87,7 @@ const RantPage = () => {
         category,
         tags: tags.split(',').map(t => t.trim()).filter(t => t),
         is_premium: false,
-        submit_for_review: !saveAsDraft && !isAuthorOrAdmin
+        submit_for_review: !saveAsDraft && user?.role !== 'admin'
       };
 
       const created = await postsApi.create(postData);
@@ -107,7 +107,13 @@ const RantPage = () => {
         setTimeout(() => navigate('/'), 2000);
       }
     } catch (err) {
-      setError(err.message || 'Failed to submit rant. Try again?');
+      const errorMessage = err.message || 'Failed to submit rant. Try again?';
+      // Check if the error is about not being an author
+      if (errorMessage.includes('authors and admins') || errorMessage.includes('403')) {
+        setError('You need to be an author to create posts. Apply to become an author from your dashboard!');
+      } else {
+        setError(errorMessage);
+      }
     } finally {
       setIsSubmitting(false);
     }

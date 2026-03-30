@@ -175,4 +175,5 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 ```
 
 ## Test Reports
-- `/app/test_reports/iteration_6.json` - 19/19 tests passing (100%)
+- `/app/test_reports/iteration_7.json` - 15/15 tests passing (100%) - Favicon + Stripe settings
+- `/app/test_reports/iteration_6.json` - 19/19 tests passing (100%) - AI moderation, scheduled posts, member directory

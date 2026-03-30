@@ -115,7 +115,7 @@ const ProfilePage = () => {
         window.location.href = result.checkout_url;
       }
     } catch (err) {
-      // Error handled silently
+      toast({ title: 'Unable to start upgrade. Please try again.', variant: 'destructive' });
     }
   };
 

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import AnalyticsDashboard from '../components/AnalyticsDashboard';
-import { MembersTab, SiteSettingsTab, PaymentsTab, EmailTemplatesTab, DeploymentTab } from '../components/admin';
+import { MembersTab, SiteSettingsTab, PaymentsTab, EmailTemplatesTab, DeploymentTab, SocialMediaTab } from '../components/admin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -20,15 +20,15 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { 
-  postsApi, adminApi, settingsApi, authorApi, pollsApi, 
-  moderationApi, socialApi, analyticsApi, scheduledApi, stripeSettingsApi 
+  postsApi, adminApi, authorApi,
+  moderationApi, scheduledApi
 } from '../services/api';
 import { staticData } from '../services/api';
 import { 
   Plus, FileText, Users, BarChart3, MessageCircle, 
-  Eye, EyeOff, Trash2, Edit, AlertCircle, ShieldCheck, Settings, Save,
+  Eye, EyeOff, Trash2, AlertCircle, ShieldCheck, Settings,
   UserPlus, ClipboardCheck, Share2, CheckCircle, XCircle, Loader2, Calendar, Clock, CreditCard,
-  Ban, Key, UserX, Shield, Mail, Rocket
+  Mail, Rocket
 } from 'lucide-react';
 
 const AdminPage = () => {
@@ -60,13 +60,6 @@ const AdminPage = () => {
   // Author applications state
   const [authorApplications, setAuthorApplications] = useState([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
-  
-  // Social platforms state
-  const [socialPlatforms, setSocialPlatforms] = useState([]);
-  const [socialLoading, setSocialLoading] = useState(false);
-  const [socialCredentials, setSocialCredentials] = useState({});
-  const [savingSocial, setSavingSocial] = useState(false);
-  const [socialSuccess, setSocialSuccess] = useState('');
   
   // Scheduled posts state
   const [scheduledPosts, setScheduledPosts] = useState([]);
@@ -113,22 +106,6 @@ const AdminPage = () => {
     }
   }, [toast]);
 
-  const fetchSocialPlatforms = useCallback(async () => {
-    setSocialLoading(true);
-    try {
-      const [platformsData, credsData] = await Promise.all([
-        socialApi.getPlatforms(),
-        socialApi.getCredentials()
-      ]);
-      setSocialPlatforms(platformsData.platforms || []);
-      setSocialCredentials(credsData || {});
-    } catch {
-      toast({ title: 'Failed to load social settings', variant: 'destructive' });
-    } finally {
-      setSocialLoading(false);
-    }
-  }, [toast]);
-
   const fetchScheduledPosts = useCallback(async () => {
     try {
       const data = await scheduledApi.getScheduled();
@@ -161,13 +138,6 @@ const AdminPage = () => {
       fetchAuthorApplications();
     }
   }, [activeTab, isAdmin, fetchAuthorApplications]);
-
-  // Fetch social platforms when tab changes
-  useEffect(() => {
-    if (activeTab === 'social' && isAdmin) {
-      fetchSocialPlatforms();
-    }
-  }, [activeTab, isAdmin, fetchSocialPlatforms]);
 
   // Fetch scheduled posts
   useEffect(() => {
@@ -223,7 +193,7 @@ const AdminPage = () => {
       await postsApi.delete(postId);
       setPosts(posts.filter(p => p.post_id !== postId));
     } catch (err) {
-      // Error handled silently
+      toast({ title: 'Unable to delete post. Please try again.', variant: 'destructive' });
     }
   };
 
@@ -703,224 +673,7 @@ const AdminPage = () => {
 
           {/* Social Media Tab */}
           {activeTab === 'social' && (
-            <div data-testid="social-tab">
-              <h2 className="text-2xl font-bold mb-6 font-sans">Social media auto-posting</h2>
-              <p className="text-gray-600 mb-6 font-serif">
-                Configure your social media accounts to automatically share new posts when published.
-              </p>
-              {socialLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 text-[#B8860B] animate-spin" />
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                    {socialPlatforms.map((platform) => (
-                      <Card key={platform.id} className={`border-2 ${platform.is_configured ? 'border-green-200' : ''}`}>
-                        <CardContent className="pt-6">
-                          <div className="flex items-center justify-between mb-4">
-                            <h3 className="font-bold font-sans capitalize">{platform.name}</h3>
-                            <Badge className={`${platform.is_configured ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'} font-sans`}>
-                              {platform.is_configured ? 'Connected' : 'Not configured'}
-                            </Badge>
-                          </div>
-                          <p className="text-sm text-gray-500 font-sans">
-                            {platform.is_configured 
-                              ? 'Posts will be shared automatically'
-                              : 'Enter credentials below to enable'}
-                          </p>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-
-                  {/* Social Credentials Form */}
-                  <Card className="border-2">
-                    <CardHeader>
-                      <CardTitle className="font-sans">API credentials</CardTitle>
-                      <CardDescription className="font-serif">
-                        Enter your social media API keys. Credentials are securely stored and masked.
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      {socialSuccess && (
-                        <div className="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-lg mb-4">
-                          <CheckCircle className="w-5 h-5" />
-                          <span className="font-sans text-sm">{socialSuccess}</span>
-                        </div>
-                      )}
-                      
-                      <div className="space-y-6">
-                        {/* Twitter/X */}
-                        <div className="border-b pb-6">
-                          <h4 className="font-bold text-gray-900 mb-4 font-sans">Twitter/X</h4>
-                          <div className="grid md:grid-cols-2 gap-4">
-                            <div>
-                              <Label className="font-sans text-sm">API Key</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.twitter_api_key || "Enter API key"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, twitter_api_key: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                            <div>
-                              <Label className="font-sans text-sm">API Secret</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.twitter_api_secret || "Enter API secret"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, twitter_api_secret: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                            <div>
-                              <Label className="font-sans text-sm">Access Token</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.twitter_access_token || "Enter access token"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, twitter_access_token: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                            <div>
-                              <Label className="font-sans text-sm">Access Secret</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.twitter_access_secret || "Enter access secret"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, twitter_access_secret: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* LinkedIn */}
-                        <div className="border-b pb-6">
-                          <h4 className="font-bold text-gray-900 mb-4 font-sans">LinkedIn</h4>
-                          <div className="grid md:grid-cols-2 gap-4">
-                            <div>
-                              <Label className="font-sans text-sm">Access Token</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.linkedin_access_token || "Enter access token"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, linkedin_access_token: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                            <div>
-                              <Label className="font-sans text-sm">Organisation ID (optional)</Label>
-                              <Input
-                                placeholder={socialCredentials.linkedin_org_id || "Enter org ID for company pages"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, linkedin_org_id: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Bluesky */}
-                        <div className="border-b pb-6">
-                          <h4 className="font-bold text-gray-900 mb-4 font-sans">Bluesky</h4>
-                          <div className="grid md:grid-cols-2 gap-4">
-                            <div>
-                              <Label className="font-sans text-sm">Handle (e.g. @you.bsky.social)</Label>
-                              <Input
-                                placeholder={socialCredentials.bluesky_handle || "Enter handle"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, bluesky_handle: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                            <div>
-                              <Label className="font-sans text-sm">App Password</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.bluesky_app_password || "Enter app password"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, bluesky_app_password: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Mastodon */}
-                        <div className="border-b pb-6">
-                          <h4 className="font-bold text-gray-900 mb-4 font-sans">Mastodon</h4>
-                          <div className="grid md:grid-cols-2 gap-4">
-                            <div>
-                              <Label className="font-sans text-sm">Instance URL (e.g. mastodon.social)</Label>
-                              <Input
-                                placeholder={socialCredentials.mastodon_instance || "Enter instance URL"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, mastodon_instance: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                            <div>
-                              <Label className="font-sans text-sm">Access Token</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.mastodon_access_token || "Enter access token"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, mastodon_access_token: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Instagram */}
-                        <div>
-                          <h4 className="font-bold text-gray-900 mb-4 font-sans">Instagram</h4>
-                          <div className="grid md:grid-cols-2 gap-4">
-                            <div>
-                              <Label className="font-sans text-sm">Access Token</Label>
-                              <Input
-                                type="password"
-                                placeholder={socialCredentials.instagram_access_token || "Enter access token"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, instagram_access_token: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                            <div>
-                              <Label className="font-sans text-sm">Business Account ID</Label>
-                              <Input
-                                placeholder={socialCredentials.instagram_business_id || "Enter business account ID"}
-                                onChange={(e) => setSocialCredentials(prev => ({...prev, instagram_business_id: e.target.value}))}
-                                className="mt-1 font-sans"
-                              />
-                            </div>
-                          </div>
-                          <p className="text-xs text-gray-500 mt-2 font-sans">Requires a Facebook Business account connected to Instagram</p>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-end mt-6">
-                        <Button
-                          onClick={async () => {
-                            setSavingSocial(true);
-                            setSocialSuccess('');
-                            try {
-                              await socialApi.updateCredentials(socialCredentials);
-                              setSocialSuccess('Credentials saved successfully!');
-                              // Refresh platforms status
-                              const platformsData = await socialApi.getPlatforms();
-                              setSocialPlatforms(platformsData.platforms || []);
-                            } catch (err) {
-                              setError(err.message);
-                            } finally {
-                              setSavingSocial(false);
-                            }
-                          }}
-                          disabled={savingSocial}
-                          className="bg-[#B8860B] hover:bg-[#8B6914] text-white font-sans"
-                        >
-                          <Save className="w-4 h-4 mr-2" />
-                          {savingSocial ? 'Saving...' : 'Save credentials'}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </>
-              )}
-            </div>
+            <SocialMediaTab />
           )}
 
           {/* Payments Tab */}

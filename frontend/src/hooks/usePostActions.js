@@ -4,12 +4,22 @@ import { shareUrls } from '../utils/helpers';
 
 /**
  * Custom hook for post-related actions (like, bookmark, share, comments)
+ * @param {string} postId - The post ID
+ * @param {boolean} isAuthenticated - Whether the user is authenticated
+ * @param {Function} login - Login function to trigger auth modal
+ * @param {Function} showError - Optional toast function to display errors
  */
-export const usePostActions = (postId, isAuthenticated, login) => {
+export const usePostActions = (postId, isAuthenticated, login, showError = null) => {
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [linkCopied, setLinkCopied] = useState(false);
+
+  const handleError = useCallback((message) => {
+    if (showError) {
+      showError({ title: message, variant: 'destructive' });
+    }
+  }, [showError]);
 
   const handleLike = useCallback(async () => {
     if (!isAuthenticated) {
@@ -20,10 +30,10 @@ export const usePostActions = (postId, isAuthenticated, login) => {
       const result = await postsApi.toggleLike(postId);
       setLiked(result.liked);
       setLikeCount(result.like_count);
-    } catch {
-      // Silent fail - UI state unchanged
+    } catch (err) {
+      handleError('Unable to like post. Please try again.');
     }
-  }, [postId, isAuthenticated, login]);
+  }, [postId, isAuthenticated, login, handleError]);
 
   const handleBookmark = useCallback(async () => {
     if (!isAuthenticated) {
@@ -33,10 +43,10 @@ export const usePostActions = (postId, isAuthenticated, login) => {
     try {
       const result = await postsApi.toggleBookmark(postId);
       setBookmarked(result.bookmarked);
-    } catch {
-      // Silent fail - UI state unchanged
+    } catch (err) {
+      handleError('Unable to save post. Please try again.');
     }
-  }, [postId, isAuthenticated, login]);
+  }, [postId, isAuthenticated, login, handleError]);
 
   const handleCopyLink = useCallback(() => {
     navigator.clipboard.writeText(window.location.href);
@@ -87,20 +97,30 @@ export const usePostActions = (postId, isAuthenticated, login) => {
 
 /**
  * Custom hook for comment actions
+ * @param {string} postId - The post ID
+ * @param {boolean} isAuthenticated - Whether the user is authenticated
+ * @param {Function} login - Login function to trigger auth modal
+ * @param {Function} showError - Optional toast function to display errors
  */
-export const useCommentActions = (postId, isAuthenticated, login) => {
+export const useCommentActions = (postId, isAuthenticated, login, showError = null) => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const handleError = useCallback((message) => {
+    if (showError) {
+      showError({ title: message, variant: 'destructive' });
+    }
+  }, [showError]);
 
   const fetchComments = useCallback(async () => {
     try {
       const data = await commentsApi.getByPost(postId);
       setComments(data);
-    } catch {
-      // Silent fail
+    } catch (err) {
+      handleError('Unable to load comments. Please refresh the page.');
     }
-  }, [postId]);
+  }, [postId, handleError]);
 
   const handleSubmitComment = useCallback(async (e) => {
     e?.preventDefault();
@@ -116,12 +136,12 @@ export const useCommentActions = (postId, isAuthenticated, login) => {
       const comment = await commentsApi.create(postId, newComment);
       setComments(prev => [...prev, comment]);
       setNewComment('');
-    } catch {
-      // Silent fail - form remains active for retry
+    } catch (err) {
+      handleError('Unable to post comment. Please try again.');
     } finally {
       setSubmitting(false);
     }
-  }, [postId, newComment, isAuthenticated, login]);
+  }, [postId, newComment, isAuthenticated, login, handleError]);
 
   const handleLikeComment = useCallback(async (commentId) => {
     if (!isAuthenticated) {
@@ -135,20 +155,20 @@ export const useCommentActions = (postId, isAuthenticated, login) => {
           ? { ...c, like_count: result.like_count, liked: result.liked }
           : c
       ));
-    } catch {
-      // Silent fail
+    } catch (err) {
+      handleError('Unable to like comment. Please try again.');
     }
-  }, [isAuthenticated, login]);
+  }, [isAuthenticated, login, handleError]);
 
   const handleDeleteComment = useCallback(async (commentId) => {
     if (!window.confirm('Delete this comment?')) return;
     try {
       await commentsApi.delete(commentId);
       setComments(prev => prev.filter(c => c.comment_id !== commentId));
-    } catch {
-      // Silent fail
+    } catch (err) {
+      handleError('Unable to delete comment. Please try again.');
     }
-  }, []);
+  }, [handleError]);
 
   return {
     comments,

@@ -1,19 +1,19 @@
 # Additional endpoints for comments, payments, and admin functions
-# To be imported in server.py
+# Refactored with helper functions for better code organization
 
 from fastapi import APIRouter, HTTPException, Request, Cookie
 from datetime import datetime, timezone
-import uuid
 from typing import Optional
 from models import Comment, CommentCreate, CommentUpdate, ContactSubmission, UserProfile
 from auth import get_current_user, require_admin
-from emergentintegrations.payments.stripe.checkout import (
-    StripeCheckout,
-    CheckoutSessionRequest
+from helpers import (
+    create_comment_document,
+    create_contact_submission,
+    create_newsletter_subscriber,
+    toggle_post_reaction
 )
-import os
 
-# This will be added to server.py
+
 def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger):
     
     # ==================== COMMENT ENDPOINTS ====================
@@ -25,7 +25,6 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
             {"post_id": post_id},
             {"_id": 0}
         ).sort("created_at", 1).to_list(length=1000)
-        
         return comments
     
     
@@ -43,24 +42,14 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
         if not post:
             raise HTTPException(status_code=404, detail="Post not found")
         
-        comment_id = f"comment_{uuid.uuid4().hex[:12]}"
-        now = datetime.now(timezone.utc)
-        
-        comment_doc = {
-            "comment_id": comment_id,
-            "post_id": post_id,
-            "user_id": user["user_id"],
-            "user_name": user["name"],
-            "user_picture": user["picture"],
-            "content": comment_data.content,
-            "parent_comment_id": comment_data.parent_comment_id,
-            "like_count": 0,
-            "created_at": now,
-            "updated_at": now
-        }
+        comment_doc = await create_comment_document(
+            user=user,
+            post_id=post_id,
+            content=comment_data.content,
+            parent_id=comment_data.parent_comment_id
+        )
         
         await db.comments.insert_one(comment_doc)
-        
         return Comment(**comment_doc)
     
     
@@ -152,19 +141,12 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
     @api_router.post("/contact")
     async def submit_contact_form(contact_data: ContactSubmission):
         """Submit contact form."""
-        submission_id = f"contact_{uuid.uuid4().hex[:12]}"
-        
-        submission_doc = {
-            "submission_id": submission_id,
-            "name": contact_data.name,
-            "email": contact_data.email,
-            "message": contact_data.message,
-            "status": "new",
-            "created_at": datetime.now(timezone.utc)
-        }
-        
-        await db.contact_submissions.insert_one(submission_doc)
-        
+        await create_contact_submission(
+            db=db,
+            name=contact_data.name,
+            email=contact_data.email,
+            message=contact_data.message
+        )
         return {"message": "Thank you for your message. We'll get back to you soon!"}
     
     
@@ -193,7 +175,6 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
         user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
-        
         return UserProfile(**user)
     
     
@@ -204,7 +185,6 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
             {"author_id": user_id, "is_published": True},
             {"_id": 0}
         ).sort("created_at", -1).skip(skip).limit(limit).to_list(length=limit)
-        
         return posts
     
     
@@ -234,34 +214,21 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
         updated_user = await db.users.find_one({"user_id": user["user_id"]}, {"_id": 0})
         return UserProfile(**updated_user)
 
+    
     # ==================== NEWSLETTER ENDPOINTS ====================
     
     @api_router.post("/newsletter/subscribe")
     async def subscribe_newsletter(email: str, name: Optional[str] = None):
         """Subscribe to newsletter."""
-        # Check if already subscribed
-        existing = await db.newsletter_subscribers.find_one({"email": email.lower()})
-        if existing:
-            if existing.get("status") == "unsubscribed":
-                # Resubscribe
-                await db.newsletter_subscribers.update_one(
-                    {"email": email.lower()},
-                    {"$set": {"status": "subscribed", "updated_at": datetime.now(timezone.utc)}}
-                )
-                return {"message": "Welcome back! You've been resubscribed."}
-            return {"message": "You're already subscribed!"}
+        status = await create_newsletter_subscriber(db, email, name)
         
-        subscriber_doc = {
-            "subscriber_id": f"sub_{uuid.uuid4().hex[:12]}",
-            "email": email.lower(),
-            "name": name,
-            "status": "subscribed",
-            "created_at": datetime.now(timezone.utc),
-            "updated_at": datetime.now(timezone.utc)
+        messages = {
+            "resubscribed": "Welcome back! You've been resubscribed.",
+            "already_subscribed": "You're already subscribed!",
+            "subscribed": "Thanks for subscribing! You'll receive our latest posts."
         }
-        
-        await db.newsletter_subscribers.insert_one(subscriber_doc)
-        return {"message": "Thanks for subscribing! You'll receive our latest posts."}
+        return {"message": messages.get(status, "Subscribed successfully")}
+    
     
     @api_router.post("/newsletter/unsubscribe")
     async def unsubscribe_newsletter(email: str):
@@ -273,6 +240,7 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
         if result.modified_count == 0:
             raise HTTPException(status_code=404, detail="Email not found")
         return {"message": "You've been unsubscribed successfully."}
+    
     
     @api_router.get("/newsletter/subscribers")
     async def get_newsletter_subscribers(
@@ -289,6 +257,7 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
         ).sort("created_at", -1).to_list(length=10000)
         
         return subscribers
+    
     
     @api_router.post("/newsletter/send-notification/{post_id}")
     async def send_post_notification(
@@ -315,6 +284,7 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
             "details": result
         }
 
+    
     # ==================== POST REACTIONS ====================
     
     @api_router.post("/posts/{post_id}/react")
@@ -327,46 +297,13 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
         """Add/toggle a reaction to a post (frustrated, fire, target)."""
         user = await get_current_user(request, db, session_token)
         
-        valid_reactions = ["frustrated", "fire", "target"]  # 😤 🔥 🎯
-        if reaction_type not in valid_reactions:
-            raise HTTPException(status_code=400, detail=f"Invalid reaction. Use: {valid_reactions}")
-        
         post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
         if not post:
             raise HTTPException(status_code=404, detail="Post not found")
         
-        # Check if user already reacted with this type
-        existing = await db.post_reactions.find_one({
-            "user_id": user["user_id"],
-            "post_id": post_id,
-            "reaction_type": reaction_type
-        })
-        
-        if existing:
-            # Remove reaction
-            await db.post_reactions.delete_one({
-                "user_id": user["user_id"],
-                "post_id": post_id,
-                "reaction_type": reaction_type
-            })
-            await db.posts.update_one(
-                {"post_id": post_id},
-                {"$inc": {f"reactions.{reaction_type}": -1}}
-            )
-            added = False
-        else:
-            # Add reaction
-            await db.post_reactions.insert_one({
-                "user_id": user["user_id"],
-                "post_id": post_id,
-                "reaction_type": reaction_type,
-                "created_at": datetime.now(timezone.utc)
-            })
-            await db.posts.update_one(
-                {"post_id": post_id},
-                {"$inc": {f"reactions.{reaction_type}": 1}}
-            )
-            added = True
+        added, error = await toggle_post_reaction(db, post_id, user["user_id"], reaction_type)
+        if error:
+            raise HTTPException(status_code=400, detail=error)
         
         # Get updated reaction counts
         updated_post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
@@ -382,6 +319,7 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
             }
         }
     
+    
     @api_router.get("/posts/{post_id}/reactions")
     async def get_post_reactions(post_id: str):
         """Get reaction counts for a post."""
@@ -395,6 +333,7 @@ def add_additional_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAG
             "fire": reactions.get("fire", 0),
             "target": reactions.get("target", 0)
         }
+    
     
     @api_router.get("/posts/{post_id}/my-reactions")
     async def get_my_reactions(

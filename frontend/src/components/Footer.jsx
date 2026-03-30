@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { newsletterApi } from '../services/api';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
+import { useToast } from '../hooks/use-toast';
 import LoginModal from './LoginModal';
 import { MessageSquare, Twitter, Home, LogIn, LayoutDashboard, Loader2, CheckCircle, Rss, Mail } from 'lucide-react';
 
@@ -11,6 +12,7 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   const navigate = useNavigate();
   const { isAuthenticated, checkAuth } = useAuth();
+  const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [subStatus, setSubStatus] = useState('idle');
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -23,8 +25,9 @@ const Footer = () => {
       await newsletterApi.subscribe(email);
       setSubStatus('success');
       setEmail('');
-    } catch {
+    } catch (err) {
       setSubStatus('error');
+      toast({ title: 'Unable to subscribe. Please try again.', variant: 'destructive' });
     }
   };
 

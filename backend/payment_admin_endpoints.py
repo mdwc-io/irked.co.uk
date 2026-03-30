@@ -1,17 +1,27 @@
 # Payment and Admin endpoints
-# Part 2 of additional endpoints
+# Refactored with helper functions for better code organization
 
 from fastapi import APIRouter, HTTPException, Request, Cookie
 from datetime import datetime, timezone
-import uuid
 from typing import Optional
 from models import SubscriptionCheckout, TipCheckout, StatsResponse
 from auth import get_current_user, require_admin
 from email_service import send_admin_action_notification
-from emergentintegrations.payments.stripe.checkout import (
-    StripeCheckout,
-    CheckoutSessionRequest
+from helpers import (
+    create_transaction_record,
+    get_checkout_urls,
+    create_stripe_checkout_instance,
+    process_subscription_payment,
+    update_transaction_status,
+    validate_target_user,
+    update_user_role,
+    toggle_user_suspension,
+    delete_user_data,
+    reset_user_password,
+    send_notification_safely
 )
+from emergentintegrations.payments.stripe.checkout import CheckoutSessionRequest
+
 
 def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PACKAGES, TIP_PACKAGES, logger):
     
@@ -30,21 +40,14 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
             raise HTTPException(status_code=400, detail="Invalid subscription tier")
         
         package = SUBSCRIPTION_PACKAGES[checkout_data.tier]
+        success_url, cancel_url = get_checkout_urls(
+            request,
+            "/payment/success?session_id={CHECKOUT_SESSION_ID}",
+            "/payment/cancel"
+        )
         
-        # Get origin from request
-        origin_url = request.headers.get("origin", "")
-        if not origin_url:
-            raise HTTPException(status_code=400, detail="Origin header required")
+        stripe_checkout = create_stripe_checkout_instance(request, STRIPE_API_KEY)
         
-        # REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
-        success_url = f"{origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}"
-        cancel_url = f"{origin_url}/payment/cancel"
-        
-        # Initialize Stripe
-        webhook_url = f"{request.base_url}api/webhook/stripe"
-        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-        
-        # Create checkout session
         checkout_request = CheckoutSessionRequest(
             amount=package["amount"],
             currency=package["currency"],
@@ -59,26 +62,16 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         
         session = await stripe_checkout.create_checkout_session(checkout_request)
         
-        # Create transaction record
-        transaction_id = f"txn_{uuid.uuid4().hex[:12]}"
-        transaction_doc = {
-            "transaction_id": transaction_id,
-            "user_id": user["user_id"],
-            "session_id": session.session_id,
-            "payment_type": "subscription",
-            "amount": package["amount"],
-            "currency": package["currency"],
-            "tier": package["tier"],
-            "target_post_id": None,
-            "target_author_id": None,
-            "payment_status": "pending",
-            "stripe_customer_id": None,
-            "metadata": checkout_request.metadata,
-            "created_at": datetime.now(timezone.utc),
-            "updated_at": datetime.now(timezone.utc)
-        }
-        
-        await db.payment_transactions.insert_one(transaction_doc)
+        await create_transaction_record(
+            db=db,
+            user_id=user["user_id"],
+            session_id=session.session_id,
+            payment_type="subscription",
+            amount=package["amount"],
+            currency=package["currency"],
+            tier=package["tier"],
+            metadata=checkout_request.metadata
+        )
         
         return {"url": session.url, "session_id": session.session_id}
     
@@ -97,24 +90,18 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         
         package = TIP_PACKAGES[tip_data.amount]
         
-        # Get post and author
         post = await db.posts.find_one({"post_id": tip_data.post_id}, {"_id": 0})
         if not post:
             raise HTTPException(status_code=404, detail="Post not found")
         
-        # Get origin from request
-        origin_url = request.headers.get("origin", "")
-        if not origin_url:
-            raise HTTPException(status_code=400, detail="Origin header required")
+        success_url, cancel_url = get_checkout_urls(
+            request,
+            "/payment/success?session_id={CHECKOUT_SESSION_ID}",
+            f"/post/{tip_data.post_id}"
+        )
         
-        success_url = f"{origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}"
-        cancel_url = f"{origin_url}/post/{tip_data.post_id}"
+        stripe_checkout = create_stripe_checkout_instance(request, STRIPE_API_KEY)
         
-        # Initialize Stripe
-        webhook_url = f"{request.base_url}api/webhook/stripe"
-        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-        
-        # Create checkout session
         checkout_request = CheckoutSessionRequest(
             amount=package["amount"],
             currency=package["currency"],
@@ -130,26 +117,17 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         
         session = await stripe_checkout.create_checkout_session(checkout_request)
         
-        # Create transaction record
-        transaction_id = f"txn_{uuid.uuid4().hex[:12]}"
-        transaction_doc = {
-            "transaction_id": transaction_id,
-            "user_id": user["user_id"],
-            "session_id": session.session_id,
-            "payment_type": "tip",
-            "amount": package["amount"],
-            "currency": package["currency"],
-            "tier": None,
-            "target_post_id": tip_data.post_id,
-            "target_author_id": post["author_id"],
-            "payment_status": "pending",
-            "stripe_customer_id": None,
-            "metadata": checkout_request.metadata,
-            "created_at": datetime.now(timezone.utc),
-            "updated_at": datetime.now(timezone.utc)
-        }
-        
-        await db.payment_transactions.insert_one(transaction_doc)
+        await create_transaction_record(
+            db=db,
+            user_id=user["user_id"],
+            session_id=session.session_id,
+            payment_type="tip",
+            amount=package["amount"],
+            currency=package["currency"],
+            post_id=tip_data.post_id,
+            author_id=post["author_id"],
+            metadata=checkout_request.metadata
+        )
         
         return {"url": session.url, "session_id": session.session_id}
     
@@ -157,7 +135,6 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
     @api_router.get("/payments/status/{session_id}")
     async def get_payment_status(session_id: str, request: Request):
         """Check payment status."""
-        # Find transaction
         transaction = await db.payment_transactions.find_one(
             {"session_id": session_id},
             {"_id": 0}
@@ -166,34 +143,21 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         if not transaction:
             raise HTTPException(status_code=404, detail="Transaction not found")
         
-        # If already processed, return cached status
+        # Return cached status if already processed
         if transaction["payment_status"] in ["paid", "failed", "expired"]:
             return transaction
         
         # Check with Stripe
-        webhook_url = f"{request.base_url}api/webhook/stripe"
-        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-        
+        stripe_checkout = create_stripe_checkout_instance(request, STRIPE_API_KEY)
         checkout_status = await stripe_checkout.get_checkout_status(session_id)
         
-        # Update transaction
-        update_data = {
-            "payment_status": checkout_status.payment_status,
-            "updated_at": datetime.now(timezone.utc)
-        }
+        # Update transaction status
+        await update_transaction_status(db, session_id, checkout_status.payment_status)
         
-        # If paid and not already processed, upgrade user
+        # Process payment if successful
         if checkout_status.payment_status == "paid" and transaction["payment_status"] != "paid":
             if transaction["payment_type"] == "subscription":
-                await db.users.update_one(
-                    {"user_id": transaction["user_id"]},
-                    {"$set": {"membership_tier": transaction["tier"]}}
-                )
-        
-        await db.payment_transactions.update_one(
-            {"session_id": session_id},
-            {"$set": update_data}
-        )
+                await process_subscription_payment(db, transaction, transaction["tier"])
         
         updated_transaction = await db.payment_transactions.find_one(
             {"session_id": session_id},
@@ -210,12 +174,9 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
             body = await request.body()
             signature = request.headers.get("Stripe-Signature")
             
-            webhook_url = f"{request.base_url}api/webhook/stripe"
-            stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-            
+            stripe_checkout = create_stripe_checkout_instance(request, STRIPE_API_KEY)
             webhook_response = await stripe_checkout.handle_webhook(body, signature)
             
-            # Update transaction based on webhook
             if webhook_response.event_type in ["checkout.session.completed", "payment_intent.succeeded"]:
                 transaction = await db.payment_transactions.find_one(
                     {"session_id": webhook_response.session_id},
@@ -223,21 +184,10 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
                 )
                 
                 if transaction and transaction["payment_status"] != "paid":
-                    # Update transaction
-                    await db.payment_transactions.update_one(
-                        {"session_id": webhook_response.session_id},
-                        {"$set": {
-                            "payment_status": "paid",
-                            "updated_at": datetime.now(timezone.utc)
-                        }}
-                    )
+                    await update_transaction_status(db, webhook_response.session_id, "paid")
                     
-                    # Process payment (upgrade membership, etc.)
                     if transaction["payment_type"] == "subscription":
-                        await db.users.update_one(
-                            {"user_id": transaction["user_id"]},
-                            {"$set": {"membership_tier": transaction["tier"]}}
-                        )
+                        await process_subscription_payment(db, transaction, transaction["tier"])
             
             return {"status": "success"}
         
@@ -274,12 +224,11 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         await require_admin(user)
         
         users = await db.users.find({}, {"_id": 0}).sort("created_at", -1).to_list(length=1000)
-        
         return users
     
     
     @api_router.put("/admin/users/{user_id}/role")
-    async def update_user_role(
+    async def update_user_role_endpoint(
         user_id: str,
         role: str,
         request: Request,
@@ -289,31 +238,19 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         user = await get_current_user(request, db, session_token)
         await require_admin(user)
         
-        if role not in ["user", "author", "admin"]:
-            raise HTTPException(status_code=400, detail="Invalid role")
-        
-        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
-        if not target_user:
-            raise HTTPException(status_code=404, detail="User not found")
-        
+        target_user = await validate_target_user(db, user_id, user, "role_change")
         old_role = target_user.get("role", "user")
         
-        await db.users.update_one(
-            {"user_id": user_id},
-            {"$set": {"role": role, "updated_at": datetime.now(timezone.utc)}}
-        )
+        await update_user_role(db, user_id, role)
         
-        # Send email notification if role changed
         if old_role != role:
-            try:
-                await send_admin_action_notification(
-                    target_user.get("email"),
-                    target_user.get("name", "User"),
-                    "role_changed",
-                    {"new_role": role, "old_role": old_role}
-                )
-            except Exception as e:
-                logger.error(f"Failed to send role change notification: {e}")
+            await send_notification_safely(
+                send_admin_action_notification,
+                target_user.get("email"),
+                target_user.get("name", "User"),
+                "role_changed",
+                {"new_role": role, "old_role": old_role}
+            )
         
         return {"message": f"User role updated to {role}"}
     
@@ -328,36 +265,18 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         user = await get_current_user(request, db, session_token)
         await require_admin(user)
         
-        # Prevent self-suspension
-        if user["user_id"] == user_id:
-            raise HTTPException(status_code=400, detail="Cannot suspend yourself")
-        
-        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
-        if not target_user:
-            raise HTTPException(status_code=404, detail="User not found")
-        
-        # Toggle suspension
+        target_user = await validate_target_user(db, user_id, user, "suspend")
         is_suspended = not target_user.get("is_suspended", False)
         
-        await db.users.update_one(
-            {"user_id": user_id},
-            {"$set": {"is_suspended": is_suspended, "updated_at": datetime.now(timezone.utc)}}
+        await toggle_user_suspension(db, user_id, is_suspended)
+        
+        action_type = "account_suspended" if is_suspended else "account_unsuspended"
+        await send_notification_safely(
+            send_admin_action_notification,
+            target_user.get("email"),
+            target_user.get("name", "User"),
+            action_type
         )
-        
-        # Invalidate user sessions if suspending
-        if is_suspended:
-            await db.user_sessions.delete_many({"user_id": user_id})
-        
-        # Send email notification
-        try:
-            action_type = "account_suspended" if is_suspended else "account_unsuspended"
-            await send_admin_action_notification(
-                target_user.get("email"),
-                target_user.get("name", "User"),
-                action_type
-            )
-        except Exception as e:
-            logger.error(f"Failed to send suspension notification: {e}")
         
         return {"message": f"User {'suspended' if is_suspended else 'unsuspended'}", "is_suspended": is_suspended}
     
@@ -372,39 +291,17 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         user = await get_current_user(request, db, session_token)
         await require_admin(user)
         
-        # Prevent self-deletion
-        if user["user_id"] == user_id:
-            raise HTTPException(status_code=400, detail="Cannot delete yourself")
+        target_user = await validate_target_user(db, user_id, user, "delete")
         
-        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
-        if not target_user:
-            raise HTTPException(status_code=404, detail="User not found")
-        
-        # Prevent deleting other admins
-        if target_user.get("role") == "admin":
-            raise HTTPException(status_code=400, detail="Cannot delete other administrators")
-        
-        # Send email notification before deletion
-        try:
-            await send_admin_action_notification(
-                target_user.get("email"),
-                target_user.get("name", "User"),
-                "account_deleted"
-            )
-        except Exception as e:
-            logger.error(f"Failed to send deletion notification: {e}")
-        
-        # Delete user and related data
-        await db.users.delete_one({"user_id": user_id})
-        await db.user_sessions.delete_many({"user_id": user_id})
-        await db.bookmarks.delete_many({"user_id": user_id})
-        await db.post_likes.delete_many({"user_id": user_id})
-        
-        # Anonymize comments instead of deleting
-        await db.comments.update_many(
-            {"author_id": user_id},
-            {"$set": {"author_id": "deleted", "author_name": "Deleted User"}}
+        # Send notification before deletion
+        await send_notification_safely(
+            send_admin_action_notification,
+            target_user.get("email"),
+            target_user.get("name", "User"),
+            "account_deleted"
         )
+        
+        await delete_user_data(db, user_id)
         
         return {"message": "User deleted successfully"}
     
@@ -417,44 +314,22 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         session_token: Optional[str] = Cookie(None)
     ):
         """Reset a user's password (admin only). Only works for JWT users."""
-        from passlib.context import CryptContext
-        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-        
         user = await get_current_user(request, db, session_token)
         await require_admin(user)
         
-        target_user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
-        if not target_user:
-            raise HTTPException(status_code=404, detail="User not found")
+        target_user = await validate_target_user(db, user_id, user, "password_reset")
         
-        # Check if user uses password auth
         if target_user.get("auth_provider") == "google":
             raise HTTPException(status_code=400, detail="Cannot reset password for Google sign-in users")
         
-        # Validate new password
-        if len(new_password) < 8:
-            raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+        await reset_user_password(db, user_id, new_password)
         
-        # Hash and update password
-        hashed_password = pwd_context.hash(new_password)
-        
-        await db.users.update_one(
-            {"user_id": user_id},
-            {"$set": {"password_hash": hashed_password, "updated_at": datetime.now(timezone.utc)}}
+        await send_notification_safely(
+            send_admin_action_notification,
+            target_user.get("email"),
+            target_user.get("name", "User"),
+            "password_reset"
         )
-        
-        # Invalidate existing sessions to force re-login
-        await db.user_sessions.delete_many({"user_id": user_id})
-        
-        # Send email notification
-        try:
-            await send_admin_action_notification(
-                target_user.get("email"),
-                target_user.get("name", "User"),
-                "password_reset"
-            )
-        except Exception as e:
-            logger.error(f"Failed to send password reset notification: {e}")
         
         return {"message": "Password reset successfully"}
     
@@ -472,7 +347,6 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
         total_posts = await db.posts.count_documents({})
         total_comments = await db.comments.count_documents({})
         
-        # Calculate total revenue
         transactions = await db.payment_transactions.find(
             {"payment_status": "paid"},
             {"_id": 0, "amount": 1}

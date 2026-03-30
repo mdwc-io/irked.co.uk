@@ -269,7 +269,23 @@ def create_email_templates_router(db):
         button_color = template.get("button_color", "#B8860B")
         footer_text = template.get("footer_text", "").format(**sample_data)
         
-        html = f"""
+        # Use custom HTML if provided
+        custom_html = template.get("custom_html", "")
+        if custom_html:
+            # Replace variables in custom HTML
+            try:
+                html = custom_html.format(
+                    **sample_data,
+                    header_color=header_color,
+                    button_color=button_color,
+                    button_text=button_text,
+                    footer_text=footer_text
+                )
+            except KeyError:
+                # If variable replacement fails, show the raw HTML
+                html = custom_html
+        else:
+            html = f"""
 <!DOCTYPE html>
 <html>
 <head>

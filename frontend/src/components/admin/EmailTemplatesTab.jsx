@@ -5,9 +5,11 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
+import { Textarea } from '../ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { emailTemplatesApi } from '../../services/api';
 import { 
-  Mail, AlertCircle, CheckCircle, Loader2, Eye, RotateCcw, Send, Save, Palette
+  Mail, AlertCircle, CheckCircle, Loader2, Eye, RotateCcw, Send, Save, Palette, Code
 } from 'lucide-react';
 
 const EmailTemplatesTab = () => {
@@ -22,6 +24,7 @@ const EmailTemplatesTab = () => {
   const [sendingTest, setSendingTest] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [editorMode, setEditorMode] = useState('simple'); // 'simple' or 'html'
 
   useEffect(() => {
     fetchTemplates();
@@ -201,83 +204,171 @@ const EmailTemplatesTab = () => {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {/* Subject */}
-                <div>
-                  <Label className="font-sans">Subject line</Label>
-                  <Input
-                    value={editingTemplate.subject || ''}
-                    onChange={(e) => updateField('subject', e.target.value)}
-                    placeholder="Email subject"
-                    className="mt-1 font-sans"
-                  />
-                  <p className="text-xs text-gray-500 mt-1 font-sans">
-                    Variables: {selectedTemplate.variables?.join(', ')}
-                  </p>
-                </div>
+                {/* Editor Mode Tabs */}
+                <Tabs value={editorMode} onValueChange={setEditorMode} className="w-full">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="simple" className="font-sans">
+                      <Palette className="w-4 h-4 mr-2" />
+                      Simple editor
+                    </TabsTrigger>
+                    <TabsTrigger value="html" className="font-sans">
+                      <Code className="w-4 h-4 mr-2" />
+                      HTML editor
+                    </TabsTrigger>
+                  </TabsList>
 
-                {/* Colors */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="font-sans flex items-center gap-2">
-                      <Palette className="w-4 h-4" />
-                      Header colour
-                    </Label>
-                    <div className="flex items-center gap-2 mt-1">
+                  {/* Simple Editor */}
+                  <TabsContent value="simple" className="space-y-4 mt-4">
+                    {/* Subject */}
+                    <div>
+                      <Label className="font-sans">Subject line</Label>
                       <Input
-                        type="color"
-                        value={editingTemplate.header_color || '#B8860B'}
-                        onChange={(e) => updateField('header_color', e.target.value)}
-                        className="w-12 h-9 p-1 cursor-pointer"
+                        value={editingTemplate.subject || ''}
+                        onChange={(e) => updateField('subject', e.target.value)}
+                        placeholder="Email subject"
+                        className="mt-1 font-sans"
                       />
+                      <p className="text-xs text-gray-500 mt-1 font-sans">
+                        Variables: {selectedTemplate.variables?.join(', ')}
+                      </p>
+                    </div>
+
+                    {/* Colors */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="font-sans flex items-center gap-2">
+                          <Palette className="w-4 h-4" />
+                          Header colour
+                        </Label>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Input
+                            type="color"
+                            value={editingTemplate.header_color || '#B8860B'}
+                            onChange={(e) => updateField('header_color', e.target.value)}
+                            className="w-12 h-9 p-1 cursor-pointer"
+                          />
+                          <Input
+                            value={editingTemplate.header_color || '#B8860B'}
+                            onChange={(e) => updateField('header_color', e.target.value)}
+                            className="flex-1 font-mono text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="font-sans flex items-center gap-2">
+                          <Palette className="w-4 h-4" />
+                          Button colour
+                        </Label>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Input
+                            type="color"
+                            value={editingTemplate.button_color || '#B8860B'}
+                            onChange={(e) => updateField('button_color', e.target.value)}
+                            className="w-12 h-9 p-1 cursor-pointer"
+                          />
+                          <Input
+                            value={editingTemplate.button_color || '#B8860B'}
+                            onChange={(e) => updateField('button_color', e.target.value)}
+                            className="flex-1 font-mono text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Button Text */}
+                    <div>
+                      <Label className="font-sans">Button text</Label>
                       <Input
-                        value={editingTemplate.header_color || '#B8860B'}
-                        onChange={(e) => updateField('header_color', e.target.value)}
-                        className="flex-1 font-mono text-sm"
+                        value={editingTemplate.button_text || ''}
+                        onChange={(e) => updateField('button_text', e.target.value)}
+                        placeholder="Call to action button text"
+                        className="mt-1 font-sans"
                       />
                     </div>
-                  </div>
-                  <div>
-                    <Label className="font-sans flex items-center gap-2">
-                      <Palette className="w-4 h-4" />
-                      Button colour
-                    </Label>
-                    <div className="flex items-center gap-2 mt-1">
+
+                    {/* Footer Text */}
+                    <div>
+                      <Label className="font-sans">Footer text</Label>
                       <Input
-                        type="color"
-                        value={editingTemplate.button_color || '#B8860B'}
-                        onChange={(e) => updateField('button_color', e.target.value)}
-                        className="w-12 h-9 p-1 cursor-pointer"
-                      />
-                      <Input
-                        value={editingTemplate.button_color || '#B8860B'}
-                        onChange={(e) => updateField('button_color', e.target.value)}
-                        className="flex-1 font-mono text-sm"
+                        value={editingTemplate.footer_text || ''}
+                        onChange={(e) => updateField('footer_text', e.target.value)}
+                        placeholder="Footer message"
+                        className="mt-1 font-sans"
                       />
                     </div>
-                  </div>
-                </div>
+                  </TabsContent>
 
-                {/* Button Text */}
-                <div>
-                  <Label className="font-sans">Button text</Label>
-                  <Input
-                    value={editingTemplate.button_text || ''}
-                    onChange={(e) => updateField('button_text', e.target.value)}
-                    placeholder="Call to action button text"
-                    className="mt-1 font-sans"
-                  />
-                </div>
-
-                {/* Footer Text */}
-                <div>
-                  <Label className="font-sans">Footer text</Label>
-                  <Input
-                    value={editingTemplate.footer_text || ''}
-                    onChange={(e) => updateField('footer_text', e.target.value)}
-                    placeholder="Footer message"
-                    className="mt-1 font-sans"
-                  />
-                </div>
+                  {/* HTML Editor */}
+                  <TabsContent value="html" className="space-y-4 mt-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="font-sans flex items-center gap-2">
+                          <Code className="w-4 h-4" />
+                          Custom HTML template
+                        </Label>
+                        {editingTemplate.custom_html && (
+                          <Badge className="bg-purple-100 text-purple-800 text-xs font-sans">Custom HTML active</Badge>
+                        )}
+                      </div>
+                      <Textarea
+                        value={editingTemplate.custom_html || ''}
+                        onChange={(e) => updateField('custom_html', e.target.value)}
+                        placeholder={`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; }
+    .header { background: {header_color}; color: white; padding: 24px; text-align: center; }
+    .body { padding: 32px; }
+    .button { display: inline-block; background: {button_color}; color: white; padding: 14px 28px; border-radius: 6px; text-decoration: none; }
+    .footer { background: #f3f4f6; padding: 24px; text-align: center; color: #6b7280; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>{site_name}</h1>
+    </div>
+    <div class="body">
+      <p>Hello {user_name},</p>
+      <p>Your custom content here...</p>
+      <a href="{site_url}" class="button">{button_text}</a>
+    </div>
+    <div class="footer">
+      <p>{footer_text}</p>
+    </div>
+  </div>
+</body>
+</html>`}
+                        className="mt-1 font-mono text-sm min-h-[400px]"
+                        rows={20}
+                      />
+                      <div className="flex items-center justify-between mt-2">
+                        <p className="text-xs text-gray-500 font-sans">
+                          Available variables: {'{'}site_name{'}'}, {'{'}site_url{'}'}, {'{'}user_name{'}'}, {'{'}header_color{'}'}, {'{'}button_color{'}'}, {'{'}button_text{'}'}, {'{'}footer_text{'}'}
+                        </p>
+                        {editingTemplate.custom_html && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => updateField('custom_html', '')}
+                            className="text-red-600 font-sans text-xs"
+                          >
+                            Clear custom HTML
+                          </Button>
+                        )}
+                      </div>
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-3">
+                        <p className="text-sm text-amber-800 font-sans">
+                          <strong>Note:</strong> When custom HTML is set, the simple editor settings (colours, button text, footer) are ignored. 
+                          Clear the custom HTML to use the simple editor again.
+                        </p>
+                      </div>
+                    </div>
+                  </TabsContent>
+                </Tabs>
 
                 {/* Actions */}
                 <div className="flex flex-wrap gap-2 pt-4 border-t">

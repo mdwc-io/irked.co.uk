@@ -129,8 +129,20 @@ Rebuild irked.co.uk with a clean and pleasing design aesthetic, featuring user a
 - [x] AdminPage.jsx reduced from 1688 to 939 lines (45% reduction)
 - [x] Created modular admin components: MembersTab, SiteSettingsTab, PaymentsTab, EmailTemplatesTab, DeploymentTab
 - [x] Component files in /app/frontend/src/components/admin/
-- [x] Backend routes refactored into /app/backend/routes/ module
-- [x] Created auth_routes.py, posts_routes.py, settings_routes.py, deployment_routes.py, email_templates_routes.py
+- [x] Backend routes refactored into /app/backend/routes/ module (12 files, 2023 lines total):
+  - auth_routes.py, posts_routes.py, settings_routes.py
+  - deployment_routes.py, email_templates_routes.py (ACTIVE)
+  - authors_routes.py, polls_routes.py, analytics_routes.py
+  - social_routes.py, moderation_routes.py, directory_routes.py, audio_routes.py
+  - Note: deployment_routes and email_templates_routes are registered. Others serve as modular reference implementations (feature_endpoints.py still handles those endpoints)
+
+**Email Template HTML Editor (NEW - 30 March 2025):**
+- [x] Dual editor modes: Simple editor (colour pickers, text inputs) and HTML editor
+- [x] Custom HTML textarea with placeholder template
+- [x] Variable support: {site_name}, {user_name}, {header_color}, {button_color}, etc.
+- [x] "Custom HTML active" badge when custom template is set
+- [x] "Clear custom HTML" button to revert to simple editor
+- [x] Live preview with iframe for both simple and custom templates
 
 **Deployment & Email Templates (NEW - 30 March 2025):**
 - [x] Deployment readiness checker (database, Stripe, email, OAuth, environment)
@@ -233,6 +245,7 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 ```
 
 ## Test Reports
+- `/app/test_reports/iteration_15.json` - 100% pass - Modular routes verification, Email HTML editor
 - `/app/test_reports/iteration_14.json` - 100% pass - Deployment checker, Email templates management
 - `/app/test_reports/iteration_13.json` - 13/13 tests passing (100%) - Admin member management, Profile improvements, Quick actions, Footer links
 - `/app/test_reports/iteration_8.json` - 15/15 tests passing (100%) - Audio Rants TTS

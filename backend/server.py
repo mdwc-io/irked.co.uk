@@ -27,7 +27,10 @@ from email_service import send_new_post_notification
 from feature_endpoints import add_feature_endpoints
 from routes import (
     create_auth_router, create_posts_router, create_settings_router,
-    create_deployment_router, create_email_templates_router, DEFAULT_SITE_SETTINGS
+    create_deployment_router, create_email_templates_router,
+    create_authors_router, create_polls_router, create_analytics_router,
+    create_social_router, create_moderation_router, create_directory_router,
+    create_audio_router, DEFAULT_SITE_SETTINGS
 )
 
 ROOT_DIR = Path(__file__).parent

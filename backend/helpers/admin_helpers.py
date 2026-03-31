@@ -84,6 +84,28 @@ async def reset_user_password(db, user_id: str, new_password: str):
     await db.user_sessions.delete_many({"user_id": user_id})
 
 
+async def update_user_profile(db, user_id: str, name: str = None, email: str = None):
+    """Update a user's name and/or email (for non-Google users)."""
+    update_data = {"updated_at": datetime.now(timezone.utc)}
+    
+    if name is not None:
+        update_data["name"] = name
+    
+    if email is not None:
+        # Check if email is already taken by another user
+        existing = await db.users.find_one({"email": email, "user_id": {"$ne": user_id}})
+        if existing:
+            raise HTTPException(status_code=400, detail="Email already in use by another user")
+        update_data["email"] = email
+    
+    await db.users.update_one(
+        {"user_id": user_id},
+        {"$set": update_data}
+    )
+    
+    return update_data
+
+
 async def send_notification_safely(send_func, *args, **kwargs):
     """Wrapper to safely send notifications without breaking the main flow."""
     try:

@@ -318,6 +318,22 @@ THREADS_ACCESS_TOKEN, THREADS_USER_ID
 - `/app/test_reports/iteration_17.json` - 100% pass - Code quality refactoring: Component splits, helper modules, error handling
 - `/app/test_reports/iteration_16.json` - 100% pass - Route migration validation
 
+## Recent Updates (31 March 2025)
+
+### Admin Member Management Enhancements
+- **Profile Editing:** Admins can now edit Name and Email for non-Google users via new PUT `/api/admin/users/{user_id}/profile` endpoint
+- **Delete Button UX:** Improved tooltip to explain why delete is disabled for admin users ("Change role to User first to delete")
+- **Event Propagation:** Fixed button clicks in member list not opening unintended modals
+- **AI Moderation Badges:** Added "AI moderated" badges to posts on homepage and post detail pages
+
+### Files Modified
+- `/app/backend/helpers/admin_helpers.py` - Added `update_user_profile` function
+- `/app/backend/helpers/__init__.py` - Exported new helper
+- `/app/backend/payment_admin_endpoints.py` - Added PUT `/api/admin/users/{user_id}/profile` endpoint
+- `/app/frontend/src/components/admin/MembersTab.jsx` - Added stopPropagation to buttons, improved delete tooltip
+- `/app/frontend/src/components/PostsSection.jsx` - Added AI moderated badge
+- `/app/frontend/src/pages/PostPage.jsx` - Added AI moderated badge
+
 ## Deployment Status
 - **Deployment Check:** ✅ PASS (30 March 2025)
 - **CORS:** Fixed - Now uses regex pattern to allow all emergentagent.com and emergent.host subdomains

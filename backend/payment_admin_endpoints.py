@@ -18,7 +18,8 @@ from helpers import (
     toggle_user_suspension,
     delete_user_data,
     reset_user_password,
-    send_notification_safely
+    send_notification_safely,
+    update_user_profile
 )
 from emergentintegrations.payments.stripe.checkout import CheckoutSessionRequest
 
@@ -253,6 +254,38 @@ def add_payment_admin_endpoints(api_router, db, STRIPE_API_KEY, SUBSCRIPTION_PAC
             )
         
         return {"message": f"User role updated to {role}"}
+    
+    
+    @api_router.put("/admin/users/{user_id}/profile")
+    async def update_user_profile_endpoint(
+        user_id: str,
+        profile_data: dict,
+        request: Request,
+        session_token: Optional[str] = Cookie(None)
+    ):
+        """Update user profile (name/email) - admin only, non-Google users only."""
+        user = await get_current_user(request, db, session_token)
+        await require_admin(user)
+        
+        target_user = await validate_target_user(db, user_id, user, "profile_update")
+        
+        # Check if user is a Google user
+        if target_user.get("auth_provider") == "google":
+            raise HTTPException(status_code=400, detail="Cannot modify Google user profiles")
+        
+        name = profile_data.get("name")
+        email = profile_data.get("email")
+        
+        if not name and not email:
+            raise HTTPException(status_code=400, detail="No profile data provided")
+        
+        await update_user_profile(db, user_id, name=name, email=email)
+        
+        return {
+            "message": "Profile updated successfully",
+            "name": name or target_user.get("name"),
+            "email": email or target_user.get("email")
+        }
     
     
     @api_router.put("/admin/users/{user_id}/suspend")

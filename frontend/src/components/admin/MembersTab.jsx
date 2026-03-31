@@ -272,7 +272,7 @@ const MembersTab = ({ user }) => {
                     </div>
                   </div>
                   
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
                     {/* Role selector */}
                     <Select
                       value={member.role || 'user'}
@@ -295,7 +295,7 @@ const MembersTab = ({ user }) => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => setResetPasswordUserId(member.user_id)}
+                          onClick={(e) => { e.stopPropagation(); setResetPasswordUserId(member.user_id); }}
                           disabled={memberActionLoading === member.user_id}
                           className="h-8 px-2"
                           title="Reset password"
@@ -308,7 +308,7 @@ const MembersTab = ({ user }) => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleSuspendUser(member.user_id)}
+                        onClick={(e) => { e.stopPropagation(); handleSuspendUser(member.user_id); }}
                         disabled={member.user_id === user.user_id || memberActionLoading === member.user_id}
                         className="h-8 px-2"
                         title={member.is_suspended ? 'Unsuspend user' : 'Suspend user'}
@@ -324,12 +324,12 @@ const MembersTab = ({ user }) => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDeleteUser(member.user_id, member.name)}
+                        onClick={(e) => { e.stopPropagation(); handleDeleteUser(member.user_id, member.name); }}
                         disabled={member.user_id === user.user_id || member.role === 'admin' || memberActionLoading === member.user_id}
                         className="h-8 px-2"
-                        title="Delete user"
+                        title={member.role === 'admin' ? 'Change role to User first to delete' : 'Delete user'}
                       >
-                        <UserX className="w-4 h-4 text-red-600" />
+                        <UserX className={`w-4 h-4 ${member.role === 'admin' ? 'text-gray-300' : 'text-red-600'}`} />
                       </Button>
                     </div>
                   </div>

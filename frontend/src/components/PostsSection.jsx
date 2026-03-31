@@ -169,13 +169,20 @@ const PostsSection = ({ hideSectionWrapper = false }) => {
                 data-testid={`post-card-${post.post_id}`}
               >
                 <CardHeader>
-                  <Badge 
-                    className={`${getCategoryColor(post.category)} w-fit mb-2 font-sans cursor-pointer transition-colors`}
-                    onClick={(e) => handleCategoryClick(e, post.category)}
-                    data-testid={`category-badge-${post.category}`}
-                  >
-                    {post.category}
-                  </Badge>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge 
+                      className={`${getCategoryColor(post.category)} w-fit font-sans cursor-pointer transition-colors`}
+                      onClick={(e) => handleCategoryClick(e, post.category)}
+                      data-testid={`category-badge-${post.category}`}
+                    >
+                      {post.category}
+                    </Badge>
+                    {post.moderation?.status === 'completed' && (
+                      <Badge className="bg-emerald-100 text-emerald-800 font-sans text-xs">
+                        AI moderated
+                      </Badge>
+                    )}
+                  </div>
                   <CardTitle className="text-xl font-bold text-gray-900 group-hover:text-[#B8860B] transition-colors font-sans">
                     {post.title}
                   </CardTitle>

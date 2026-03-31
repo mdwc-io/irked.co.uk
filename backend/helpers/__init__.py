@@ -12,7 +12,8 @@ from .admin_helpers import (
     toggle_user_suspension,
     delete_user_data,
     reset_user_password,
-    send_notification_safely
+    send_notification_safely,
+    update_user_profile
 )
 from .comment_helpers import (
     create_comment_document,
@@ -34,6 +35,7 @@ __all__ = [
     'delete_user_data',
     'reset_user_password',
     'send_notification_safely',
+    'update_user_profile',
     'create_comment_document',
     'toggle_like',
     'create_contact_submission',

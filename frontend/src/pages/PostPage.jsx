@@ -259,9 +259,16 @@ const PostPage = () => {
 
           {/* Post Header */}
           <article>
-            <Badge className={`${getCategoryColor(post.category)} mb-4 font-sans`}>
-              {post.category}
-            </Badge>
+            <div className="flex items-center gap-2 mb-4">
+              <Badge className={`${getCategoryColor(post.category)} font-sans`}>
+                {post.category}
+              </Badge>
+              {post.moderation?.status === 'completed' && (
+                <Badge className="bg-emerald-100 text-emerald-800 font-sans text-xs">
+                  AI moderated
+                </Badge>
+              )}
+            </div>
             <h1 className="text-4xl font-bold text-gray-900 mb-4 font-serif">{post.title}</h1>
             
             <div className="flex items-center gap-4 mb-8">
